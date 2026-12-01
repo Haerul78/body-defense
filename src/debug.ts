@@ -1,0 +1,68 @@
+import type * as Phaser from 'phaser';
+
+export interface SpikeAnimReport {
+  key: string;
+  frames: number;
+  durations: number[];
+  repeat: number;
+  yoyo: boolean;
+}
+
+export interface SpikeReport {
+  textureLoaded: boolean;
+  animations: SpikeAnimReport[];
+}
+
+/**
+ * Handle debug untuk test e2e (Playwright) & playtest oleh Claude Code.
+ * Aktif di build dev, atau di build produksi bila URL memuat `?debug`.
+ */
+export interface DebugApi {
+  game: Phaser.Game;
+  ready: boolean;
+  storage: string | null;
+  spike: SpikeReport | null;
+  goto(sceneKey: string, data?: object): void;
+  activeScenes(): string[];
+  endRun(win: boolean): void;
+}
+
+declare global {
+  interface Window {
+    __BD__?: DebugApi;
+  }
+}
+
+export const debugEnabled = (): boolean =>
+  import.meta.env.DEV || new URLSearchParams(window.location.search).has('debug');
+
+export function installDebugApi(game: Phaser.Game): void {
+  if (!debugEnabled()) return;
+  window.__BD__ = {
+    game,
+    ready: false,
+    storage: null,
+    spike: null,
+    goto(sceneKey, data) {
+      for (const s of game.scene.getScenes(true)) game.scene.stop(s.scene.key);
+      game.scene.start(sceneKey, data);
+    },
+    activeScenes: () => game.scene.getScenes(true).map((s) => s.scene.key),
+    endRun(win) {
+      const g = game.scene.getScene('Game') as
+        (Phaser.Scene & { endRun?: (w: boolean) => void }) | null;
+      g?.endRun?.(win);
+    },
+  };
+}
+
+export function markReady(_game: Phaser.Game, storage: string): void {
+  if (window.__BD__) {
+    window.__BD__.ready = true;
+    window.__BD__.storage = storage;
+  }
+}
+
+export function setSpikeReport(_game: Phaser.Game, report: SpikeReport): void {
+  if (window.__BD__) window.__BD__.spike = report;
+}

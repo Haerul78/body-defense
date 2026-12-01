@@ -1,0 +1,15 @@
+# Body Defense — 7. Development Roadmap
+
+> Bagian dari dokumen pra-produksi Body Defense (Phase 2, 2026-12-01). Indeks di [README.md](README.md). Bila ada perbedaan, [10-addendum-a.md](10-addendum-a.md) yang berlaku.
+
+Kompleksitas: S (≤3 hari) · M (1–2 minggu) · L (2–4 minggu) — asumsi 1 developer paruh waktu dibantu Claude Code.
+| Phase | Target | Task utama | Dependensi | Deliverable | Acceptance criteria | Risiko | Kompl. |
+|---|---|---|---|---|---|---|---|
+| **A Foundation** | Proyek siap kembang | Scaffold dari template-vite-ts → Phaser 4.2.1, lint/format/test, struktur folder, scene kosong, scaling 640×360, EventBus, Save/Audio/Input manager kosong, `git init` lokal (tanpa remote/push), skill Phase A (A.5) + Playwright MCP, **spike verifikasi** (Pixelorama CLI headless di Windows, konverter `.pxo`→JSON, `load.aseprite` di 4.2.1, scaling DPI 125%) | Dokumen ini disetujui | Repo lokal yang build & jalan | `npm run dev/build/test` lulus; semua scene bisa dinavigasi; skala benar di 100%/125%/150% DPI | Versi Phaser berubah API | S |
+| **B Core Gameplay** | Paritas + perbaikan versi lama | Player gerak/bidik/tembak/dash, pooling, 3 musuh, wave & spawn aman, damage/i-frame, drop, HUD, Pause, Result, skor/combo — dengan placeholder art | A | Stage 1-1 bisa dimainkan | Semua bug §5 Phase 1 tidak terulang; 60 FPS dengan 150 entitas; unit test sistem inti lulus | Game feel kurang | M |
+| **C Character & Enemy Production** | Asset final P0 | Character sheet, palet master, Neutrofil, 3 musuh, item, proyektil, tileset darah | A (pipeline), B (ukuran hitbox final) | Atlas P0 lulus validasi | Validator palet/ukuran lulus; lembar kontak disetujui pengguna | Konsistensi AI, lisensi output | L |
+| **D Animation & VFX** | Game feel | Animasi lengkap, hit flash, partikel, screen shake, damage number, telegraf | C | Build "juicy" stage 1-1 | Setiap aksi punya umpan balik visual+audio; opsi kurangi efek berfungsi | Overdraw partikel | M |
+| **E Level & Boss** | World 1 lengkap | Arus darah, stage 1-2/1-3, boss Sepsis 3 fase, balancing | B, D | Vertical slice World 1 | Playtest 3 orang: boss dapat dikalahkan 2–4 percobaan; tanpa softlock | Balancing memakan waktu | M |
+| **F UI, Audio & Progression** | Loop meta lengkap | Title, pilih karakter, peta organ, upgrade antar-wave, Memori Imun, Ensiklopedia, pengaturan, i18n, SFX & musik | B, E | Game utuh World 1 + meta | Progres tersimpan setelah reload; semua menu bisa keyboard & gamepad | Lisensi musik | M |
+| **G Optimization & Testing** | Siap rilis | Profiling, ukuran bundle, e2e Playwright, uji browser (Chrome/Firefox/Edge/Safari), aksesibilitas, World 2 bila waktu cukup | F | Release candidate | 60 FPS target, unduhan < 10 MB, 0 error konsol, checklist QA lulus | Bug Safari audio | M |
+| **H Deployment & Release** | Publik | Build produksi, halaman itch.io/GitHub Pages, key art, trailer GIF, kredit & lisensi asset, analytics opsional | G | Rilis v1.0 (World 1–2) | Halaman rilis lengkap; semua lisensi tercatat di `CREDITS.md` | Persetujuan pengguna untuk publish (wajib) | S |

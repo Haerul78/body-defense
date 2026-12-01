@@ -1,0 +1,65 @@
+/**
+ * Event bus bertipe tanpa dependensi Phaser (bisa diuji di Node).
+ * Dipakai untuk komunikasi Game <-> HUD <-> overlay tanpa referensi langsung antar scene.
+ */
+export type EventMap = Record<string, unknown[]>;
+type Listener<A extends unknown[]> = (...args: A) => void;
+
+export class TypedEventBus<M extends EventMap> {
+  private listeners = new Map<keyof M, Set<Listener<never[]>>>();
+
+  on<K extends keyof M>(event: K, fn: Listener<M[K]>): () => void {
+    let set = this.listeners.get(event);
+    if (!set) {
+      set = new Set();
+      this.listeners.set(event, set);
+    }
+    set.add(fn as unknown as Listener<never[]>);
+    return () => this.off(event, fn);
+  }
+
+  once<K extends keyof M>(event: K, fn: Listener<M[K]>): () => void {
+    const off = this.on(event, ((...args: M[K]) => {
+      off();
+      fn(...args);
+    }) as Listener<M[K]>);
+    return off;
+  }
+
+  off<K extends keyof M>(event: K, fn: Listener<M[K]>): void {
+    this.listeners.get(event)?.delete(fn as unknown as Listener<never[]>);
+  }
+
+  emit<K extends keyof M>(event: K, ...args: M[K]): void {
+    const set = this.listeners.get(event);
+    if (!set) return;
+    for (const fn of [...set]) (fn as unknown as Listener<M[K]>)(...args);
+  }
+
+  clear(): void {
+    this.listeners.clear();
+  }
+
+  listenerCount<K extends keyof M>(event: K): number {
+    return this.listeners.get(event)?.size ?? 0;
+  }
+}
+
+export interface RunResult {
+  stageId: string;
+  win: boolean;
+  score: number;
+}
+
+/** Peta event game. Tambahkan event baru di sini agar tetap bertipe. */
+export type GameEvents = {
+  'hud:hp': [hp: number, maxHp: number];
+  'hud:score': [score: number, combo: number];
+  'hud:wave': [wave: number, total: number];
+  'game:pause': [];
+  'game:resume': [];
+  'game:over': [result: RunResult];
+  'settings:changed': [];
+};
+
+export type GameEventBus = TypedEventBus<GameEvents>;

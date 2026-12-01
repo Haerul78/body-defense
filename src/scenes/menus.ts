@@ -1,0 +1,170 @@
+import * as Phaser from 'phaser';
+import { SceneKeys } from '../config/constants';
+import type { Settings } from '../core/save/SaveData';
+import { services } from '../managers/services';
+import { addNote, addTitle, Button, buttonColumn } from '../ui/Button';
+
+/** Scene menu placeholder Phase A. Tampilan final (UI kit pixel art) dibuat di Phase F. */
+
+export class TitleScene extends Phaser.Scene {
+  constructor() {
+    super(SceneKeys.Title);
+  }
+
+  create(): void {
+    addTitle(this, 'BODY DEFENSE', 80);
+    addNote(this, 'Phase A - placeholder', 104);
+    const items: [string, () => void][] = [
+      ['Main', () => this.scene.start(SceneKeys.CharacterSelect)],
+      ['Ensiklopedia', () => this.scene.start(SceneKeys.Codex)],
+      ['Pengaturan', () => this.scene.start(SceneKeys.Settings)],
+    ];
+    if (import.meta.env.DEV)
+      items.push(['Asset Preview', () => this.scene.start(SceneKeys.AssetPreview)]);
+    buttonColumn(this, 160, items);
+  }
+}
+
+export class CharacterSelectScene extends Phaser.Scene {
+  constructor() {
+    super(SceneKeys.CharacterSelect);
+  }
+
+  create(): void {
+    addTitle(this, 'Pilih Sel Imun');
+    const unlocked = services(this).save.current.unlockedCharacters;
+    const chars: [id: string, label: string][] = [
+      ['neutrophil', 'Neutrofil'],
+      ['macrophage', 'Makrofag'],
+      ['tcell', 'Sel T'],
+    ];
+    chars.forEach(([id, label], i) => {
+      const open = unlocked.includes(id);
+      const b = new Button(this, 320, 110 + i * 32, open ? label : `${label} (terkunci)`, () => {
+        if (open) this.scene.start(SceneKeys.WorldMap, { characterId: id });
+      });
+      if (!open) b.setAlpha(0.45);
+    });
+    new Button(this, 320, 300, 'Kembali', () => this.scene.start(SceneKeys.Title));
+  }
+}
+
+const WORLD1_STAGES = ['1-1', '1-2', '1-3'] as const;
+
+export class WorldMapScene extends Phaser.Scene {
+  private characterId = 'neutrophil';
+
+  constructor() {
+    super(SceneKeys.WorldMap);
+  }
+
+  init(data: { characterId?: string }): void {
+    this.characterId = data.characterId ?? this.characterId;
+  }
+
+  create(): void {
+    addTitle(this, 'World 1 - Pembuluh Darah');
+    const progress = services(this).save.current.progress;
+    WORLD1_STAGES.forEach((stageId, i) => {
+      const prev = WORLD1_STAGES[i - 1];
+      const open = i === 0 || (prev !== undefined && progress[prev]?.cleared === true);
+      const best = progress[stageId]?.bestScore;
+      const label = `${stageId}${open ? '' : ' (terkunci)'}${best ? `  skor ${best}` : ''}`;
+      const b = new Button(
+        this,
+        320,
+        110 + i * 32,
+        label,
+        () => {
+          if (open) this.scene.start(SceneKeys.Game, { stageId, characterId: this.characterId });
+        },
+        { width: 200 },
+      );
+      if (!open) b.setAlpha(0.45);
+    });
+    new Button(this, 320, 300, 'Kembali', () => this.scene.start(SceneKeys.CharacterSelect));
+  }
+}
+
+export class CodexScene extends Phaser.Scene {
+  constructor() {
+    super(SceneKeys.Codex);
+  }
+
+  create(): void {
+    addTitle(this, 'Ensiklopedia Patogen');
+    const count = services(this).save.current.codex.length;
+    addNote(
+      this,
+      `${count} entri terbuka.\nEntri terbuka saat musuh pertama kali dikalahkan (Phase F).`,
+      150,
+    );
+    new Button(this, 320, 300, 'Kembali', () => this.scene.start(SceneKeys.Title));
+  }
+}
+
+export class SettingsScene extends Phaser.Scene {
+  constructor() {
+    super(SceneKeys.Settings);
+  }
+
+  create(): void {
+    addTitle(this, 'Pengaturan');
+    const svc = services(this);
+    const rows: Phaser.GameObjects.Text[] = [];
+    const render = (): void => {
+      const s = svc.save.current.settings;
+      const lines = [
+        `Musik : ${Math.round(s.musicVolume * 100)}%`,
+        `SFX   : ${Math.round(s.sfxVolume * 100)}%`,
+        `Guncangan layar : ${s.screenShake ? 'ON' : 'OFF'}`,
+        `Kurangi kilatan : ${s.reduceFlashes ? 'ON' : 'OFF'}`,
+        `Bahasa : ${s.language.toUpperCase()}`,
+      ];
+      lines.forEach((t, i) => rows[i]?.setText(t));
+      svc.audio.setVolumes(s.musicVolume, s.sfxVolume);
+    };
+    const step = (v: number, d: number): number =>
+      Math.round(Math.min(1, Math.max(0, v + d)) * 10) / 10;
+    const change = (fn: (s: Settings) => void): void =>
+      void svc.save
+        .update((draft) => fn(draft.settings))
+        .then(() => {
+          render();
+          svc.events.emit('settings:changed');
+        });
+
+    const actions: [() => void, () => void][] = [
+      [
+        () => change((s) => (s.musicVolume = step(s.musicVolume, -0.1))),
+        () => change((s) => (s.musicVolume = step(s.musicVolume, 0.1))),
+      ],
+      [
+        () => change((s) => (s.sfxVolume = step(s.sfxVolume, -0.1))),
+        () => change((s) => (s.sfxVolume = step(s.sfxVolume, 0.1))),
+      ],
+      [
+        () => change((s) => (s.screenShake = !s.screenShake)),
+        () => change((s) => (s.screenShake = !s.screenShake)),
+      ],
+      [
+        () => change((s) => (s.reduceFlashes = !s.reduceFlashes)),
+        () => change((s) => (s.reduceFlashes = !s.reduceFlashes)),
+      ],
+      [
+        () => change((s) => (s.language = s.language === 'id' ? 'en' : 'id')),
+        () => change((s) => (s.language = s.language === 'id' ? 'en' : 'id')),
+      ],
+    ];
+    actions.forEach(([dec, inc], i) => {
+      const y = 90 + i * 30;
+      rows.push(
+        this.add.text(200, y, '', { fontFamily: 'monospace', fontSize: '12px' }).setOrigin(0, 0.5),
+      );
+      new Button(this, 420, y, '-', dec, { width: 24 });
+      new Button(this, 452, y, '+', inc, { width: 24 });
+    });
+    render();
+    new Button(this, 320, 300, 'Kembali', () => this.scene.start(SceneKeys.Title));
+  }
+}
