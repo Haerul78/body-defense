@@ -13,6 +13,7 @@ import {
 } from './scenes/menus';
 import { HUDScene, PauseScene, ResultScene } from './scenes/overlays';
 import { PreloadScene } from './scenes/Preload';
+import { UpgradePickScene } from './scenes/upgradePick';
 
 const config: Phaser.Types.Core.GameConfig = {
   type: Phaser.AUTO,
@@ -40,6 +41,7 @@ const config: Phaser.Types.Core.GameConfig = {
     GameScene,
     HUDScene,
     PauseScene,
+    UpgradePickScene,
     ResultScene,
     SettingsScene,
     CodexScene,

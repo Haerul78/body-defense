@@ -32,7 +32,15 @@ export interface GameDebug {
   debugDamageBoss(n: number): string;
   debugShootBoss(): void;
   debugSetCurrentTime(ms: number): void;
+  debugGrantUpgrade(id: string): void;
   endRun(win: boolean): void;
+}
+
+/** Hook debug layar pilih upgrade (scene Game sedang dijeda saat layar ini terbuka). */
+export interface UpgradePickDebug {
+  optionIds(): string[];
+  /** false bila masih dalam jeda pengaman atau indeks tidak ada. */
+  choose(index: number): boolean;
 }
 
 /**
@@ -49,6 +57,8 @@ export interface DebugApi {
   endRun(win: boolean): void;
   /** Scene Game yang sedang aktif, atau null. */
   play(): GameDebug | null;
+  /** Layar pilih upgrade bila sedang terbuka, atau null. */
+  upgradePick(): UpgradePickDebug | null;
 }
 
 declare global {
@@ -68,7 +78,10 @@ export function installDebugApi(game: Phaser.Game): void {
     storage: null,
     spike: null,
     goto(sceneKey, data) {
-      for (const s of game.scene.getScenes(true)) game.scene.stop(s.scene.key);
+      // Termasuk scene yang dijeda (mis. Game saat layar upgrade atau jeda terbuka).
+      for (const s of game.scene.getScenes(false)) {
+        if (s.sys.isActive() || s.sys.isPaused()) game.scene.stop(s.scene.key);
+      }
       game.scene.start(sceneKey, data);
     },
     activeScenes: () => game.scene.getScenes(true).map((s) => s.scene.key),
@@ -78,6 +91,10 @@ export function installDebugApi(game: Phaser.Game): void {
     play() {
       const s = game.scene.getScene('Game');
       return s && s.sys.isActive() ? (s as unknown as GameDebug) : null;
+    },
+    upgradePick() {
+      const s = game.scene.getScene('UpgradePick');
+      return s && s.sys.isActive() ? (s as unknown as UpgradePickDebug) : null;
     },
   };
 }

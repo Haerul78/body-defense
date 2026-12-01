@@ -37,6 +37,35 @@ export interface EnemyDef {
   ranged?: RangedDef;
 }
 
+export const UPGRADE_IDS = [
+  'fireRate',
+  'damage',
+  'pierce',
+  'multishot',
+  'bulletSpeed',
+  'moveSpeed',
+  'magnet',
+  'maxHp',
+  'dashCooldown',
+] as const;
+export type UpgradeId = (typeof UPGRADE_IDS)[number];
+
+export interface UpgradeDef {
+  id: UpgradeId;
+  name: string;
+  description: string;
+  /** Besar bonus per tingkat; artinya bergantung pada `id` (lihat core/upgrades.ts). */
+  amount: number;
+  maxStacks: number;
+}
+
+export interface UpgradesData {
+  /** Jumlah pilihan yang ditawarkan antar-wave. */
+  choices: number;
+  multishotSpreadDeg: number;
+  list: UpgradeDef[];
+}
+
 export interface GameplayData {
   player: {
     speed: number;
@@ -59,6 +88,7 @@ export interface GameplayData {
   scoring: { noHitWaveBonus: number };
   pools: { playerBullets: number; enemyBullets: number; enemies: number; pickups: number };
   bosses: Record<BossKind, BossDef>;
+  upgrades: UpgradesData;
 }
 
 export const BOSS_KINDS = ['sepsis'] as const;
@@ -166,6 +196,46 @@ function oneOf<T extends string>(v: unknown, allowed: readonly T[], path: string
 
 const pos = { min: 0.0001 };
 const nonNeg = { min: 0 };
+
+/** Upgrade yang bonusnya harus bilangan bulat (jumlah, bukan persentase). */
+const COUNT_UPGRADES: readonly UpgradeId[] = ['pierce', 'multishot', 'maxHp'];
+
+function text(v: unknown, path: string): string {
+  if (typeof v !== 'string' || v.trim() === '') throw new DataError(`${path}: harus teks`);
+  return v;
+}
+
+function validateUpgrades(raw: unknown): UpgradesData {
+  const o = obj(raw, 'upgrades');
+  const list = arr(o.list, 'upgrades.list').map((v, i): UpgradeDef => {
+    const path = `upgrades.list[${i}]`;
+    const u = obj(v, path);
+    const id = oneOf(u.id, UPGRADE_IDS, `${path}.id`);
+    const def = {
+      id,
+      name: text(u.name, `${path}.name`),
+      description: text(u.description, `${path}.description`),
+      amount: num(u.amount, `${path}.amount`, {
+        ...pos,
+        int: COUNT_UPGRADES.includes(id),
+      }),
+      maxStacks: num(u.maxStacks, `${path}.maxStacks`, { min: 1, int: true }),
+    };
+    // Jeda dash adalah pengurangan: total bonus harus < 100%.
+    if (id === 'dashCooldown' && def.amount * def.maxStacks >= 1) {
+      throw new DataError(`${path}: total pengurangan jeda dash harus < 1`);
+    }
+    return def;
+  });
+  if (new Set(list.map((d) => d.id)).size !== list.length) {
+    throw new DataError('upgrades.list: id tidak boleh ganda');
+  }
+  return {
+    choices: num(o.choices, 'upgrades.choices', { min: 1, max: 3, int: true }),
+    multishotSpreadDeg: num(o.multishotSpreadDeg, 'upgrades.multishotSpreadDeg', pos),
+    list,
+  };
+}
 
 function validateEnemy(raw: unknown, path: string): EnemyDef {
   const o = obj(raw, path);
@@ -313,6 +383,7 @@ export function validateGameplay(raw: unknown): GameplayData {
   for (const k of BOSS_KINDS) bosses[k] = validateBoss(bo[k], `bosses.${k}`);
   return {
     bosses,
+    upgrades: validateUpgrades(o.upgrades),
     player: {
       speed: num(p.speed, 'player.speed', pos),
       radius: num(p.radius, 'player.radius', pos),

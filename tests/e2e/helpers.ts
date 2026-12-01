@@ -49,3 +49,30 @@ export async function clickButton(page: Page, sceneKey: string, label: string): 
   expect(pos, `tombol "${label}" di scene ${sceneKey}`).not.toBeNull();
   await page.mouse.click(pos!.x, pos!.y);
 }
+
+/**
+ * Menyelesaikan wave demi wave sampai `done()` benar. Layar upgrade yang muncul di antara wave
+ * dijawab dengan pilihan pertama, kecuali `pickUpgrades: false`.
+ */
+export async function skipWavesUntil(
+  page: Page,
+  done: () => Promise<boolean>,
+  opts: { pickUpgrades?: boolean; timeout?: number } = {},
+): Promise<void> {
+  const pick = opts.pickUpgrades ?? true;
+  await expect
+    .poll(
+      async () => {
+        if (await done()) return true;
+        await page.evaluate((choose) => {
+          const picker = window.__BD__!.upgradePick();
+          if (picker) {
+            if (choose) picker.choose(0);
+          } else window.__BD__!.play()?.debugSkipWave();
+        }, pick);
+        return done();
+      },
+      { timeout: opts.timeout ?? 45_000, intervals: [300] },
+    )
+    .toBe(true);
+}

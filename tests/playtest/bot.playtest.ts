@@ -19,6 +19,8 @@ interface BotResult {
   damageTaken: number;
   seconds: number;
   minFps: number;
+  /** Upgrade yang dimiliki di akhir run. */
+  upgrades: string[];
   /** null bila stage tidak sampai ke boss. */
   boss: { maxPhase: number; hpLeft: number; seconds: number; heartsLost: number } | null;
 }
@@ -42,7 +44,7 @@ async function playStage(page: Page, stageId: string, seed: number): Promise<Bot
   await page.waitForFunction(() => window.__BD__?.play() != null);
 
   // Otak bot berjalan di halaman agar reaksinya tidak tertahan round-trip Playwright.
-  await page.evaluate(() => {
+  await page.evaluate((runSeed) => {
     type P = { x: number; y: number };
     type S = {
       player: P;
@@ -58,6 +60,7 @@ async function playStage(page: Page, stageId: string, seed: number): Promise<Bot
       damageTaken: number;
       elapsedMs: number;
       fps: number;
+      upgrades: string[];
       boss:
         | (P & { radius: number; hp: number; phase: number; mode: string; step: string | null })
         | null;
@@ -69,9 +72,16 @@ async function playStage(page: Page, stageId: string, seed: number): Promise<Bot
       __botBoss?: { maxPhase: number; hpLeft: number; startMs: number; startDamage: number };
     };
     w.__botBoss = undefined;
+    // Pilihan upgrade bergilir menurut seed: seperti pemain tanpa strategi khusus.
+    let picks = runSeed;
     w.__botMinFps = 999;
     const ARENA = { l: 16, t: 16, r: 624, b: 344 };
     w.__botTimer = window.setInterval(() => {
+      const picker = window.__BD__!.upgradePick();
+      if (picker) {
+        if (picker.choose(picks % picker.optionIds().length)) picks++;
+        return;
+      }
       const play = window.__BD__!.play();
       if (!play) return;
       const s = play.debugState() as unknown as S;
@@ -163,7 +173,7 @@ async function playStage(page: Page, stageId: string, seed: number): Promise<Bot
         bossGap < 20;
       if (danger && s.dashReady && (moveX !== 0 || moveY !== 0)) play.debugPress('dash');
     }, 33);
-  });
+  }, seed);
 
   await page.waitForFunction(
     () => (window as unknown as { __botResult?: unknown }).__botResult !== undefined,
@@ -174,7 +184,7 @@ async function playStage(page: Page, stageId: string, seed: number): Promise<Bot
     ([id, s]) => {
       const w = window as unknown as {
         __botResult: { win: boolean; score: number; rank: string | null; bestCombo: number };
-        __botLast: { wave: number; damageTaken: number; elapsedMs: number };
+        __botLast: { wave: number; damageTaken: number; elapsedMs: number; upgrades: string[] };
         __botMinFps: number;
         __botTimer: number;
         __botBoss?: { maxPhase: number; hpLeft: number; startMs: number; startDamage: number };
@@ -191,6 +201,7 @@ async function playStage(page: Page, stageId: string, seed: number): Promise<Bot
         damageTaken: w.__botLast.damageTaken,
         seconds: Math.round(w.__botLast.elapsedMs / 1000),
         minFps: w.__botMinFps,
+        upgrades: w.__botLast.upgrades,
         boss: w.__botBoss
           ? {
               maxPhase: w.__botBoss.maxPhase,

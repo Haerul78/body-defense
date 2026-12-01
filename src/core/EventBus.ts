@@ -54,6 +54,15 @@ export interface BossHud {
   phaseThresholds: readonly number[];
 }
 
+export interface UpgradeOption {
+  id: string;
+  name: string;
+  description: string;
+  /** Tingkat yang akan didapat bila dipilih. */
+  level: number;
+  maxLevel: number;
+}
+
 export interface RunResult {
   stageId: string;
   win: boolean;
@@ -77,6 +86,7 @@ export type GameEvents = {
   'hud:banner': [text: string];
   'game:pause': [];
   'game:resume': [];
+  'upgrade:chosen': [id: string];
   'game:over': [result: RunResult];
   'settings:changed': [];
 };

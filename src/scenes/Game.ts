@@ -12,6 +12,7 @@ import { SceneKeys } from '../config/constants';
 import { blinkAlpha } from '../core/blink';
 import { BossBrain, type BossEvent } from '../core/boss';
 import { currentAt, type CurrentState } from '../core/current';
+import { shotAngles, UpgradeState, type PlayerStats } from '../core/upgrades';
 import { GAMEPLAY, STAGES } from '../config/data';
 import {
   betterRank,
@@ -21,7 +22,14 @@ import {
   rollDrop,
   type DamageResult,
 } from '../core/combat';
-import { ENEMY_KINDS, type EnemyKind, type PickupKind, type StageDef } from '../core/data/schema';
+import {
+  ENEMY_KINDS,
+  UPGRADE_IDS,
+  type EnemyKind,
+  type PickupKind,
+  type StageDef,
+  type UpgradeId,
+} from '../core/data/schema';
 import type { RunResult } from '../core/EventBus';
 import { eyeFrame, PLAYER_ANIM_MS, selectPlayerAnim, type PlayerAnim } from '../core/playerAnim';
 import { mulberry32, type Rng } from '../core/rng';
@@ -51,6 +59,8 @@ const ARENA_MARGIN = 16;
 const END_DELAY_MS = 900;
 /** Lebih lama setelah boss kalah agar animasi hancurnya terlihat. */
 const BOSS_END_DELAY_MS = 1700;
+/** Jeda setelah wave bersih sebelum layar upgrade muncul (lebih pendek dari jeda antar-wave). */
+const UPGRADE_DELAY_MS = 700;
 /** Petunjuk kontrol di bawah layar memudar agar tidak menimpa dinding sepanjang permainan. */
 const HINT_VISIBLE_MS = 6000;
 
@@ -112,8 +122,18 @@ export class GameScene extends Phaser.Scene implements GameDebug {
   private seedOverride: number | undefined;
   /** Jarak tiap spawn ke pemain saat muncul (debug/regresi; dibatasi 100 entri). */
   private spawnLog: number[] = [];
-  private startedAt = 0;
   private damageTaken = 0;
+  /**
+   * Jam game (ms), hanya maju saat game berjalan. Jam scene Phaser mengikuti jam global,
+   * sehingga melompat setelah jeda: item kedaluwarsa, combo putus, dan i-frame habis.
+   */
+  private now = 0;
+  private upgrades!: UpgradeState;
+  private stats!: PlayerStats;
+  /** Aliran acak terpisah agar tawaran upgrade tidak menggeser pola spawn. */
+  private upgradeRng!: Rng;
+  /** Waktu (jam game) layar upgrade harus dibuka; null bila tidak ada antrean. */
+  private upgradeDueAt: number | null = null;
 
   constructor() {
     super(SceneKeys.Game);
@@ -129,13 +149,18 @@ export class GameScene extends Phaser.Scene implements GameDebug {
   create(): void {
     this.stage = STAGES[this.stageId]!;
     this.rng = mulberry32(this.seedOverride ?? this.stage.seed);
+    this.now = 0;
+    this.upgradeDueAt = null;
+    this.upgrades = new UpgradeState(GAMEPLAY.upgrades.list);
+    this.stats = this.upgrades.stats(GAMEPLAY);
+    this.upgradeRng = mulberry32((this.seedOverride ?? this.stage.seed) + 7919);
     this.ended = false;
     this.invincible = false;
     this.pendingSpawns = 0;
     this.dashUntil = 0;
     this.dashReadyAt = 0;
     this.nextFireAt = 0;
-    this.spawnAnimUntil = this.time.now + PLAYER_ANIM_MS.spawn;
+    this.spawnAnimUntil = PLAYER_ANIM_MS.spawn;
     this.hitAnimUntil = 0;
     this.attackAnimUntil = 0;
     this.lastDashReady = -1;
@@ -146,7 +171,6 @@ export class GameScene extends Phaser.Scene implements GameDebug {
     this.current = { phase: 'calm', vx: 0, intensity: 0 };
     this.spawnLog = [];
     this.damageTaken = 0;
-    this.startedAt = this.time.now;
 
     const g = GAMEPLAY;
     const { width, height } = this.scale;
@@ -261,6 +285,9 @@ export class GameScene extends Phaser.Scene implements GameDebug {
       .setDepth(10);
     this.tweens.add({ targets: hint, alpha: 0, delay: HINT_VISIBLE_MS, duration: 600 });
 
+    const offUpgrade = services(this).events.on('upgrade:chosen', (id) => this.applyUpgrade(id));
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, offUpgrade);
+
     this.scene.launch(SceneKeys.HUD);
     this.time.delayedCall(0, () => this.pushHud());
     if (this.startAtBoss && this.stage.boss) {
@@ -272,7 +299,8 @@ export class GameScene extends Phaser.Scene implements GameDebug {
 
   override update(_time: number, delta: number): void {
     if (this.ended) return;
-    const now = this.time.now;
+    this.now += delta;
+    const now = this.now;
     const g = GAMEPLAY;
     const inp = this.inputs;
     inp.update();
@@ -280,6 +308,11 @@ export class GameScene extends Phaser.Scene implements GameDebug {
     if (inp.justPressed('pause')) {
       this.openPause();
       return;
+    }
+
+    if (this.upgradeDueAt !== null && now >= this.upgradeDueAt) {
+      this.upgradeDueAt = null;
+      if (this.openUpgradePick()) return;
     }
 
     if (this.combo.update(now)) this.emitScore();
@@ -293,14 +326,14 @@ export class GameScene extends Phaser.Scene implements GameDebug {
       if (mv.lengthSq() > 0) this.dashDir.copy(mv).normalize();
       else this.dashDir.copy(this.aim);
       this.dashUntil = now + g.player.dash.durationMs;
-      this.dashReadyAt = now + g.player.dash.cooldownMs;
+      this.dashReadyAt = now + this.stats.dashCooldownMs;
       this.health.grantInvulnerability(now, g.player.dash.invulnMs);
     }
     if (now < this.dashUntil) {
       body.setVelocity(this.dashDir.x * g.player.dash.speed, this.dashDir.y * g.player.dash.speed);
       this.player.setAlpha(0.6);
     } else {
-      body.setVelocity(mv.x * g.player.speed, mv.y * g.player.speed);
+      body.setVelocity(mv.x * this.stats.moveSpeed, mv.y * this.stats.moveSpeed);
       this.player.setAlpha(this.health.isInvulnerable(now) ? blinkAlpha(now, calmFlashes) : 1);
     }
 
@@ -311,20 +344,9 @@ export class GameScene extends Phaser.Scene implements GameDebug {
     const aim = inp.aimFrom(this.player.x, this.player.y);
     if (aim) this.aim.copy(aim);
     if (inp.fireHeld && now >= this.nextFireAt) {
-      this.nextFireAt = now + g.weapon.fireIntervalMs;
+      this.nextFireAt = now + this.stats.fireIntervalMs;
       this.attackAnimUntil = now + PLAYER_ANIM_MS.attack;
-      const r = g.player.radius;
-      const b = this.playerBullets.get(
-        this.player.x + this.aim.x * r,
-        this.player.y + this.aim.y * r,
-      ) as Bullet | null;
-      b?.fire(b.x, b.y, this.aim.x, this.aim.y, {
-        speed: g.weapon.bulletSpeed,
-        radius: g.weapon.bulletRadius,
-        damage: g.weapon.damage,
-        range: g.weapon.bulletRange,
-        now,
-      });
+      this.fireVolley();
     }
 
     this.updatePlayerLook(now, mv.lengthSq() > 0);
@@ -334,7 +356,7 @@ export class GameScene extends Phaser.Scene implements GameDebug {
       now,
       playerX: this.player.x,
       playerY: this.player.y,
-      shoot: (e, dx, dy) => this.enemyShoot(e, dx, dy, now),
+      shoot: (e, dx, dy) => this.enemyShoot(e, dx, dy),
     };
     let alive = 0;
     for (const child of this.enemies.getChildren()) {
@@ -349,7 +371,8 @@ export class GameScene extends Phaser.Scene implements GameDebug {
     // Pickup
     for (const child of this.pickups.getChildren()) {
       const item = child as Pickup;
-      const { magnetRadius, magnetSpeed } = g.pickups;
+      const { magnetRadius } = this.stats;
+      const { magnetSpeed } = g.pickups;
       item.tick(now, this.player.x, this.player.y, magnetRadius, magnetSpeed, calmFlashes);
       if (push && item.active) {
         (item.body as Phaser.Physics.Arcade.Body).velocity.x +=
@@ -367,7 +390,7 @@ export class GameScene extends Phaser.Scene implements GameDebug {
       for (const ev of tick.events) this.onWaveEvent(ev);
     }
 
-    const dashReady = Math.min(1, 1 - (this.dashReadyAt - now) / g.player.dash.cooldownMs);
+    const dashReady = Math.min(1, 1 - (this.dashReadyAt - now) / this.stats.dashCooldownMs);
     const rounded = Math.round(Math.max(0, dashReady) * 20) / 20;
     if (rounded !== this.lastDashReady) {
       this.lastDashReady = rounded;
@@ -401,16 +424,37 @@ export class GameScene extends Phaser.Scene implements GameDebug {
 
   private onBulletHitsEnemy(b: Bullet, e: Enemy): void {
     // Satu jalur damage: peluru dimatikan sebelum damage, sehingga tidak bisa mengenai dua kali.
-    if (!b.active || !e.active || this.ended) return;
+    if (!e.active || this.ended || !b.claimHit(e)) return;
     const dmg = b.damage;
-    b.kill();
-    if (e.hit(dmg, this.time.now, services(this).save.current.settings.reduceFlashes)) {
+    b.afterHit();
+    if (e.hit(dmg, this.now, services(this).save.current.settings.reduceFlashes)) {
       this.onEnemyKilled(e);
     }
   }
 
+  private fireVolley(): void {
+    const g = GAMEPLAY;
+    const r = g.player.radius;
+    const spread = Phaser.Math.DegToRad(g.upgrades.multishotSpreadDeg);
+    const base = Math.atan2(this.aim.y, this.aim.x);
+    for (const offset of shotAngles(this.stats.shots, spread)) {
+      const dx = Math.cos(base + offset);
+      const dy = Math.sin(base + offset);
+      const x = this.player.x + dx * r;
+      const y = this.player.y + dy * r;
+      const b = this.playerBullets.get(x, y) as Bullet | null;
+      b?.fire(x, y, dx, dy, {
+        speed: this.stats.bulletSpeed,
+        radius: g.weapon.bulletRadius,
+        damage: this.stats.damage,
+        range: g.weapon.bulletRange,
+        pierce: this.stats.pierce,
+      });
+    }
+  }
+
   private onEnemyKilled(e: Enemy): void {
-    const now = this.time.now;
+    const now = this.now;
     this.combo.addKill(e.def.score, now);
     this.defeatedKinds.add(e.kind);
     const drop = rollDrop(this.rng, e.def.drops);
@@ -432,7 +476,7 @@ export class GameScene extends Phaser.Scene implements GameDebug {
     );
   }
 
-  private enemyShoot(e: Enemy, dx: number, dy: number, now: number): void {
+  private enemyShoot(e: Enemy, dx: number, dy: number): void {
     const r = e.def.ranged!;
     const b = this.enemyBullets.get(e.x, e.y) as Bullet | null;
     b?.fire(e.x, e.y, dx, dy, {
@@ -440,13 +484,12 @@ export class GameScene extends Phaser.Scene implements GameDebug {
       radius: r.bulletRadius,
       damage: r.bulletDamage,
       lifetimeMs: r.bulletLifetimeMs,
-      now,
     });
   }
 
   private damagePlayer(amount: number): DamageResult {
     if (this.ended || this.invincible) return 'ignored';
-    const result = this.health.damage(amount, this.time.now);
+    const result = this.health.damage(amount, this.now);
     if (result === 'ignored') return result;
     const svc = services(this);
     this.director.notePlayerDamaged();
@@ -455,7 +498,7 @@ export class GameScene extends Phaser.Scene implements GameDebug {
       return result;
     }
     this.damageTaken++;
-    this.hitAnimUntil = this.time.now + PLAYER_ANIM_MS.hit;
+    this.hitAnimUntil = this.now + PLAYER_ANIM_MS.hit;
     this.combo.breakCombo();
     this.emitScore();
     svc.events.emit('hud:hp', this.health.hp, this.health.maxHp);
@@ -466,7 +509,7 @@ export class GameScene extends Phaser.Scene implements GameDebug {
 
   private spawnPickup(kind: PickupKind, x: number, y: number): void {
     const p = this.pickups.get(x, y) as Pickup | null;
-    p?.spawn(kind, x, y, this.time.now, GAMEPLAY.pickups.lifetimeMs, GAMEPLAY.pickups.radius);
+    p?.spawn(kind, x, y, this.now, GAMEPLAY.pickups.lifetimeMs, GAMEPLAY.pickups.radius);
   }
 
   private collect(p: Pickup): void {
@@ -564,7 +607,6 @@ export class GameScene extends Phaser.Scene implements GameDebug {
           radius: def.radius,
           damage: def.damage,
           lifetimeMs: def.lifetimeMs,
-          now: this.time.now,
         });
       }
       return;
@@ -618,7 +660,7 @@ export class GameScene extends Phaser.Scene implements GameDebug {
     if (!b) return 'ignored';
     const result = b.damage(amount);
     if (result === 'ignored') return result;
-    this.boss.flash(this.time.now, services(this).save.current.settings.reduceFlashes);
+    this.boss.flash(this.now, services(this).save.current.settings.reduceFlashes);
     this.emitBossHud();
     if (result === 'phase') this.onBossPhase(b);
     if (result === 'dead') this.onBossKilled(b);
@@ -636,7 +678,7 @@ export class GameScene extends Phaser.Scene implements GameDebug {
   }
 
   private onBossKilled(b: BossBrain): void {
-    this.combo.addKill(b.def.score, this.time.now);
+    this.combo.addKill(b.def.score, this.now);
     this.defeatedKinds.add(this.stage.boss!);
     this.emitScore();
     this.bossFx.clear();
@@ -692,7 +734,7 @@ export class GameScene extends Phaser.Scene implements GameDebug {
 
   private spawnEnemy(kind: EnemyKind, x: number, y: number, phase: number): Enemy | null {
     const e = this.enemies.get(x, y) as Enemy | null;
-    return e?.spawn(kind, GAMEPLAY.enemies[kind], x, y, this.time.now, phase) ?? null;
+    return e?.spawn(kind, GAMEPLAY.enemies[kind], x, y, this.now, phase) ?? null;
   }
 
   private onWaveEvent(ev: WaveEvent): void {
@@ -703,6 +745,10 @@ export class GameScene extends Phaser.Scene implements GameDebug {
         events.emit('hud:banner', `WAVE ${ev.wave}/${ev.total}`);
         break;
       case 'waveCleared':
+        // Antar-wave, juga sebelum boss; tidak setelah wave terakhir yang menutup stage.
+        if (ev.wave < this.director.totalWaves || this.stage.boss) {
+          this.upgradeDueAt = this.now + UPGRADE_DELAY_MS;
+        }
         if (ev.noHit) {
           this.combo.addBonus(GAMEPLAY.scoring.noHitWaveBonus);
           this.emitScore();
@@ -720,8 +766,42 @@ export class GameScene extends Phaser.Scene implements GameDebug {
 
   openPause(): void {
     services(this).events.emit('game:pause');
-    this.scene.launch(SceneKeys.Pause, { stageId: this.stageId, characterId: this.characterId });
+    this.scene.launch(SceneKeys.Pause, {
+      stageId: this.stageId,
+      characterId: this.characterId,
+      upgrades: this.upgrades.summary(),
+    });
     this.scene.pause();
+  }
+
+  /** Menjeda game dan menawarkan upgrade; false bila semua upgrade sudah mentok. */
+  private openUpgradePick(): boolean {
+    const offered = this.upgrades.offer(this.upgradeRng, GAMEPLAY.upgrades.choices);
+    if (offered.length === 0) return false;
+    this.scene.launch(SceneKeys.UpgradePick, {
+      options: offered.map((d) => ({
+        id: d.id,
+        name: d.name,
+        description: d.description,
+        level: this.upgrades.count(d.id) + 1,
+        maxLevel: d.maxStacks,
+      })),
+    });
+    this.scene.pause();
+    return true;
+  }
+
+  private applyUpgrade(id: string): void {
+    if (!UPGRADE_IDS.includes(id as UpgradeId) || !this.upgrades.take(id as UpgradeId)) return;
+    const before = this.stats.bonusHp;
+    this.stats = this.upgrades.stats(GAMEPLAY);
+    const events = services(this).events;
+    if (this.stats.bonusHp > before) {
+      this.health.raiseMaxHp(this.stats.bonusHp - before);
+      events.emit('hud:hp', this.health.hp, this.health.maxHp);
+    }
+    const name = GAMEPLAY.upgrades.list.find((d) => d.id === id)!.name;
+    events.emit('hud:banner', name.toUpperCase());
   }
 
   endRun(win: boolean): void {
@@ -829,8 +909,10 @@ export class GameScene extends Phaser.Scene implements GameDebug {
           y: Math.round((c as Pickup).y),
           kind: (c as Pickup).kind,
         })),
-      dashReady: this.time.now >= this.dashReadyAt,
-      elapsedMs: Math.round(this.time.now - this.startedAt),
+      dashReady: this.now >= this.dashReadyAt,
+      elapsedMs: Math.round(this.now),
+      upgrades: this.upgrades.summary(),
+      stats: { ...this.stats },
       damageTaken: this.damageTaken,
       boss: this.brain
         ? {
@@ -906,8 +988,12 @@ export class GameScene extends Phaser.Scene implements GameDebug {
       radius: GAMEPLAY.weapon.bulletRadius,
       damage: GAMEPLAY.weapon.damage,
       range: GAMEPLAY.weapon.bulletRange,
-      now: this.time.now,
     });
+  }
+
+  /** Memberi upgrade langsung, tanpa layar pilihan. */
+  debugGrantUpgrade(id: string): void {
+    this.applyUpgrade(id);
   }
 
   /** Melompat ke titik tertentu dalam siklus arus. */

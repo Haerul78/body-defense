@@ -3,7 +3,7 @@
 Top-down twin-stick shooter pixel art bertema sistem imun — remake web dari tugas besar PBO (Java Swing).
 Stack: Phaser 4.2.1 · TypeScript 6.0 · Vite 8 · Arcade Physics.
 
-Status: **Phase E (boss & arus darah)** — World 1 bisa dimainkan sampai boss Koloni Sepsis. Musuh, boss, pemain, peluru, item, lantai pembuluh darah, dan UI sudah memakai pixel art final. Lihat [docs/15-phase-e-report.md](docs/15-phase-e-report.md).
+Status: **Phase F (berjalan)** — World 1 bisa dimainkan sampai boss Koloni Sepsis, sekarang dengan upgrade antar-wave. Musuh, boss, pemain, peluru, item, lantai pembuluh darah, dan UI memakai pixel art final; audio belum ada. Lihat [docs/16-phase-f-report.md](docs/16-phase-f-report.md).
 
 ## Menjalankan
 

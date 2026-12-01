@@ -1,5 +1,12 @@
 import { expect, test, type Page } from '@playwright/test';
-import { activeScenes, bootGame, clickButton, collectErrors, waitForScene } from './helpers';
+import {
+  activeScenes,
+  bootGame,
+  clickButton,
+  collectErrors,
+  skipWavesUntil,
+  waitForScene,
+} from './helpers';
 
 /** Phase E: boss Koloni Sepsis + arus darah, termasuk regresi bug boss versi Java. */
 
@@ -181,16 +188,13 @@ test('stage 1-3 memunculkan boss setelah wave terakhir, bukan langsung menang', 
 }) => {
   await startStage(page, '1-3');
   await page.evaluate(() => window.__BD__!.play()!.debugSetInvincible(true));
-  await expect
-    .poll(
-      async () => {
-        await page.evaluate(() => window.__BD__!.play()?.debugSkipWave());
-        const s = await state(page);
-        return s.boss !== null || s.ended;
-      },
-      { timeout: 40000, intervals: [300] },
-    )
-    .toBe(true);
+  // Upgrade terakhir muncul saat intro boss; tunggu sampai boss benar-benar bertarung.
+  await skipWavesUntil(page, () =>
+    page.evaluate(() => {
+      const s = window.__BD__!.play()?.debugState() as unknown as State | undefined;
+      return s?.boss?.mode === 'fight' || s?.ended === true;
+    }),
+  );
   const s = await state(page);
   expect(s.ended).toBe(false);
   expect(s.boss).not.toBeNull();

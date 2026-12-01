@@ -1,8 +1,10 @@
 import * as Phaser from 'phaser';
 import { SceneKeys } from '../config/constants';
+import { STAGE_ORDER } from '../config/data';
 import type { RunResult } from '../core/EventBus';
+import { nextStage } from '../core/progress';
 import { services } from '../managers/services';
-import { addNote, addPanel, addTitle, Button } from '../ui/Button';
+import { addNote, addPanel, addTitle, Button, buttonColumn } from '../ui/Button';
 import { TextColor, textStyle } from '../ui/theme';
 
 /** HUD berjalan paralel dengan Game dan hanya mendengar EventBus (§6.3). */
@@ -97,14 +99,19 @@ interface StageData {
   characterId: string;
 }
 
+interface PauseData extends StageData {
+  /** Ringkasan upgrade yang sedang dimiliki (GDD §3.10: loadout tampil di layar jeda). */
+  upgrades: string[];
+}
+
 export class PauseScene extends Phaser.Scene {
-  private data_!: StageData;
+  private data_!: PauseData;
 
   constructor() {
     super(SceneKeys.Pause);
   }
 
-  init(data: StageData): void {
+  init(data: PauseData): void {
     this.data_ = data;
   }
 
@@ -121,12 +128,16 @@ export class PauseScene extends Phaser.Scene {
     new Button(this, 320, 164, 'Lanjutkan', resume);
     new Button(this, 320, 194, 'Ulangi', () => {
       this.scene.stop(SceneKeys.Game);
-      this.scene.start(SceneKeys.Game, this.data_);
+      const { stageId, characterId } = this.data_;
+      this.scene.start(SceneKeys.Game, { stageId, characterId });
     });
     new Button(this, 320, 224, 'Ke Peta', () => {
       this.scene.stop(SceneKeys.Game);
       this.scene.start(SceneKeys.WorldMap, { characterId: this.data_.characterId });
     });
+    const loadout = this.data_.upgrades;
+    if (loadout.length > 0)
+      addNote(this, `Upgrade: ${loadout.join(', ')}`, 296).setWordWrapWidth(560);
     this.input.keyboard?.once('keydown-ESC', resume);
   }
 }
@@ -162,12 +173,15 @@ export class ResultScene extends Phaser.Scene {
         .setOrigin(0.5);
     }
     addNote(this, `Combo terbaik ${r.bestCombo}${r.newBest ? '  REKOR BARU!' : ''}`, 166);
-    addNote(this, 'Fakta kesehatan tampil di sini (Phase F)', 184);
-    new Button(this, 320, 225, 'Ulangi', () =>
-      this.scene.start(SceneKeys.Game, { stageId: r.stageId, characterId: this.characterId }),
-    );
-    new Button(this, 320, 255, 'Ke Peta', () =>
-      this.scene.start(SceneKeys.WorldMap, { characterId: this.characterId }),
-    );
+    const next = r.win ? nextStage(STAGE_ORDER, r.stageId) : null;
+    if (r.win && !next) addNote(this, 'World 1 selesai! World 2 segera hadir.', 186);
+    const play = (stageId: string) => () =>
+      this.scene.start(SceneKeys.Game, { stageId, characterId: this.characterId });
+    const items: [string, () => void][] = [
+      ['Ulangi', play(r.stageId)],
+      ['Ke Peta', () => this.scene.start(SceneKeys.WorldMap, { characterId: this.characterId })],
+    ];
+    if (next) items.unshift([`Lanjut ke ${next}`, play(next)]);
+    buttonColumn(this, 210, items);
   }
 }

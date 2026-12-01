@@ -46,7 +46,8 @@ export class Button extends Phaser.GameObjects.Container {
         this.setLook(UI.buttonPressed, 1);
       })
       .on('pointerup', () => {
-        if (!this.enabled) return;
+        // Melepas tombol mouse yang ditekan di tempat lain (mis. sedang menembak) bukan klik.
+        if (!this.enabled || !this.pressed) return;
         this.pressed = false;
         this.setLook(UI.buttonHover, -1);
         onClick();

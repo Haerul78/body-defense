@@ -13,11 +13,25 @@ export class Health {
   shield = false;
   private invulnUntil = -Infinity;
 
+  private max: number;
+
   constructor(
-    readonly maxHp: number,
+    maxHp: number,
     private readonly hitInvulnMs: number,
   ) {
+    this.max = maxHp;
     this.hp = maxHp;
+  }
+
+  get maxHp(): number {
+    return this.max;
+  }
+
+  /** Upgrade hati maksimum: slot baru langsung terisi. */
+  raiseMaxHp(amount: number): void {
+    if (this.dead || amount <= 0) return;
+    this.max += amount;
+    this.hp += amount;
   }
 
   get dead(): boolean {

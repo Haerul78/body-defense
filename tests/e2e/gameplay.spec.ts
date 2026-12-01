@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { activeScenes, bootGame, collectErrors, waitForScene } from './helpers';
+import { activeScenes, bootGame, collectErrors, skipWavesUntil, waitForScene } from './helpers';
 
 /**
  * Phase B: gameplay inti + regresi bug versi Java (docs/11-phase-a-report.md, skill bd-testing-optimization).
@@ -165,16 +165,7 @@ test('menang 1-1: rank & progres tersimpan, 1-2 terbuka di peta', async ({ page 
   const errors = collectErrors(page);
   await startStage(page);
   await page.evaluate(() => window.__BD__!.play()!.debugSetInvincible(true));
-  for (let i = 0; i < 90; i++) {
-    const done = await page.evaluate(() => {
-      const p = window.__BD__!.play();
-      if (!p) return true;
-      p.debugSkipWave();
-      return (p.debugState() as { ended: boolean }).ended;
-    });
-    if (done) break;
-    await page.waitForTimeout(300);
-  }
+  await skipWavesUntil(page, async () => (await activeScenes(page)).includes('Result'));
   await waitForScene(page, 'Result');
   const progress = await page.evaluate(() => {
     const save = window.__BD__!.game.registry.get('saveManager') as {

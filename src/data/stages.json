@@ -3,9 +3,9 @@
     "name": "Pembuluh Darah - Infeksi Awal",
     "seed": 1101,
     "ranks": {
-      "S": 15100,
-      "A": 10700,
-      "B": 6200
+      "S": 14400,
+      "A": 10200,
+      "B": 5900
     },
     "waveBreakMs": 2000,
     "advanceWhenRemainingFraction": 0.1,
@@ -90,9 +90,9 @@
     "name": "Pembuluh Darah - Arus Deras",
     "seed": 1102,
     "ranks": {
-      "S": 28700,
-      "A": 20200,
-      "B": 11800
+      "S": 27400,
+      "A": 19300,
+      "B": 11300
     },
     "waveBreakMs": 2000,
     "advanceWhenRemainingFraction": 0.1,
@@ -193,9 +193,9 @@
     "name": "Pembuluh Darah - Sarang Koloni",
     "seed": 1103,
     "ranks": {
-      "S": 41700,
-      "A": 29400,
-      "B": 17200
+      "S": 41500,
+      "A": 29300,
+      "B": 17100
     },
     "waveBreakMs": 2500,
     "advanceWhenRemainingFraction": 0.1,

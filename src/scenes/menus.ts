@@ -2,6 +2,7 @@ import * as Phaser from 'phaser';
 import { SceneKeys } from '../config/constants';
 import { STAGE_ORDER, STAGES } from '../config/data';
 import type { Settings } from '../core/save/SaveData';
+import { isStageOpen } from '../core/progress';
 import { services } from '../managers/services';
 import { SPRITES } from '../assets/manifest';
 import { animKey } from '../managers/AnimationRegistry';
@@ -83,8 +84,7 @@ export class WorldMapScene extends Phaser.Scene {
     addTitle(this, 'World 1 - Pembuluh Darah');
     const progress = services(this).save.current.progress;
     STAGE_ORDER.forEach((stageId, i) => {
-      const prev = STAGE_ORDER[i - 1];
-      const open = i === 0 || (prev !== undefined && progress[prev]?.cleared === true);
+      const open = isStageOpen(STAGE_ORDER, progress, stageId);
       const p = progress[stageId];
       const y = 100 + i * 40;
       const b = new Button(
@@ -98,11 +98,13 @@ export class WorldMapScene extends Phaser.Scene {
         { width: 130 },
       );
       if (!open) b.setEnabled(false);
-      const info = p?.bestRank
-        ? `rank ${p.bestRank} - skor ${p.bestScore}`
-        : p?.cleared
-          ? 'selesai'
-          : '';
+      const info = !open
+        ? `Menangkan ${STAGE_ORDER[i - 1]} dulu`
+        : p?.bestRank
+          ? `rank ${p.bestRank} - skor ${p.bestScore}`
+          : p?.cleared
+            ? 'selesai'
+            : '';
       this.add
         .text(
           275,
@@ -112,6 +114,7 @@ export class WorldMapScene extends Phaser.Scene {
         )
         .setOrigin(0, 0.5);
     });
+    addNote(this, 'World 2 - Paru-paru: segera hadir', 244);
     new Button(this, 320, 300, 'Kembali', () => this.scene.start(SceneKeys.CharacterSelect));
   }
 }

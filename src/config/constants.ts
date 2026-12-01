@@ -11,6 +11,7 @@ export const SceneKeys = {
   Game: 'Game',
   HUD: 'HUD',
   Pause: 'Pause',
+  UpgradePick: 'UpgradePick',
   Result: 'Result',
   Settings: 'Settings',
   Codex: 'Codex',

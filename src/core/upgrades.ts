@@ -1,0 +1,84 @@
+/**
+ * Upgrade antar-wave (GDD §3.10) — logika murni (tanpa Phaser). Berlaku selama satu stage.
+ * Angkanya ada di `src/data/gameplay.json`; di sini hanya cara menerapkannya.
+ */
+import type { GameplayData, UpgradeDef, UpgradeId } from './data/schema';
+import type { Rng } from './rng';
+
+export interface PlayerStats {
+  fireIntervalMs: number;
+  damage: number;
+  /** Jumlah musuh tambahan yang bisa ditembus satu granula. */
+  pierce: number;
+  /** Jumlah granula tiap tembakan. */
+  shots: number;
+  bulletSpeed: number;
+  moveSpeed: number;
+  magnetRadius: number;
+  dashCooldownMs: number;
+  /** Tambahan hati maksimum. */
+  bonusHp: number;
+}
+
+export class UpgradeState {
+  private readonly stacks = new Map<UpgradeId, number>();
+
+  constructor(private readonly defs: readonly UpgradeDef[]) {}
+
+  count(id: UpgradeId): number {
+    return this.stacks.get(id) ?? 0;
+  }
+
+  canTake(id: UpgradeId): boolean {
+    const def = this.defs.find((d) => d.id === id);
+    return def !== undefined && this.count(id) < def.maxStacks;
+  }
+
+  /** Mengambil satu tingkat; false bila sudah mentok. */
+  take(id: UpgradeId): boolean {
+    if (!this.canTake(id)) return false;
+    this.stacks.set(id, this.count(id) + 1);
+    return true;
+  }
+
+  /** Pilihan acak tanpa duplikat dari upgrade yang belum mentok (bisa kurang dari `n`). */
+  offer(rng: Rng, n: number): UpgradeDef[] {
+    const pool = this.defs.filter((d) => this.canTake(d.id));
+    const out: UpgradeDef[] = [];
+    while (out.length < n && pool.length > 0) {
+      out.push(...pool.splice(Math.floor(rng() * pool.length), 1));
+    }
+    return out;
+  }
+
+  /** Ringkasan untuk layar jeda, mis. "Tembakan Cepat x2". */
+  summary(): string[] {
+    return this.defs
+      .filter((d) => this.count(d.id) > 0)
+      .map((d) => (this.count(d.id) > 1 ? `${d.name} x${this.count(d.id)}` : d.name));
+  }
+
+  /** Bonus total satu upgrade: jumlah tingkat x besar per tingkat. */
+  private bonus(id: UpgradeId): number {
+    return this.count(id) * (this.defs.find((d) => d.id === id)?.amount ?? 0);
+  }
+
+  stats(base: Pick<GameplayData, 'player' | 'weapon' | 'pickups'>): PlayerStats {
+    return {
+      fireIntervalMs: base.weapon.fireIntervalMs / (1 + this.bonus('fireRate')),
+      damage: base.weapon.damage * (1 + this.bonus('damage')),
+      pierce: this.bonus('pierce'),
+      shots: 1 + this.bonus('multishot'),
+      bulletSpeed: base.weapon.bulletSpeed * (1 + this.bonus('bulletSpeed')),
+      moveSpeed: base.player.speed * (1 + this.bonus('moveSpeed')),
+      magnetRadius: base.pickups.magnetRadius * (1 + this.bonus('magnet')),
+      dashCooldownMs: base.player.dash.cooldownMs * (1 - this.bonus('dashCooldown')),
+      bonusHp: this.bonus('maxHp'),
+    };
+  }
+}
+
+/** Sudut (radian) tiap granula relatif terhadap arah bidik, tersebar simetris. */
+export function shotAngles(shots: number, spreadRad: number): number[] {
+  return Array.from({ length: shots }, (_, i) => (i - (shots - 1) / 2) * spreadRad);
+}
