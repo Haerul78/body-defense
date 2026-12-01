@@ -10,7 +10,7 @@ import { services } from '../managers/services';
 import { ENTRY_SPRITE, SPRITES } from '../assets/manifest';
 import { animKey } from '../managers/AnimationRegistry';
 import { addNote, addPanel, addTitle, Button, buttonColumn } from '../ui/Button';
-import { onKeyDown } from '../ui/keys';
+import { MenuNav } from '../ui/MenuNav';
 import { TextColor, textStyle } from '../ui/theme';
 
 /** Scene menu. UI kit: Kenney Pixel UI (CC0) diwarnai ulang + font Press Start 2P (OFL). */
@@ -50,7 +50,9 @@ export class TitleScene extends Phaser.Scene {
         () => this.scene.start(SceneKeys.Game, { stageId: '1-3', startAtBoss: true }),
       ]);
     }
-    buttonColumn(this, 182, items);
+    const buttons = buttonColumn(this, 182, items);
+    new MenuNav(this, buttons);
+    addNote(this, 'Mouse, atau panah/WASD + Enter. Gamepad: D-pad + A.', 346);
   }
 }
 
@@ -68,14 +70,17 @@ export class CharacterSelectScene extends Phaser.Scene {
       ['macrophage', 'Makrofag'],
       ['tcell', 'Sel T'],
     ];
-    chars.forEach(([id, label], i) => {
+    const buttons = chars.map(([id, label], i) => {
       const open = unlocked.includes(id);
       const b = new Button(this, 320, 110 + i * 32, open ? label : `${label} (terkunci)`, () => {
         if (open) this.scene.start(SceneKeys.WorldMap, { characterId: id });
       });
       if (!open) b.setEnabled(false);
+      return b;
     });
-    new Button(this, 320, 300, 'Kembali', () => this.scene.start(SceneKeys.Title));
+    const back = (): void => void this.scene.start(SceneKeys.Title);
+    buttons.push(new Button(this, 320, 300, 'Kembali', back));
+    new MenuNav(this, buttons, { back });
   }
 }
 
@@ -94,6 +99,7 @@ export class WorldMapScene extends Phaser.Scene {
     services(this).audio.playMusic('music_title');
     addTitle(this, 'World 1 - Pembuluh Darah');
     const progress = services(this).save.current.progress;
+    const buttons: Button[] = [];
     STAGE_ORDER.forEach((stageId, i) => {
       const open = isStageOpen(STAGE_ORDER, progress, stageId);
       const p = progress[stageId];
@@ -109,6 +115,7 @@ export class WorldMapScene extends Phaser.Scene {
         { width: 130 },
       );
       if (!open) b.setEnabled(false);
+      buttons.push(b);
       const info = !open
         ? `Menangkan ${STAGE_ORDER[i - 1]} dulu`
         : p?.bestRank
@@ -126,7 +133,12 @@ export class WorldMapScene extends Phaser.Scene {
         .setOrigin(0, 0.5);
     });
     addNote(this, 'World 2 - Paru-paru: segera hadir', 244);
-    new Button(this, 320, 300, 'Kembali', () => this.scene.start(SceneKeys.CharacterSelect));
+    const back = (): void => void this.scene.start(SceneKeys.CharacterSelect);
+    buttons.push(new Button(this, 320, 300, 'Kembali', back));
+    // Fokus awal: stage terbuka pertama yang belum dimenangkan, atau yang terakhir terbuka.
+    const open = STAGE_ORDER.map((id) => isStageOpen(STAGE_ORDER, progress, id));
+    const todo = STAGE_ORDER.findIndex((id, i) => open[i] && !progress[id]?.cleared);
+    new MenuNav(this, buttons, { back, initial: todo >= 0 ? todo : open.lastIndexOf(true) });
   }
 }
 
@@ -151,13 +163,14 @@ export class CodexScene extends Phaser.Scene {
     const entries = CODEX.entries;
 
     this.frame = this.add.graphics().setDepth(1);
-    this.buttons = entries.map((e, i) => {
+    const entryButtons = entries.map((e, i) => {
       const open = unlocked.includes(e.id);
       return new Button(this, 105, 78 + i * 30, open ? e.name : '???', () => this.select(i), {
         width: 150,
         silent: true,
       });
     });
+    this.buttons = entryButtons;
     const count = entries.filter((e) => unlocked.includes(e.id)).length;
     const left = textStyle(8, TextColor.dim, {
       align: 'center',
@@ -168,19 +181,18 @@ export class CodexScene extends Phaser.Scene {
       .text(105, 78 + entries.length * 30 + 2, `${count}/${entries.length} entri terbuka`, left)
       .setOrigin(0.5, 0);
     this.add.text(105, 230, CODEX.disclaimer, left).setOrigin(0.5, 0);
-    new Button(this, 105, 320, 'Kembali', () => this.scene.start(SceneKeys.Title), { width: 150 });
+    const back = (): void => void this.scene.start(SceneKeys.Title);
+    const backButton = new Button(this, 105, 320, 'Kembali', back, { width: 150 });
     addPanel(this, CODEX_PANEL.x, CODEX_PANEL.y, CODEX_PANEL.w, CODEX_PANEL.h).setDepth(-1);
     this.detail = this.add.container(0, 0);
 
-    onKeyDown(this, (e) => {
-      if (e.key === 'ArrowDown' || e.key === 's') this.select(this.selected + 1);
-      else if (e.key === 'ArrowUp' || e.key === 'w') this.select(this.selected - 1);
-      else if (e.key === 'Escape') this.scene.start(SceneKeys.Title);
-    });
-
-    // Mulai dari entri pertama yang sudah terbuka.
+    // Fokus di daftar = entri yang tampil di panel detail (juga saat mouse melintas).
     const first = entries.findIndex((e) => unlocked.includes(e.id));
-    this.select(first < 0 ? 0 : first);
+    new MenuNav(this, [...entryButtons, backButton], {
+      back,
+      initial: first < 0 ? 0 : first,
+      onFocus: (i) => i < entries.length && this.select(i),
+    });
   }
 
   private select(index: number): void {
@@ -304,13 +316,16 @@ export class SettingsScene extends Phaser.Scene {
         () => change((s) => (s.language = s.language === 'id' ? 'en' : 'id')),
       ],
     ];
+    const buttons: Button[] = [];
     actions.forEach(([dec, inc], i) => {
       const y = 90 + i * 30;
       rows.push(this.add.text(190, y, '', textStyle(8, TextColor.body)).setOrigin(0, 0.5));
-      new Button(this, 420, y, '-', dec, { width: 24 });
-      new Button(this, 452, y, '+', inc, { width: 24 });
+      buttons.push(new Button(this, 420, y, '-', dec, { width: 24 }));
+      buttons.push(new Button(this, 452, y, '+', inc, { width: 24 }));
     });
     render();
-    new Button(this, 320, 300, 'Kembali', () => this.scene.start(SceneKeys.Title));
+    const back = (): void => void this.scene.start(SceneKeys.Title);
+    buttons.push(new Button(this, 320, 300, 'Kembali', back));
+    new MenuNav(this, buttons, { back });
   }
 }

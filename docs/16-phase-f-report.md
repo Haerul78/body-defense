@@ -158,11 +158,61 @@ cepat gagal 4/12 tanpa perbaikan dan lulus 48/48 dengan perbaikan.
   performa; paginya angka yang sama 59.
 
 ### Belum diuji / terbuka
-- Ulangi satu run e2e penuh saat komputer kembali cepat (target FPS 58+ pada test performa).
+- ~~Ulangi e2e penuh saat komputer kembali cepat~~: selesai di batch 4 (74/74, FPS 59,0).
 - Ensiklopedia belum bisa dipakai dengan gamepad (belum ada navigasi menu gamepad).
 - Isi fakta belum ditinjau tenaga medis; Bahasa Inggris belum ada (pilihan bahasa belum dibuat).
 - Fakta di layar hasil dipilih acak dari entri terkait; belum ada fakta di briefing stage atau layar loading.
 
+## Batch 4 — Navigasi menu (2026-12-02)
+
+Syarat penerimaan Phase F: semua menu bisa dipakai dengan keyboard dan gamepad.
+
+### Yang dibuat
+| Bagian | Isi | File |
+|---|---|---|
+| Aturan fokus | Tujuan fokus dari posisi tombol di layar (daftar, baris, kisi), berputar atas/bawah, melewati tombol nonaktif; pengulangan saat arah ditahan | `src/core/menuNav.ts` |
+| Tombol | Bingkai fokus emas, `activate()` (sama dengan klik, termasuk bunyi), `isEnabled` | `src/ui/Button.ts` |
+| Pengendali | Keyboard + gamepad + mouse dalam satu kelas | `src/ui/MenuNav.ts` |
+| Layar | Judul, pilih sel, peta, pengaturan, Ensiklopedia, jeda, hasil | `src/scenes/menus.ts`, `overlays.ts` |
+
+| | Keyboard | Gamepad | Mouse |
+|---|---|---|---|
+| Pindah fokus | ←↑→↓ atau WASD | D-pad atau stik kiri | melintas di atas tombol |
+| Pilih | Enter atau Spasi | A | klik |
+| Kembali / lanjutkan | Esc | B atau Start | — |
+
+Fokus awal peta = stage terbuka pertama yang belum dimenangkan. Di Ensiklopedia, fokus pada daftar sekaligus
+menampilkan entrinya. Layar upgrade tetap memakai pengendali sendiri (sudah mendukung ketiganya).
+
+### Pengaman terhadap salah pilih
+- Enter/A diabaikan 250 ms pertama setelah layar terbuka (pemain sering masih menekan dash/tembak).
+- Tombol gamepad yang sudah ditahan saat layar terbuka tidak dihitung sebagai tekanan baru.
+- Tekanan keyboard yang terjadi **sebelum** scene dibuat diabaikan (mis. Esc yang membuka layar jeda).
+- Event keyboard ganda dari Phaser dibuang (lihat batch 3).
+
+### Gamepad kini teruji (dengan gamepad palsu)
+Test memasang `navigator.getGamepads` palsu; Phaser membacanya seperti gamepad sungguhan. Ini juga pertama
+kalinya **layar upgrade dengan gamepad** teruji: D-pad memindah kartu, A memilih. Temuan saat menulis test:
+B yang tertahan jeda pengaman 250 ms membuat "kembali" tidak jalan; sudah dibuang untuk B (konfirmasi A tetap
+dijaga).
+
+### Pemeriksaan
+- `npm run check` lulus; 115 unit test (9 baru: aturan fokus dan pengulangan).
+- `tests/e2e/menu.spec.ts`: 11 test (7 keyboard, 4 gamepad palsu) lulus 66/66 saat diulang 6×.
+- **e2e penuh: 74/74 lulus** (2,9 menit, FPS 150 musuh 59,0) saat komputer kembali cepat. Run ini juga memuat
+  semua test batch 2–3 yang sebelumnya belum bersih karena komputer lambat; tidak ada pesan `drawImage`.
+- Mutasi: jeda pengaman Enter dimatikan → test gagal. Pengabaian tombol A yang ditahan hanya tertangkap bila
+  jeda pengaman juga dimatikan (dua lapis perlindungan saling menutupi); keduanya mati → test gagal.
+
+### Belum diuji / terbuka
+- **Gamepad fisik.** Hanya dipetakan sebagai gamepad standar (A=0, B=1, Start=9, D-pad 12–15); perangkat
+  dengan pemetaan non-standar belum diuji.
+- Layar pratinjau asset (dev) belum memakai navigasi ini.
+- Selama menulis test, log server Vite dua kali memuat `Unhandled rejection ... reading 'drawImage'`. Tidak
+  muncul saat tiap test dijalankan sendiri atau saat berpindah layar secepat mungkin (6 halaman × 25 putaran),
+  dan tidak ditangkap sebagai error halaman. Dugaan: sisa saat halaman ditutup di akhir test; penyebabnya
+  belum dipastikan.
+
 ## Sisa Phase F
-Memori Imun · navigasi menu dengan keyboard & gamepad · bahasa
+Memori Imun · bahasa
 (id/en) · poles Title dan menu. Power-up sementara (GDD §3.10) belum masuk batch mana pun.

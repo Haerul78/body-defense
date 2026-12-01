@@ -91,3 +91,74 @@ export async function waitGameMs(page: Page, ms: number): Promise<void> {
     .poll(elapsed, { timeout: 15_000, intervals: [50] })
     .toBeGreaterThanOrEqual(start + ms);
 }
+
+/**
+ * Gamepad palsu: Phaser membaca `navigator.getGamepads()` tiap frame. Panggil SEBELUM `bootGame`.
+ * Tombol standar: 0=A, 1=B, 9=Start, 12-15=D-pad atas/bawah/kiri/kanan.
+ */
+export async function installFakePad(page: Page): Promise<void> {
+  await page.addInitScript(() => {
+    const pad = {
+      id: 'Fake Pad (e2e)',
+      index: 0,
+      connected: true,
+      mapping: 'standard',
+      // Phaser mengabaikan pembacaan yang timestamp-nya lebih lama dari saat pad dibuat.
+      timestamp: 1e12,
+      axes: [0, 0, 0, 0],
+      buttons: Array.from({ length: 17 }, () => ({ pressed: false, touched: false, value: 0 })),
+    };
+    (window as unknown as { __pad: typeof pad }).__pad = pad;
+    navigator.getGamepads = () => [pad as unknown as Gamepad, null, null, null];
+  });
+}
+
+export const PAD = { A: 0, B: 1, START: 9, UP: 12, DOWN: 13, LEFT: 14, RIGHT: 15 } as const;
+
+/** Menahan atau melepas satu tombol gamepad palsu. */
+export function padSet(page: Page, button: number, down: boolean): Promise<void> {
+  return page.evaluate(
+    ([b, d]) => {
+      const pad = (
+        window as unknown as { __pad: { buttons: { pressed: boolean; value: number }[] } }
+      ).__pad;
+      pad.buttons[b!]!.pressed = d as boolean;
+      pad.buttons[b!]!.value = d ? 1 : 0;
+    },
+    [button, down] as const,
+  );
+}
+
+/** Mengatur stik kiri (-1..1). */
+export function padStick(page: Page, x: number, y: number): Promise<void> {
+  return page.evaluate(
+    ([sx, sy]) => {
+      (window as unknown as { __pad: { axes: number[] } }).__pad.axes.splice(0, 2, sx!, sy!);
+    },
+    [x, y] as const,
+  );
+}
+
+/** Frame game yang sudah berjalan; dipakai agar tekanan gamepad pasti terbaca Phaser. */
+const frames = (page: Page): Promise<number> =>
+  page.evaluate(() => (window.__BD__!.game.loop as unknown as { frame: number }).frame);
+
+/** Menekan lalu melepas tombol gamepad, dengan jeda beberapa frame di tiap sisi. */
+export async function padTap(page: Page, button: number): Promise<void> {
+  const wait = async (n: number): Promise<void> => {
+    const start = await frames(page);
+    await expect.poll(() => frames(page), { intervals: [16] }).toBeGreaterThanOrEqual(start + n);
+  };
+  await padSet(page, button, true);
+  await wait(3);
+  await padSet(page, button, false);
+  await wait(3);
+}
+
+/** Nama tombol yang sedang difokuskan di scene `key` (mis. "btn:Main"). */
+export function focusedButton(page: Page, key: string): Promise<string | null> {
+  return page.evaluate(
+    (k) => (window.__BD__!.game.scene.getScene(k)!.data.get('menuFocus') as string | null) ?? null,
+    key,
+  );
+}

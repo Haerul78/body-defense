@@ -19,6 +19,9 @@ export class Button extends Phaser.GameObjects.Container {
   readonly label: Phaser.GameObjects.Text;
   private enabled = true;
   private pressed = false;
+  private readonly focusFrame: Phaser.GameObjects.Rectangle;
+  private readonly onClick: () => void;
+  private readonly silent: boolean;
 
   constructor(
     scene: Phaser.Scene,
@@ -34,7 +37,15 @@ export class Button extends Phaser.GameObjects.Container {
     const [l, r, t, b] = NINE_SLICE.button;
     this.bg = scene.add.nineslice(0, 0, UI.button, undefined, w, h, l, r, t, b);
     this.label = scene.add.text(0, -1, text, textStyle(8, TextColor.dark)).setOrigin(0.5);
-    this.add([this.bg, this.label]);
+    // Bingkai fokus (keyboard/gamepad/mouse); dinyalakan oleh MenuNav.
+    this.focusFrame = scene.add
+      .rectangle(0, 0, w + 6, h + 6)
+      .setStrokeStyle(2, 0xf9c22b)
+      .setFillStyle()
+      .setVisible(false);
+    this.add([this.bg, this.label, this.focusFrame]);
+    this.onClick = onClick;
+    this.silent = opts.silent === true;
     this.setName(`btn:${text}`);
     this.setSize(w, h);
     this.setInteractive({ useHandCursor: true })
@@ -53,8 +64,7 @@ export class Button extends Phaser.GameObjects.Container {
         if (!this.enabled || !this.pressed) return;
         this.pressed = false;
         this.setLook(UI.buttonHover, -1);
-        if (!opts.silent) services(scene).audio.playSfx('sfx_ui_click');
-        onClick();
+        this.activate();
       });
     scene.add.existing(this);
   }
@@ -62,6 +72,23 @@ export class Button extends Phaser.GameObjects.Container {
   private setLook(texture: string, labelY: number): void {
     this.bg.setTexture(texture);
     this.label.setY(labelY);
+  }
+
+  get isEnabled(): boolean {
+    return this.enabled;
+  }
+
+  /** Aksi tombol (klik mouse, Enter, atau A pada gamepad); false bila nonaktif. */
+  activate(): boolean {
+    if (!this.enabled) return false;
+    if (!this.silent) services(this.scene).audio.playSfx('sfx_ui_click');
+    this.onClick();
+    return true;
+  }
+
+  setFocused(on: boolean): this {
+    this.focusFrame.setVisible(on);
+    return this;
   }
 
   /** Tombol nonaktif tetap terlihat (mis. stage terkunci) tetapi tidak bisa diklik. */

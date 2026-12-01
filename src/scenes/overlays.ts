@@ -6,6 +6,7 @@ import type { RunResult } from '../core/EventBus';
 import { nextStage } from '../core/progress';
 import { services } from '../managers/services';
 import { addNote, addPanel, addTitle, Button } from '../ui/Button';
+import { MenuNav } from '../ui/MenuNav';
 import { TextColor, textStyle } from '../ui/theme';
 
 const WRAP = { align: 'center', wordWrap: { width: 380 }, lineSpacing: 4 } as const;
@@ -128,20 +129,22 @@ export class PauseScene extends Phaser.Scene {
       this.scene.resume(SceneKeys.Game);
       this.scene.stop();
     };
-    new Button(this, 320, 164, 'Lanjutkan', resume);
-    new Button(this, 320, 194, 'Ulangi', () => {
-      this.scene.stop(SceneKeys.Game);
-      const { stageId, characterId } = this.data_;
-      this.scene.start(SceneKeys.Game, { stageId, characterId });
-    });
-    new Button(this, 320, 224, 'Ke Peta', () => {
-      this.scene.stop(SceneKeys.Game);
-      this.scene.start(SceneKeys.WorldMap, { characterId: this.data_.characterId });
-    });
+    const buttons = [
+      new Button(this, 320, 164, 'Lanjutkan', resume),
+      new Button(this, 320, 194, 'Ulangi', () => {
+        this.scene.stop(SceneKeys.Game);
+        const { stageId, characterId } = this.data_;
+        this.scene.start(SceneKeys.Game, { stageId, characterId });
+      }),
+      new Button(this, 320, 224, 'Ke Peta', () => {
+        this.scene.stop(SceneKeys.Game);
+        this.scene.start(SceneKeys.WorldMap, { characterId: this.data_.characterId });
+      }),
+    ];
     const loadout = this.data_.upgrades;
     if (loadout.length > 0)
       addNote(this, `Upgrade: ${loadout.join(', ')}`, 296).setWordWrapWidth(560);
-    this.input.keyboard?.once('keydown-ESC', resume);
+    new MenuNav(this, buttons, { back: resume });
   }
 }
 
@@ -205,9 +208,10 @@ export class ResultScene extends Phaser.Scene {
     ];
     if (next) items.unshift([`Lanjut ke ${next}`, play(next)]);
     const gap = 136;
-    items.forEach(([label, fn], i) => {
+    const buttons = items.map(([label, fn], i) => {
       const x = 320 + (i - (items.length - 1) / 2) * gap;
-      new Button(this, x, 308, label, fn, { width: 128 });
+      return new Button(this, x, 308, label, fn, { width: 128 });
     });
+    new MenuNav(this, buttons);
   }
 }
