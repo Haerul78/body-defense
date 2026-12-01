@@ -45,7 +45,9 @@ Dipakai di 1-2 (ke kanan, 55 px/s) dan 1-3 (ke kiri, 60 px/s). Siklusnya 7 s ten
   - mesin cukup longgar: 42/42 sekali, dan 41/42 dua kali karena cacat di test kedip (sudah diperbaiki);
   - mesin sibuk (game lain berjalan), setelah perbaikan: 38, 38, dan 37 dari 42; durasi 4,4–4,7 menit
     (biasanya 2,3) dan FPS 36–51. Yang gagal: pemeriksaan FPS, boss, perisai, dash, dan arus.
-  - **Belum ada run penuh yang bersih dengan kode test terakhir.**
+  - **diulang 2026-12-02 dengan commit yang sama (`0867488`): 42/42 dua kali berturut-turut**, 2,3 menit,
+    FPS 57,5 dan 57,7; diukur sendirian 3×: 58,0 / 58,0 / 58,3. Karena kodenya sama, kegagalan sebelumnya
+    berasal dari kondisi mesin saat itu. Aplikasi mana yang membebani tidak dipastikan.
 - Cacat test kedip: bila pengamatan dimulai saat sprite sedang redup, itu dihitung sebagai kedip baru
   sehingga kadang terbaca 4/detik. Menurut jam game, jaraknya tetap 350–367 ms. Cacat ini juga salah satu
   kegagalan di run 5 worker yang sebelumnya diduga akibat beban mesin. Sekarang hanya perubahan terang → redup yang
@@ -80,6 +82,6 @@ Batas 3 kedip/detik (addendum A.4):
 - Sel darah merah sebagai **rintangan** bergerak (GDD §3.8) belum dibuat; sel darah merah masih hiasan.
 - Tidak ada item pemulih yang dijamin muncul selama pertarungan boss.
 - Batas kedip kena tembak berlaku per sprite; belum ada batas gabungan untuk banyak musuh sekaligus.
-- Suite e2e tetap rapuh bila mesin sibuk, walau 2 worker. Jalankan saat tidak ada aplikasi berat; ulangi
-  pemeriksaan FPS dan satu run penuh dalam kondisi itu.
+- Suite e2e tetap rapuh bila mesin sibuk, walau 2 worker. Bila banyak test waktu/FPS gagal sekaligus,
+  periksa beban mesin lalu ulangi.
 - Kesulitan boss belum diuji pemain manusia.
