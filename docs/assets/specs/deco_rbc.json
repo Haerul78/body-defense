@@ -1,0 +1,38 @@
+{
+  "id": "deco_rbc",
+  "category": "environment",
+  "frameSize": 14,
+  "hitboxRadius": 0,
+  "outline": "6e2727",
+  "maxColors": 4,
+  "budgetKB": 3,
+  "palette": [
+    "6e2727",
+    "45293f",
+    "7a3045"
+  ],
+  "source": "art-source/sprites/deco_rbc/export/deco_rbc.png",
+  "pivot": "center",
+  "directions": 1,
+  "animations": [
+    {
+      "tag": "idle",
+      "frames": 4,
+      "durationsMs": [
+        260,
+        260,
+        260,
+        260
+      ],
+      "loop": true
+    }
+  ],
+  "skip": [
+    "Q6",
+    "Q9",
+    "Q12",
+    "Q13"
+  ],
+  "skipReason": "Hiasan latar tanpa tabrakan: sengaja tanpa outline dan berkontras rendah (dicek terbalik oleh tileset-qc T9); siluet berubah karena berguling.",
+  "notes": "Sel darah merah (cakram bikonkaf) hanyut pelan di latar World 1. Mekanik arus & rintangan = Phase E."
+}

@@ -147,6 +147,24 @@
       "approvedBy": "pengguna (chat)",
       "note": "Disetujui pengguna di chat setelah pratinjau sandbox batch 2",
       "integratedAt": "2026-12-01T14:53:41.604Z"
+    },
+    "tiles_world1_vessel": {
+      "status": "previewed",
+      "hash": "8d761ddff5fca949",
+      "qcAt": "2026-12-01T15:02:10.977Z",
+      "errors": 0,
+      "warnings": 0,
+      "previewedAt": "2026-12-01T15:03:20.923Z",
+      "preview": "art-source/preview/floor-preview.png + AssetPreview mode floor"
+    },
+    "deco_rbc": {
+      "status": "previewed",
+      "hash": "36ef7ee60511f891",
+      "qcAt": "2026-12-01T15:02:11.250Z",
+      "errors": 0,
+      "warnings": 0,
+      "previewedAt": "2026-12-01T15:03:20.924Z",
+      "preview": "art-source/preview/floor-preview.png + AssetPreview mode floor"
     }
   }
 }

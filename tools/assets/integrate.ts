@@ -29,6 +29,13 @@ function filesFor(id: string): [string, string][] {
       [`${src}/${id}.json`, `public/assets/sprites/${id}.json`],
     ];
   }
+  if (existsSync(join(root, 'art-source', 'tiles', id, 'export'))) {
+    const src = `art-source/tiles/${id}/export`;
+    return [
+      [`${src}/${id}.png`, `public/assets/tiles/${id}.png`],
+      [`${src}/${id}.tmj`, `public/assets/tiles/${id}.tmj`],
+    ];
+  }
   if (id === 'ui_kit') {
     return readdirSync(join(root, 'art-source', 'ui', 'export')).map((f) => [
       `art-source/ui/export/${f}`,
@@ -48,7 +55,8 @@ function filesFor(id: string): [string, string][] {
 }
 
 function currentHash(id: string): string | undefined {
-  const qc = join(root, 'art-source', 'sprites', id, 'preview', 'qc.json');
+  const kind = existsSync(join(root, 'art-source', 'tiles', id)) ? 'tiles' : 'sprites';
+  const qc = join(root, 'art-source', kind, id, 'preview', 'qc.json');
   return existsSync(qc)
     ? (JSON.parse(readFileSync(qc, 'utf8')) as { hash: string }).hash
     : undefined;

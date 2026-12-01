@@ -137,6 +137,28 @@
       "tool": "tools/sprites/generate-props.ts (kode project)",
       "license": "Karya orisinal project (tanpa AI, tanpa asset pihak ketiga)",
       "createdAt": "2026-12-01"
+    },
+    {
+      "id": "tiles_world1_vessel",
+      "files": [
+        "art-source/tiles/tiles_world1_vessel/export/tiles_world1_vessel.png",
+        "art-source/tiles/tiles_world1_vessel/export/tiles_world1_vessel.tmj"
+      ],
+      "method": "procedural",
+      "tool": "tools/tiles/generate-tiles.ts (kode project)",
+      "license": "Karya orisinal project (tanpa AI, tanpa asset pihak ketiga)",
+      "createdAt": "2026-12-01"
+    },
+    {
+      "id": "deco_rbc",
+      "files": [
+        "art-source/sprites/deco_rbc/export/deco_rbc.png",
+        "art-source/sprites/deco_rbc/export/deco_rbc.json"
+      ],
+      "method": "procedural",
+      "tool": "tools/tiles/generate-tiles.ts (kode project)",
+      "license": "Karya orisinal project (tanpa AI, tanpa asset pihak ketiga)",
+      "createdAt": "2026-12-01"
     }
   ]
 }

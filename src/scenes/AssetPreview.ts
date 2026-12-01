@@ -1,5 +1,8 @@
 import * as Phaser from 'phaser';
-import { FONT_FAMILY } from '../assets/manifest';
+import { FONT_FAMILY, PICKUPS, PLAYER, PROJECTILES, SPRITES, TELEGRAPH } from '../assets/manifest';
+import { eyeFrame } from '../core/playerAnim';
+import { TextColor, textStyle } from '../ui/theme';
+import { createVesselArena } from '../world/vesselArena';
 import { Palette, SceneKeys } from '../config/constants';
 import { registerAsepriteAnimations } from '../managers/AnimationRegistry';
 import { setSpikeReport, type SpikeAnimReport } from '../debug';
@@ -21,6 +24,8 @@ export interface PreviewData {
   ui?: boolean;
   /** Grid semua animasi + arena mini seukuran game (mata mengikuti mouse, klik menembak). */
   sandbox?: boolean;
+  /** Arena penuh memakai lantai pratinjau + aktor final, untuk menilai keterbacaan. */
+  floor?: boolean;
 }
 
 export const SPIKE_BLOB: PreviewAsset = {
@@ -53,6 +58,15 @@ export const PILOT_PROPS: PreviewAsset[] = [
   json: `art-source/sprites/${id}/export/${id}.json`,
 }));
 
+/** Lantai World 1 (sebelum disetujui: dibaca dari art-source lewat dev server). */
+export const PILOT_FLOOR = {
+  map: 'preview_vessel_map',
+  tiles: 'preview_vessel_tiles',
+  rbc: 'preview_deco_rbc',
+} as const;
+const FLOOR_DIR = 'art-source/tiles/tiles_world1_vessel/export/tiles_world1_vessel';
+const RBC_DIR = 'art-source/sprites/deco_rbc/export/deco_rbc';
+
 const UI_KEYS = [
   'ui_button',
   'ui_button_hover',
@@ -69,6 +83,7 @@ export class AssetPreviewScene extends Phaser.Scene {
   private assets: PreviewAsset[] = [SPIKE_BLOB];
   private showUi = false;
   private sandbox = false;
+  private floor = false;
 
   constructor() {
     super(SceneKeys.AssetPreview);
@@ -78,12 +93,19 @@ export class AssetPreviewScene extends Phaser.Scene {
     this.assets = data.assets ?? (data.asset ? [data.asset] : [SPIKE_BLOB]);
     this.showUi = data.ui === true;
     this.sandbox = data.sandbox === true;
+    this.floor = data.floor === true;
+    if (this.floor) this.assets = [];
   }
 
   preload(): void {
     // Arena mini butuh musuh yang sudah final sebagai pembanding ukuran (dimuat oleh Preload).
     for (const a of this.assets) {
       if (!this.textures.exists(a.key)) this.load.aseprite(a.key, a.png, a.json);
+    }
+    if (this.floor && !this.textures.exists(PILOT_FLOOR.tiles)) {
+      this.load.image(PILOT_FLOOR.tiles, `${FLOOR_DIR}.png`);
+      this.load.tilemapTiledJSON(PILOT_FLOOR.map, `${FLOOR_DIR}.tmj`);
+      this.load.aseprite(PILOT_FLOOR.rbc, `${RBC_DIR}.png`, `${RBC_DIR}.json`);
     }
     if (this.sandbox) {
       this.load.font(FONT, 'assets/fonts/PressStart2P-Regular.ttf', 'truetype');
@@ -98,6 +120,10 @@ export class AssetPreviewScene extends Phaser.Scene {
   }
 
   create(): void {
+    if (this.floor) {
+      this.buildFloorDemo();
+      return;
+    }
     if (this.sandbox) {
       this.buildSandbox();
       return;
@@ -165,6 +191,76 @@ export class AssetPreviewScene extends Phaser.Scene {
     new Button(this, single ? 320 : 170, single ? 320 : 300 + 32, 'Kembali', () =>
       this.scene.start(SceneKeys.Title),
     );
+  }
+
+  /** Tampilan persis seperti arena game, dengan aktor final di atas lantai pratinjau. */
+  private buildFloorDemo(): void {
+    registerAsepriteAnimations(this, PILOT_FLOOR.rbc);
+    createVesselArena(this, PILOT_FLOOR);
+    setSpikeReport(this.game, {
+      textureLoaded: this.textures.exists(PILOT_FLOOR.tiles),
+      animations: [],
+    });
+
+    const loop = (x: number, y: number, key: string, tag: string) =>
+      this.add
+        .sprite(x, y, key, '0')
+        .setDepth(2)
+        .play({ key: `${key}_${tag}`, repeat: -1 });
+    const player = loop(320, 180, PLAYER.body, 'idle').setDepth(3);
+    const eye = this.add.sprite(325, 180, PLAYER.eye, '0').setDepth(4);
+    loop(130, 96, SPRITES.bacil, 'move');
+    loop(212, 268, SPRITES.bacil, 'move').setFlipX(true);
+    for (const [x, y] of [
+      [96, 200],
+      [110, 214],
+      [92, 224],
+      [470, 286],
+    ] as const) {
+      loop(x, y, SPRITES.coccus, 'move');
+    }
+    loop(500, 100, SPRITES.influenza, 'move');
+    loop(560, 220, SPRITES.influenza, 'idle');
+    loop(250, 180, PICKUPS.sayur, 'idle');
+    loop(398, 214, PICKUPS.barbel, 'idle');
+    loop(30, 130, TELEGRAPH, 'pulse');
+    loop(360, 30, TELEGRAPH, 'pulse');
+    for (const [x, y, tx, ty] of [
+      [480, 108, 340, 172],
+      [545, 224, 410, 196],
+    ] as const) {
+      const shot = loop(x, y, PROJECTILES.enemy, 'fly');
+      this.tweens.add({ targets: shot, x: tx, y: ty, duration: 1300, repeat: -1 });
+    }
+
+    const aim = new Phaser.Math.Vector2(1, 0);
+    this.input.on('pointermove', (ptr: Phaser.Input.Pointer) => {
+      aim.set(ptr.worldX - player.x, ptr.worldY - player.y);
+      if (aim.lengthSq() === 0) return;
+      aim.normalize();
+      eye
+        .setFrame(String(eyeFrame(aim.x, aim.y)))
+        .setPosition(player.x + aim.x * 5, player.y + aim.y * 5);
+    });
+    this.input.on('pointerdown', () => {
+      const shot = loop(player.x + aim.x * 10, player.y + aim.y * 10, PROJECTILES.player, 'fly');
+      this.tweens.add({
+        targets: shot,
+        x: shot.x + aim.x * 170,
+        y: shot.y + aim.y * 170,
+        duration: 470,
+        onComplete: () => shot.destroy(),
+      });
+    });
+
+    this.add
+      .text(320, 356, 'PRATINJAU LANTAI | mouse bidik, klik tembak', textStyle(8, TextColor.body))
+      .setOrigin(0.5, 1)
+      .setStroke('#2e222f', 3)
+      .setDepth(10);
+    new Button(this, 580, 40, 'Kembali', () => this.scene.start(SceneKeys.Title), {
+      width: 84,
+    }).setDepth(10);
   }
 
   private buildSandbox(): void {

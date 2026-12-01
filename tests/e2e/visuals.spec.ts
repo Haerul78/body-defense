@@ -134,3 +134,21 @@ test('kalah memutar animasi death pemain', async ({ page }) => {
   expect(playing).toBe('char_neutrophil_death');
   await waitForScene(page, 'Result');
 });
+
+test('peta Tiled World 1 termuat di Phaser tanpa error (acceptance A.4)', async ({ page }) => {
+  const errors = collectErrors(page);
+  await bootGame(page);
+  await page.evaluate(() => window.__BD__!.goto('AssetPreview', { floor: true }));
+  await page.waitForFunction(() => window.__BD__?.spike?.textureLoaded === true);
+  const layers = await page.evaluate(() => {
+    const scene = window.__BD__!.game.scene.getScene('AssetPreview')!;
+    return scene.children.list
+      .filter((c) => c.type === 'TilemapLayer')
+      .map((c) => {
+        const l = c as unknown as { y: number; layer: { name: string } };
+        return `${l.layer.name}@${l.y}`;
+      });
+  });
+  expect(layers).toEqual(['floor@0', 'walls@0', 'wall_bottom@8']);
+  expect(errors).toEqual([]);
+});

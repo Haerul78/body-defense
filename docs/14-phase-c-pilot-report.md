@@ -57,3 +57,15 @@ Pratinjau: `AssetPreview` mode `sandbox` (`PILOT_PROPS`), gambar `art-source/pre
 - Cuplikan: `art-source/preview/ingame-batch2.png`.
 
 Sisa visual placeholder: lantai arena masih persegi polos.
+
+## Batch 3: lantai pembuluh darah (status: previewed, menunggu persetujuan)
+| Item | Isi |
+|---|---|
+| `tiles_world1_vessel` | 16 tile 16x16 (4 lantai, 2 varian per sisi dinding, 4 sudut) + peta Tiled 40x23, 3 layer. Dinding bawah memakai `offsety` 8 px agar tepat di batas arena (y 344) tanpa mengubah gameplay |
+| `deco_rbc` | Sel darah merah 14x14, 4 frame, hanyut pelan, tanpa tabrakan (arus & rintangan = Phase E) |
+| Generator | `npm run asset:tiles` |
+| QC | `npm run asset:qc:tiles`: T1-T9 (ukuran, opak, palet, sambungan lantai/dinding/sudut, peta, keterbacaan, hiasan). 0 ERROR; aktor terendah `fx_telegraph` 3,11:1; sel darah merah 1,21:1 (harus < 2:1) |
+| Runtime | `src/world/vesselArena.ts`, dipakai pratinjau (`AssetPreview` mode `floor`) dan nantinya scene Game |
+| Catatan | Aturan autotile tidak dibuat: bentuk arena tetap (persegi), tata letak dihasilkan generator |
+
+Pratinjau: `art-source/preview/floor-preview.png`. e2e memverifikasi peta Tiled termuat tanpa error.
