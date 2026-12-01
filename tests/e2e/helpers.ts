@@ -76,3 +76,18 @@ export async function skipWavesUntil(
     )
     .toBe(true);
 }
+
+/**
+ * Menunggu jam GAME maju `ms`. Jeda jam dinding tidak setara: saat browser lambat, game
+ * berjalan lebih sedikit (atau lebih banyak pemeriksaan tertunda) daripada yang diasumsikan.
+ */
+export async function waitGameMs(page: Page, ms: number): Promise<void> {
+  const elapsed = () =>
+    page.evaluate(
+      () => (window.__BD__!.play()!.debugState() as unknown as { elapsedMs: number }).elapsedMs,
+    );
+  const start = await elapsed();
+  await expect
+    .poll(elapsed, { timeout: 15_000, intervals: [50] })
+    .toBeGreaterThanOrEqual(start + ms);
+}

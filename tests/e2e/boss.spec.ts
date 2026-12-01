@@ -6,6 +6,7 @@ import {
   collectErrors,
   skipWavesUntil,
   waitForScene,
+  waitGameMs,
 } from './helpers';
 
 /** Phase E: boss Koloni Sepsis + arus darah, termasuk regresi bug boss versi Java. */
@@ -29,6 +30,7 @@ interface State {
   player: { x: number; y: number };
   boss: BossState | null;
   current: { phase: string; vx: number };
+  elapsedMs: number;
 }
 
 const state = (page: Page): Promise<State> =>
@@ -130,12 +132,18 @@ test('menyentuh boss = 1 hati, perisai menyerap (regresi: mati instan)', async (
   await expect.poll(async () => (await state(page)).hp).toBe(2);
   expect((await state(page)).ended).toBe(false);
 
-  // Dengan perisai: kontak berikutnya hanya menghabiskan perisai.
-  await page.evaluate(() => window.__BD__!.play()!.debugTeleportPlayer(60, 60));
-  await page.waitForTimeout(1100);
+  // Dengan perisai: kontak berikutnya hanya menghabiskan perisai. Selama persiapan pemain
+  // dibuat kebal agar serangan boss tidak ikut campur (di browser lambat pemain bisa kalah).
+  await page.evaluate(() => {
+    const p = window.__BD__!.play()!;
+    p.debugSetInvincible(true);
+    p.debugTeleportPlayer(60, 60);
+  });
+  await waitGameMs(page, 1100);
   await page.evaluate(() => window.__BD__!.play()!.debugSpawnPickup('barbel'));
   await expect.poll(async () => (await state(page)).shield, { timeout: 4000 }).toBe(true);
   const hp = (await state(page)).hp;
+  await page.evaluate(() => window.__BD__!.play()!.debugSetInvincible(false));
   await touch();
   await expect.poll(async () => (await state(page)).shield).toBe(false);
   expect((await state(page)).hp).toBe(hp);
@@ -151,12 +159,22 @@ test('tiga fase berurutan; menang menghentikan semuanya dan menyimpan progres', 
     [2, 80],
     [3, 40],
   ] as const) {
-    expect(await page.evaluate(() => window.__BD__!.play()!.debugDamageBoss(999))).toBe('phase');
-    const s = await state(page);
-    expect([s.boss!.phase, s.boss!.hp, s.boss!.mode]).toEqual([phase, hp, 'transition']);
+    // Dalam satu panggilan: dua panggilan terpisah bisa berjarak lebih lama dari masa transisi.
+    const hit = await page.evaluate(() => {
+      const p = window.__BD__!.play()!;
+      const first = p.debugDamageBoss(999);
+      const s = p.debugState() as unknown as State;
+      return { first, s, second: p.debugDamageBoss(999) };
+    });
+    expect(hit.first).toBe('phase');
+    expect([hit.s.boss!.phase, hit.s.boss!.hp, hit.s.boss!.mode]).toEqual([
+      phase,
+      hp,
+      'transition',
+    ]);
     // Kebal selama transisi, dan peluru musuh dibersihkan.
-    expect(await page.evaluate(() => window.__BD__!.play()!.debugDamageBoss(999))).toBe('ignored');
-    expect(s.enemyBullets).toBe(0);
+    expect(hit.second).toBe('ignored');
+    expect(hit.s.enemyBullets).toBe(0);
     await expect.poll(async () => (await state(page)).boss!.mode, { timeout: 5000 }).toBe('fight');
     // Pola fase berjalan: cincin peluru muncul.
     await expect
@@ -219,12 +237,13 @@ test('arus darah: peringatan dulu, lalu mendorong pemain searah aliran', async (
 
   await page.evaluate(() => window.__BD__!.play()!.debugSetCurrentTime(9000));
   await expect.poll(async () => (await state(page)).current.phase).toBe('surge');
-  const a = (await state(page)).player.x;
-  await page.waitForTimeout(1000);
-  const moved = (await state(page)).player.x - a;
-  // 55 px/detik ke kanan tanpa input.
-  expect(moved).toBeGreaterThan(35);
-  expect(moved).toBeLessThan(80);
+  const a = await state(page);
+  await waitGameMs(page, 1000);
+  const b = await state(page);
+  // 55 px/detik ke kanan tanpa input, diukur terhadap jam game.
+  const speed = (b.player.x - a.player.x) / ((b.elapsedMs - a.elapsedMs) / 1000);
+  expect(speed).toBeGreaterThan(45);
+  expect(speed).toBeLessThan(65);
   expect(errors).toEqual([]);
 });
 

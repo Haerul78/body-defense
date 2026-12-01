@@ -105,12 +105,18 @@ berguna untuk menyetarakan antar bunyi, tetapi bukan pengukuran LUFS baku untuk 
 - **Run e2e penuh dengan audio aktif:**
   - 56/57 (2,9 menit, FPS 58,5), satu-satunya kegagalan adalah balapan di atas;
   - setelah test diperbaiki, mesin sedang sibuk: 49/57 lalu 53/57 (6,4–7,3 menit, FPS 48–54). Yang gagal
-    pemeriksaan waktu & FPS, daftarnya berganti. **Belum ada run penuh bersih dengan kode test terakhir.**
+    pemeriksaan waktu & FPS, daftarnya berganti;
+  - diulang dengan kode yang sama: 54/57 (4,4 menit). Ketiga kegagalan (kontak boss, tiga fase, arus)
+    memakai jeda jam dinding sehingga gagal saat browser lambat; `boss.spec` sendirian lulus 33/33.
+    Ketiganya sekarang mengikuti jam game atau diperiksa dalam satu panggilan: lulus 15/15, dan tetap
+    gagal bila bugnya ditanam (boss tidak kebal saat transisi, arus 2×, kontak boss mematikan);
+  - **setelah perbaikan itu: 57/57 dua kali berturut-turut** (2,4 menit, FPS 59,0).
 - Apakah audio menurunkan FPS: diukur bergantian 4× di kondisi yang sama, audio aktif 54,3 vs mati 54,5
   (rata-rata). Tidak terlihat pengaruhnya.
 
 ### Belum diuji / terbuka
-- Ulangi satu run e2e penuh saat komputer tidak sibuk.
+- Test lain yang masih bergantung pada jeda jam dinding bisa gagal lagi saat mesin sibuk (kemarin: perisai,
+  dash, jeda pengaman upgrade, animasi pemain). Belum diubah.
 - Belum diuji di Safari (jalur M4A) dan di perangkat dengan speaker kecil.
 
 ## Sisa Phase F
