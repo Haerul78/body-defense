@@ -77,8 +77,8 @@
     {
       "gate": "Q12",
       "name": "Hitbox tertutup tubuh",
-      "level": "WARN",
-      "detail": "61% lingkaran hitbox r=6 tertutup sprite"
+      "level": "SKIP",
+      "detail": "Hitbox ambil sengaja lebih besar dari gambar; acceptance pickup di addendum A.4 (Q1,Q2,Q5,Q14,Q15 + loop) tidak mencakup Q12."
     },
     {
       "gate": "Q13",

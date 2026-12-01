@@ -1,6 +1,6 @@
 {
   "id": "proj_player",
-  "hash": "5db7429b90074029",
+  "hash": "62d20f2c8d8d0087",
   "checks": [
     {
       "gate": "Q1",
@@ -77,14 +77,14 @@
     {
       "gate": "Q12",
       "name": "Hitbox tertutup tubuh",
-      "level": "WARN",
-      "detail": "75% lingkaran hitbox r=3 tertutup sprite"
+      "level": "OK",
+      "detail": "100% lingkaran hitbox r=3 tertutup sprite"
     },
     {
       "gate": "Q13",
       "name": "Kontras vs latar pembuluh darah",
       "level": "OK",
-      "detail": "rasio 15.44:1"
+      "detail": "rasio 15.36:1"
     },
     {
       "gate": "Q11",

@@ -1,6 +1,6 @@
 {
   "id": "proj_enemy",
-  "hash": "5b43a24ce00b2fa4",
+  "hash": "8f495258105e1ecf",
   "checks": [
     {
       "gate": "Q1",
@@ -77,8 +77,8 @@
     {
       "gate": "Q12",
       "name": "Hitbox tertutup tubuh",
-      "level": "WARN",
-      "detail": "75% lingkaran hitbox r=3 tertutup sprite"
+      "level": "OK",
+      "detail": "88% lingkaran hitbox r=3 tertutup sprite"
     },
     {
       "gate": "Q13",

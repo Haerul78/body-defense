@@ -43,9 +43,9 @@ function neutrophil(): void {
   const anims: Record<string, { p: FrameParams; ms: number }[]> = {
     idle: [
       { p: s(1, 1), ms: 160 },
-      { p: s(1.03, 0.98), ms: 140 },
-      { p: s(1.05, 0.96), ms: 160 },
-      { p: s(1.03, 0.98), ms: 140 },
+      { p: s(1.02, 0.99), ms: 140 },
+      { p: s(1.04, 0.97), ms: 160 },
+      { p: s(1.02, 0.99), ms: 140 },
     ],
     move: [
       { p: s(1.07, 0.94), ms: 100 },
@@ -134,24 +134,25 @@ function eye(): void {
 // ---------- Peluru ----------
 
 function bullets(): void {
+  // Isi sprite menutup lingkaran hitbox r=3 (QC Q12).
   const player0 = [
     '........',
-    '...oo...',
-    '..oyyo..',
+    '..oooo..',
+    '.oyyyyo.',
     '.oyWWyo.',
     '.oyWWyo.',
-    '..oyyo..',
-    '...oo...',
+    '.oyyyyo.',
+    '..oooo..',
     '........',
   ];
   const player1 = [
     '........',
-    '...oo...',
-    '..oyyo..',
+    '..oooo..',
+    '.oyyyyo.',
     '.oyWyyo.',
     '.oyyWyo.',
-    '..oyyo..',
-    '...oo...',
+    '.oyyyyo.',
+    '..oooo..',
     '........',
   ];
   const pc = { o: 'f9c22b', y: 'fbff86', W: 'ffffff' };
@@ -166,14 +167,15 @@ function bullets(): void {
     APP,
   );
 
+  // Berduri: bentuknya tetap berbeda dari peluru pemain walau tanpa warna.
   const enemy = [
     '........',
-    '...oo...',
-    '..orro..',
+    '.o.oo.o.',
+    '.oorroo.',
     '.oryyro.',
     '.oryyro.',
-    '..orro..',
-    '...oo...',
+    '.oorroo.',
+    '.o.oo.o.',
     '........',
   ];
   exportSprite(
@@ -203,8 +205,7 @@ const SAYUR = [
   '.oGGGVGGo...',
   '.oGGVGGo....',
   '..oVGGo.....',
-  '..oVoo......',
-  '.oVo........',
+  '.oVooo......',
   '.oo.........',
 ];
 const BARBEL = [

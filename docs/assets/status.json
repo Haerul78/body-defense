@@ -3,7 +3,7 @@
     "enemy_bacil": {
       "status": "integrated",
       "hash": "517cf16385161c0d",
-      "qcAt": "2026-12-01T10:47:28.979Z",
+      "qcAt": "2026-12-01T14:34:53.394Z",
       "errors": 0,
       "warnings": 0,
       "previewedAt": "2026-12-01T10:50:40.609Z",
@@ -16,7 +16,7 @@
     "enemy_coccus": {
       "status": "integrated",
       "hash": "f06323de8af9ff29",
-      "qcAt": "2026-12-01T10:47:28.990Z",
+      "qcAt": "2026-12-01T14:34:53.403Z",
       "errors": 0,
       "warnings": 0,
       "previewedAt": "2026-12-01T10:50:40.610Z",
@@ -29,7 +29,7 @@
     "enemy_influenza": {
       "status": "integrated",
       "hash": "4ed45867e0c69275",
-      "qcAt": "2026-12-01T10:47:29.007Z",
+      "qcAt": "2026-12-01T14:34:53.418Z",
       "errors": 0,
       "warnings": 0,
       "previewedAt": "2026-12-01T10:50:40.610Z",
@@ -58,53 +58,67 @@
       "integratedAt": "2026-12-01T10:53:24.063Z"
     },
     "char_neutrophil": {
-      "status": "validated",
-      "hash": "073cf63c2dbec4f1",
-      "qcAt": "2026-12-01T11:02:18.976Z",
+      "status": "previewed",
+      "hash": "fba2c102b37e7c1c",
+      "qcAt": "2026-12-01T14:34:53.363Z",
       "errors": 0,
-      "warnings": 1
+      "warnings": 0,
+      "previewedAt": "2026-12-01T14:36:06.394Z",
+      "preview": "art-source/preview/props-preview.png + AssetPreview sandbox"
     },
     "char_neutrophil_eye": {
-      "status": "validated",
+      "status": "previewed",
       "hash": "1485e334fd29cfbb",
-      "qcAt": "2026-12-01T11:02:18.983Z",
+      "qcAt": "2026-12-01T14:34:53.376Z",
       "errors": 0,
-      "warnings": 0
+      "warnings": 0,
+      "previewedAt": "2026-12-01T14:36:06.396Z",
+      "preview": "art-source/preview/props-preview.png + AssetPreview sandbox"
     },
     "proj_player": {
-      "status": "validated",
-      "hash": "5db7429b90074029",
-      "qcAt": "2026-12-01T11:02:18.987Z",
+      "status": "previewed",
+      "hash": "62d20f2c8d8d0087",
+      "qcAt": "2026-12-01T14:34:53.451Z",
       "errors": 0,
-      "warnings": 1
+      "warnings": 0,
+      "previewedAt": "2026-12-01T14:36:06.396Z",
+      "preview": "art-source/preview/props-preview.png + AssetPreview sandbox"
     },
     "proj_enemy": {
-      "status": "validated",
-      "hash": "5b43a24ce00b2fa4",
-      "qcAt": "2026-12-01T11:02:18.991Z",
+      "status": "previewed",
+      "hash": "8f495258105e1ecf",
+      "qcAt": "2026-12-01T14:34:53.448Z",
       "errors": 0,
-      "warnings": 1
+      "warnings": 0,
+      "previewedAt": "2026-12-01T14:36:06.396Z",
+      "preview": "art-source/preview/props-preview.png + AssetPreview sandbox"
     },
     "pickup_sayur": {
-      "status": "validated",
-      "hash": "275efc8e99e1be21",
-      "qcAt": "2026-12-01T11:02:18.996Z",
+      "status": "previewed",
+      "hash": "2ed0abcdddbf07b7",
+      "qcAt": "2026-12-01T14:34:53.443Z",
       "errors": 0,
-      "warnings": 2
+      "warnings": 0,
+      "previewedAt": "2026-12-01T14:36:06.396Z",
+      "preview": "art-source/preview/props-preview.png + AssetPreview sandbox"
     },
     "pickup_barbel": {
-      "status": "validated",
+      "status": "previewed",
       "hash": "f412086de5592027",
-      "qcAt": "2026-12-01T11:02:19.002Z",
+      "qcAt": "2026-12-01T14:34:53.437Z",
       "errors": 0,
-      "warnings": 1
+      "warnings": 0,
+      "previewedAt": "2026-12-01T14:36:06.396Z",
+      "preview": "art-source/preview/props-preview.png + AssetPreview sandbox"
     },
     "fx_telegraph": {
-      "status": "validated",
+      "status": "previewed",
       "hash": "7bf696cd6c154d3b",
-      "qcAt": "2026-12-01T11:02:19.007Z",
+      "qcAt": "2026-12-01T14:34:53.429Z",
       "errors": 0,
-      "warnings": 1
+      "warnings": 0,
+      "previewedAt": "2026-12-01T14:36:06.396Z",
+      "preview": "art-source/preview/props-preview.png + AssetPreview sandbox"
     }
   }
 }

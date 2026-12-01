@@ -357,17 +357,22 @@ function qcAsset(id: string): { checks: Check[]; hash: string } {
       `${cov.toFixed(0)}% lingkaran hitbox r=${spec.hitboxRadius} tertutup sprite`,
     );
 
-    // Q13 kontras terhadap latar organ
+    // Q13 kontras terhadap latar organ: warna isi; bila sprite hanya memakai warna outline
+    // (mis. cincin telegraf) maka warna itulah yang diukur.
     let lum = 0;
     let n = 0;
-    for (let y = 0; y < S; y++)
-      for (let x = 0; x < S; x++) {
-        const h = ref.hex(x, y);
-        if (h && h !== spec.outline) {
-          lum += luminance(h);
-          n++;
+    for (const includeOutline of [false, true]) {
+      for (let y = 0; y < S; y++) {
+        for (let x = 0; x < S; x++) {
+          const h = ref.hex(x, y);
+          if (h && (includeOutline || h !== spec.outline)) {
+            lum += luminance(h);
+            n++;
+          }
         }
       }
+      if (n > 0) break;
+    }
     const body = n ? lum / n : 0;
     const bg = luminance(ORGAN_BG);
     const ratio = (Math.max(body, bg) + 0.05) / (Math.min(body, bg) + 0.05);
@@ -458,7 +463,8 @@ for (const id of ids) {
   );
 
   const prev = status.assets[id] ?? {};
-  const approvedSameHash = prev.status === 'approved' && prev.hash === hash;
+  const wasApproved = prev.status === 'approved' || prev.status === 'integrated';
+  const approvedSameHash = wasApproved && prev.hash === hash;
   status.assets[id] = approvedSameHash
     ? { ...prev, qcAt: new Date().toISOString() }
     : {
@@ -468,7 +474,7 @@ for (const id of ids) {
         errors,
         warnings: warns,
       };
-  if (prev.status === 'approved' && !approvedSameHash) {
+  if (wasApproved && !approvedSameHash) {
     console.log(
       `  ! asset berubah sejak disetujui -> status kembali ke ${errors ? 'edited' : 'validated'}`,
     );

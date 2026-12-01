@@ -83,8 +83,8 @@
     {
       "gate": "Q13",
       "name": "Kontras vs latar pembuluh darah",
-      "level": "WARN",
-      "detail": "rasio 1.31:1"
+      "level": "OK",
+      "detail": "rasio 3.92:1"
     },
     {
       "gate": "Q11",

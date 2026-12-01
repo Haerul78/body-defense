@@ -19,6 +19,8 @@ export interface PreviewData {
   assets?: PreviewAsset[];
   /** Tampilkan demo UI (panel, tombol, font) dari folder `art-source/ui` (khusus dev). */
   ui?: boolean;
+  /** Grid semua animasi + arena mini seukuran game (mata mengikuti mouse, klik menembak). */
+  sandbox?: boolean;
 }
 
 export const SPIKE_BLOB: PreviewAsset = {
@@ -36,6 +38,21 @@ export const PILOT_ENEMIES: PreviewAsset[] = ['enemy_bacil', 'enemy_coccus', 'en
   }),
 );
 
+/** Batch kedua: pemain, mata, peluru, item, telegraf (menunggu persetujuan). */
+export const PILOT_PROPS: PreviewAsset[] = [
+  'char_neutrophil',
+  'char_neutrophil_eye',
+  'proj_player',
+  'proj_enemy',
+  'pickup_sayur',
+  'pickup_barbel',
+  'fx_telegraph',
+].map((id) => ({
+  key: `preview_${id}`,
+  png: `art-source/sprites/${id}/export/${id}.png`,
+  json: `art-source/sprites/${id}/export/${id}.json`,
+}));
+
 const UI_KEYS = [
   'ui_button',
   'ui_button_hover',
@@ -51,6 +68,7 @@ const FONT = FONT_FAMILY;
 export class AssetPreviewScene extends Phaser.Scene {
   private assets: PreviewAsset[] = [SPIKE_BLOB];
   private showUi = false;
+  private sandbox = false;
 
   constructor() {
     super(SceneKeys.AssetPreview);
@@ -59,11 +77,16 @@ export class AssetPreviewScene extends Phaser.Scene {
   init(data: PreviewData): void {
     this.assets = data.assets ?? (data.asset ? [data.asset] : [SPIKE_BLOB]);
     this.showUi = data.ui === true;
+    this.sandbox = data.sandbox === true;
   }
 
   preload(): void {
+    // Arena mini butuh musuh yang sudah final sebagai pembanding ukuran (dimuat oleh Preload).
     for (const a of this.assets) {
       if (!this.textures.exists(a.key)) this.load.aseprite(a.key, a.png, a.json);
+    }
+    if (this.sandbox) {
+      this.load.font(FONT, 'assets/fonts/PressStart2P-Regular.ttf', 'truetype');
     }
     if (this.showUi) {
       for (const k of UI_KEYS) {
@@ -75,6 +98,10 @@ export class AssetPreviewScene extends Phaser.Scene {
   }
 
   create(): void {
+    if (this.sandbox) {
+      this.buildSandbox();
+      return;
+    }
     const single = this.assets.length === 1 && !this.showUi;
     if (single) addTitle(this, `Asset Preview: ${this.assets[0]!.key}`, 24);
     else
@@ -138,6 +165,110 @@ export class AssetPreviewScene extends Phaser.Scene {
     new Button(this, single ? 320 : 170, single ? 320 : 300 + 32, 'Kembali', () =>
       this.scene.start(SceneKeys.Title),
     );
+  }
+
+  private buildSandbox(): void {
+    const report: SpikeAnimReport[] = [];
+    const cells: { texture: string; anim: string; label: string }[] = [];
+    for (const asset of this.assets) {
+      const keys = registerAsepriteAnimations(this, asset.key);
+      const short = asset.key.replace(/^preview_(char_|proj_|pickup_|fx_)?/, '');
+      for (const k of keys) {
+        const a = this.anims.get(k);
+        if (!a) continue;
+        report.push({
+          key: k,
+          frames: a.frames.length,
+          durations: a.frames.map((f) => f.duration),
+          repeat: a.repeat,
+          yoyo: a.yoyo,
+        });
+        const tag = k.slice(asset.key.length + 1);
+        const isPlayer = asset.key === 'preview_char_neutrophil';
+        const names: Record<string, string> = {
+          neutrophil_eye: 'mata',
+          player: 'peluru',
+          enemy: 'p.musuh',
+          telegraph: 'telegraf',
+        };
+        cells.push({
+          texture: asset.key,
+          anim: k,
+          label: isPlayer ? tag : (names[short] ?? short),
+        });
+      }
+    }
+    setSpikeReport(this.game, {
+      textureLoaded: this.assets.every((a) => this.textures.exists(a.key)),
+      animations: report,
+    });
+
+    const label = (x: number, y: number, text: string) =>
+      this.add
+        .text(x, y, text, { fontFamily: FONT, fontSize: '8px', color: Palette.textDim })
+        .setOrigin(0.5, 0);
+
+    cells.forEach((c, i) => {
+      const x = 50 + (i % 7) * 90;
+      const y = 40 + Math.floor(i / 7) * 82;
+      const sprite = this.add.sprite(x, y, c.texture, '0');
+      sprite.setScale(c.texture === 'preview_char_neutrophil' ? 2 : 3);
+      // Mata: 8 arah diputar pelan agar tiap arah terlihat.
+      sprite.play({
+        key: c.anim,
+        repeat: -1,
+        repeatDelay: 300,
+        timeScale: c.label === 'mata' ? 0.3 : 1,
+      });
+      label(x, y + 34, c.label);
+    });
+
+    this.buildArenaDemo();
+    new Button(this, 590, 342, 'Kembali', () => this.scene.start(SceneKeys.Title), { width: 84 });
+  }
+
+  /** Arena mini pada skala 1:1 dengan game. */
+  private buildArenaDemo(): void {
+    this.add.rectangle(320, 256, 620, 136, 0x3d1220).setStrokeStyle(1, 0x7a2a3a);
+    this.add.text(16, 330, 'Gerakkan mouse: mata mengikuti. Klik: tembak.', {
+      fontFamily: FONT,
+      fontSize: '8px',
+      color: Palette.accent,
+    });
+    const loop = (x: number, y: number, key: string, tag: string) =>
+      this.add.sprite(x, y, key, '0').play({ key: `${key}_${tag}`, repeat: -1 });
+
+    const player = loop(320, 256, 'preview_char_neutrophil', 'idle');
+    const eye = this.add.sprite(325, 256, 'preview_char_neutrophil_eye', '0');
+    loop(120, 230, 'enemy_bacil', 'move');
+    loop(180, 296, 'enemy_coccus', 'move');
+    loop(520, 228, 'enemy_influenza', 'move');
+    loop(240, 262, 'preview_pickup_sayur', 'idle');
+    loop(400, 262, 'preview_pickup_barbel', 'idle');
+    loop(70, 292, 'preview_fx_telegraph', 'pulse');
+    loop(580, 290, 'preview_fx_telegraph', 'pulse');
+    const enemyShot = loop(500, 232, 'preview_proj_enemy', 'fly');
+    this.tweens.add({ targets: enemyShot, x: 352, y: 252, duration: 1300, repeat: -1 });
+
+    const aim = new Phaser.Math.Vector2(1, 0);
+    this.input.on('pointermove', (p: Phaser.Input.Pointer) => {
+      aim.set(p.worldX - player.x, p.worldY - player.y);
+      if (aim.lengthSq() === 0) return;
+      aim.normalize();
+      const dir = (Math.round(Math.atan2(aim.y, aim.x) / (Math.PI / 4)) + 8) % 8;
+      eye.setFrame(String(dir)).setPosition(player.x + aim.x * 5, player.y + aim.y * 5);
+    });
+    this.input.on('pointerdown', () => {
+      player.play('preview_char_neutrophil_attack').chain('preview_char_neutrophil_idle');
+      const shot = loop(player.x + aim.x * 10, player.y + aim.y * 10, 'preview_proj_player', 'fly');
+      this.tweens.add({
+        targets: shot,
+        x: shot.x + aim.x * 170,
+        y: shot.y + aim.y * 170,
+        duration: 470,
+        onComplete: () => shot.destroy(),
+      });
+    });
   }
 
   private buildUiDemo(): void {

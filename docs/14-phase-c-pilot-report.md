@@ -33,3 +33,17 @@ Tiap musuh: tag `idle`, `move`, `hit`, `death`, `spawn`. Persetujuan pengguna te
 1. Sprite pemain (neutrofil 32×32 + layer mata 8 arah), peluru, item, telegraf — dengan generator yang sama.
 2. Tileset lantai pembuluh darah 16×16 (arena masih kotak polos).
 3. Pasang oxipng + ImageMagick untuk optimasi & remap otomatis.
+
+## Batch 2: pemain, peluru, item, telegraf (status: previewed, menunggu persetujuan)
+`tools/sprites/generate-props.ts`: `char_neutrophil` (32×32, 7 tag), `char_neutrophil_eye` (8 arah), `proj_player`, `proj_enemy`, `pickup_sayur`, `pickup_barbel`, `fx_telegraph`. QC seluruh 10 sprite: 0 ERROR, 0 WARN; pengecualian tercatat sebagai `SKIP` + alasan di spec.
+
+| Perbaikan | Jenis |
+|---|---|
+| Q13 tidak mengukur apa pun bila sprite hanya memakai warna outline (rasio palsu 1,31:1 pada telegraf) | Bug skrip QC |
+| `asset:qc` hanya mengenali status `approved`, sehingga `--all` akan menurunkan asset `integrated` | Bug skrip QC |
+| `integrate.ts` hanya mengenali awalan `enemy_/char_/boss_` | Bug skrip integrasi |
+| Peluru dibuat menutup hitbox r=3; peluru musuh berduri | Sprite |
+| Sayur 11 baris (margin saat bob), napas idle pemain dibuat rata | Sprite |
+| Q12 dikecualikan untuk pickup: hitbox ambil sengaja lebih besar; acceptance pickup A.4 tidak mencakup Q12 | Pengecualian spec |
+
+Pratinjau: `AssetPreview` mode `sandbox` (`PILOT_PROPS`), gambar `art-source/preview/props-preview.png`.

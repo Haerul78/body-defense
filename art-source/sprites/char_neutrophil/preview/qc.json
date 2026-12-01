@@ -1,6 +1,6 @@
 {
   "id": "char_neutrophil",
-  "hash": "073cf63c2dbec4f1",
+  "hash": "fba2c102b37e7c1c",
   "checks": [
     {
       "gate": "Q1",
@@ -89,8 +89,8 @@
     {
       "gate": "Q11",
       "name": "Loop mulus (idle)",
-      "level": "WARN",
-      "detail": "beda frame akhir->awal 34 px, rata-rata langkah 21.3 px"
+      "level": "OK",
+      "detail": "beda frame akhir->awal 29 px, rata-rata langkah 20.3 px"
     },
     {
       "gate": "Q11",

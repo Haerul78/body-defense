@@ -22,7 +22,7 @@ const status = JSON.parse(readFileSync(statusPath, 'utf8')) as { assets: Record<
 
 /** Peta asset -> pasangan [sumber, tujuan] relatif terhadap root. */
 function filesFor(id: string): [string, string][] {
-  if (id.startsWith('enemy_') || id.startsWith('char_') || id.startsWith('boss_')) {
+  if (existsSync(join(root, 'art-source', 'sprites', id, 'export'))) {
     const src = `art-source/sprites/${id}/export`;
     return [
       [`${src}/${id}.png`, `public/assets/sprites/${id}.png`],

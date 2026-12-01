@@ -1,6 +1,6 @@
 {
   "id": "pickup_sayur",
-  "hash": "275efc8e99e1be21",
+  "hash": "2ed0abcdddbf07b7",
   "checks": [
     {
       "gate": "Q1",
@@ -47,8 +47,8 @@
     {
       "gate": "Q7",
       "name": "Margin >= 1 px",
-      "level": "WARN",
-      "detail": "2 frame menyentuh tepi"
+      "level": "OK",
+      "detail": "0 frame menyentuh tepi"
     },
     {
       "gate": "Q10",
@@ -60,7 +60,7 @@
       "gate": "Q8",
       "name": "Pivot & jitter idle",
       "level": "OK",
-      "detail": "jitter idle 1.00 px, pusat massa 0.96 px dari tengah"
+      "detail": "jitter idle 1.00 px, pusat massa 0.80 px dari tengah"
     },
     {
       "gate": "Q8b",
@@ -77,14 +77,14 @@
     {
       "gate": "Q12",
       "name": "Hitbox tertutup tubuh",
-      "level": "WARN",
-      "detail": "57% lingkaran hitbox r=6 tertutup sprite"
+      "level": "SKIP",
+      "detail": "Hitbox ambil sengaja lebih besar dari gambar; acceptance pickup di addendum A.4 (Q1,Q2,Q5,Q14,Q15 + loop) tidak mencakup Q12."
     },
     {
       "gate": "Q13",
       "name": "Kontras vs latar pembuluh darah",
       "level": "OK",
-      "detail": "rasio 6.56:1"
+      "detail": "rasio 6.67:1"
     },
     {
       "gate": "Q11",
@@ -96,7 +96,7 @@
       "gate": "Q14",
       "name": "Nama & ukuran file",
       "level": "OK",
-      "detail": "0.8 KB (budget 3 KB)"
+      "detail": "0.7 KB (budget 3 KB)"
     },
     {
       "gate": "Q15",

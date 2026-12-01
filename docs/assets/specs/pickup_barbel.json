@@ -29,5 +29,9 @@
   "notes": "Barbel (perisai): biru, bob 1 px + kilau.",
   "source": "art-source/sprites/pickup_barbel/export/pickup_barbel.png",
   "pivot": "center",
-  "directions": 1
+  "directions": 1,
+  "skip": [
+    "Q12"
+  ],
+  "skipReason": "Hitbox ambil sengaja lebih besar dari gambar; acceptance pickup di addendum A.4 (Q1,Q2,Q5,Q14,Q15 + loop) tidak mencakup Q12."
 }
