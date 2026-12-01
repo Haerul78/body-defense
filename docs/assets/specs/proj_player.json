@@ -1,0 +1,29 @@
+{
+  "id": "proj_player",
+  "category": "projectile",
+  "frameSize": 8,
+  "hitboxRadius": 3,
+  "outline": "f9c22b",
+  "maxColors": 4,
+  "budgetKB": 2,
+  "palette": [
+    "f9c22b",
+    "fbff86",
+    "ffffff"
+  ],
+  "animations": [
+    {
+      "tag": "fly",
+      "frames": 2,
+      "durationsMs": [
+        80,
+        80
+      ],
+      "loop": true
+    }
+  ],
+  "notes": "Granula neutrofil (peluru pemain), tepi bercahaya tanpa outline gelap.",
+  "source": "art-source/sprites/proj_player/export/proj_player.png",
+  "pivot": "center",
+  "directions": 1
+}

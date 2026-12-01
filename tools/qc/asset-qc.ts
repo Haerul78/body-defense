@@ -27,6 +27,9 @@ interface Spec {
   source: string;
   outline: string;
   animations: AnimSpec[];
+  /** Gerbang yang tidak relevan untuk asset ini (mis. 'Q12' untuk cincin tanpa hitbox), dengan alasan di `skipReason`. */
+  skip?: string[];
+  skipReason?: string;
 }
 interface SheetJson {
   frames: Record<
@@ -36,7 +39,7 @@ interface SheetJson {
   meta: { frameTags: { name: string; from: number; to: number }[] };
 }
 
-type Level = 'ERROR' | 'WARN' | 'OK';
+type Level = 'ERROR' | 'WARN' | 'OK' | 'SKIP';
 interface Check {
   gate: string;
   name: string;
@@ -95,7 +98,18 @@ function qcAsset(id: string): { checks: Check[]; hash: string } {
   const pngPath = join(root, spec.source);
   const jsonPath = pngPath.replace(/\.png$/, '.json');
   const checks: Check[] = [];
+  const skipped = (gate: string): boolean =>
+    (spec.skip ?? []).some((g) => gate === g || gate.startsWith(g));
   const add = (gate: string, name: string, ok: boolean, failLevel: Level, detail: string): void => {
+    if (skipped(gate)) {
+      checks.push({
+        gate,
+        name,
+        level: 'SKIP',
+        detail: spec.skipReason ?? 'dikecualikan spesifikasi',
+      });
+      return;
+    }
     checks.push({ gate, name, level: ok ? 'OK' : failLevel, detail });
   };
 
@@ -280,7 +294,9 @@ function qcAsset(id: string): { checks: Check[]; hash: string } {
     const t = json.meta.frameTags.find((x) => x.name === tag);
     return t ? frames.slice(t.from, t.to + 1) : [];
   };
-  const idle = framesOf('idle');
+  // Referensi: idle[0]; asset tanpa tag idle (peluru, efek) memakai tag pertama.
+  const firstTag = json.meta.frameTags[0]?.name ?? 'idle';
+  const idle = framesOf('idle').length ? framesOf('idle') : framesOf(firstTag);
   const ref = idle[0];
 
   // Q8 pivot & jitter

@@ -1,0 +1,33 @@
+{
+  "id": "pickup_barbel",
+  "category": "pickup",
+  "frameSize": 14,
+  "hitboxRadius": 6,
+  "outline": "2e222f",
+  "maxColors": 8,
+  "budgetKB": 3,
+  "palette": [
+    "2e222f",
+    "4d9be6",
+    "8fd3ff",
+    "9babb2",
+    "ffffff"
+  ],
+  "animations": [
+    {
+      "tag": "idle",
+      "frames": 4,
+      "durationsMs": [
+        150,
+        150,
+        150,
+        150
+      ],
+      "loop": true
+    }
+  ],
+  "notes": "Barbel (perisai): biru, bob 1 px + kilau.",
+  "source": "art-source/sprites/pickup_barbel/export/pickup_barbel.png",
+  "pivot": "center",
+  "directions": 1
+}

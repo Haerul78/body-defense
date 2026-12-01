@@ -1,0 +1,43 @@
+{
+  "id": "char_neutrophil_eye",
+  "category": "player-layer",
+  "frameSize": 8,
+  "hitboxRadius": 0,
+  "outline": "2e222f",
+  "maxColors": 4,
+  "budgetKB": 2,
+  "directions": 1,
+  "palette": [
+    "2e222f",
+    "ffffff",
+    "323353"
+  ],
+  "animations": [
+    {
+      "tag": "look",
+      "frames": 8,
+      "durationsMs": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+      ],
+      "loop": false
+    }
+  ],
+  "skip": [
+    "Q7",
+    "Q8",
+    "Q9",
+    "Q11",
+    "Q12"
+  ],
+  "skipReason": "Layer mata: frame = arah bidik (bukan animasi waktu); ukuran 8x8 penuh tanpa margin; tanpa hitbox.",
+  "notes": "Frame 0-7 = E, SE, S, SW, W, NW, N, NE (indeks = round(atan2(y,x)/45deg) mod 8).",
+  "source": "art-source/sprites/char_neutrophil_eye/export/char_neutrophil_eye.png",
+  "pivot": "center"
+}

@@ -1,0 +1,33 @@
+{
+  "id": "pickup_sayur",
+  "category": "pickup",
+  "frameSize": 14,
+  "hitboxRadius": 6,
+  "outline": "2e222f",
+  "maxColors": 8,
+  "budgetKB": 3,
+  "palette": [
+    "2e222f",
+    "91db69",
+    "1ebc73",
+    "165a4c",
+    "ffffff"
+  ],
+  "animations": [
+    {
+      "tag": "idle",
+      "frames": 4,
+      "durationsMs": [
+        150,
+        150,
+        150,
+        150
+      ],
+      "loop": true
+    }
+  ],
+  "notes": "Sayur (+1 HP): daun hijau, bob 1 px + kilau.",
+  "source": "art-source/sprites/pickup_sayur/export/pickup_sayur.png",
+  "pivot": "center",
+  "directions": 1
+}

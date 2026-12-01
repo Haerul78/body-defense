@@ -1,0 +1,108 @@
+{
+  "id": "fx_telegraph",
+  "hash": "7bf696cd6c154d3b",
+  "checks": [
+    {
+      "gate": "Q1",
+      "name": "Ukuran frame",
+      "level": "OK",
+      "detail": "4 frame 24x24, sheet 96x24"
+    },
+    {
+      "gate": "Q2",
+      "name": "Transparansi biner",
+      "level": "OK",
+      "detail": "0 piksel semi-transparan"
+    },
+    {
+      "gate": "Q3",
+      "name": "Piksel liar",
+      "level": "SKIP",
+      "detail": "Cincin peringatan putus-putus: segmen terpisah disengaja, tanpa outline/hitbox, ukuran cincin mengecil per frame."
+    },
+    {
+      "gate": "Q4",
+      "name": "Grid piksel 1:1",
+      "level": "OK",
+      "detail": "skala 1"
+    },
+    {
+      "gate": "Q5",
+      "name": "Palet Resurrect 64",
+      "level": "OK",
+      "detail": "2 warna (maks 4)"
+    },
+    {
+      "gate": "Q5b",
+      "name": "Subset palet faksi",
+      "level": "OK",
+      "detail": "sesuai"
+    },
+    {
+      "gate": "Q6",
+      "name": "Outline 1 px",
+      "level": "SKIP",
+      "detail": "Cincin peringatan putus-putus: segmen terpisah disengaja, tanpa outline/hitbox, ukuran cincin mengecil per frame."
+    },
+    {
+      "gate": "Q7",
+      "name": "Margin >= 1 px",
+      "level": "OK",
+      "detail": "0 frame menyentuh tepi"
+    },
+    {
+      "gate": "Q10",
+      "name": "Tag & timing",
+      "level": "OK",
+      "detail": "1 tag sesuai spesifikasi"
+    },
+    {
+      "gate": "Q8",
+      "name": "Pivot & jitter idle",
+      "level": "OK",
+      "detail": "jitter idle 0.00 px, pusat massa 0.00 px dari tengah"
+    },
+    {
+      "gate": "Q8b",
+      "name": "Jitter move",
+      "level": "OK",
+      "detail": "jitter move -Infinity px"
+    },
+    {
+      "gate": "Q9",
+      "name": "Konsistensi siluet",
+      "level": "SKIP",
+      "detail": "Cincin peringatan putus-putus: segmen terpisah disengaja, tanpa outline/hitbox, ukuran cincin mengecil per frame."
+    },
+    {
+      "gate": "Q12",
+      "name": "Hitbox tertutup tubuh",
+      "level": "SKIP",
+      "detail": "Cincin peringatan putus-putus: segmen terpisah disengaja, tanpa outline/hitbox, ukuran cincin mengecil per frame."
+    },
+    {
+      "gate": "Q13",
+      "name": "Kontras vs latar pembuluh darah",
+      "level": "WARN",
+      "detail": "rasio 1.31:1"
+    },
+    {
+      "gate": "Q11",
+      "name": "Loop mulus (pulse)",
+      "level": "OK",
+      "detail": "beda frame akhir->awal 52 px, rata-rata langkah 52.0 px"
+    },
+    {
+      "gate": "Q14",
+      "name": "Nama & ukuran file",
+      "level": "OK",
+      "detail": "0.4 KB (budget 4 KB)"
+    },
+    {
+      "gate": "Q15",
+      "name": "Tercatat di ledger lisensi",
+      "level": "OK",
+      "detail": "docs/assets/ledger.json"
+    }
+  ]
+}

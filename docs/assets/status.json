@@ -56,6 +56,55 @@
       "approvedBy": "pengguna (chat)",
       "note": "Disetujui pengguna di chat 2026-12-01 setelah pratinjau pilot",
       "integratedAt": "2026-12-01T10:53:24.063Z"
+    },
+    "char_neutrophil": {
+      "status": "validated",
+      "hash": "073cf63c2dbec4f1",
+      "qcAt": "2026-12-01T11:02:18.976Z",
+      "errors": 0,
+      "warnings": 1
+    },
+    "char_neutrophil_eye": {
+      "status": "validated",
+      "hash": "1485e334fd29cfbb",
+      "qcAt": "2026-12-01T11:02:18.983Z",
+      "errors": 0,
+      "warnings": 0
+    },
+    "proj_player": {
+      "status": "validated",
+      "hash": "5db7429b90074029",
+      "qcAt": "2026-12-01T11:02:18.987Z",
+      "errors": 0,
+      "warnings": 1
+    },
+    "proj_enemy": {
+      "status": "validated",
+      "hash": "5b43a24ce00b2fa4",
+      "qcAt": "2026-12-01T11:02:18.991Z",
+      "errors": 0,
+      "warnings": 1
+    },
+    "pickup_sayur": {
+      "status": "validated",
+      "hash": "275efc8e99e1be21",
+      "qcAt": "2026-12-01T11:02:18.996Z",
+      "errors": 0,
+      "warnings": 2
+    },
+    "pickup_barbel": {
+      "status": "validated",
+      "hash": "f412086de5592027",
+      "qcAt": "2026-12-01T11:02:19.002Z",
+      "errors": 0,
+      "warnings": 1
+    },
+    "fx_telegraph": {
+      "status": "validated",
+      "hash": "7bf696cd6c154d3b",
+      "qcAt": "2026-12-01T11:02:19.007Z",
+      "errors": 0,
+      "warnings": 1
     }
   }
 }

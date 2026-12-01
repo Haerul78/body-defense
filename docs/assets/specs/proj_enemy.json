@@ -1,0 +1,30 @@
+{
+  "id": "proj_enemy",
+  "category": "projectile",
+  "frameSize": 8,
+  "hitboxRadius": 3,
+  "outline": "6e2727",
+  "maxColors": 5,
+  "budgetKB": 2,
+  "palette": [
+    "6e2727",
+    "e83b3b",
+    "fb6b1d",
+    "f9c22b"
+  ],
+  "animations": [
+    {
+      "tag": "fly",
+      "frames": 2,
+      "durationsMs": [
+        90,
+        90
+      ],
+      "loop": true
+    }
+  ],
+  "notes": "Duri virus (peluru musuh): merah-oranye, beda warna & bentuk dari peluru pemain.",
+  "source": "art-source/sprites/proj_enemy/export/proj_enemy.png",
+  "pivot": "center",
+  "directions": 1
+}

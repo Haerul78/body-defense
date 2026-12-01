@@ -1,0 +1,37 @@
+{
+  "id": "fx_telegraph",
+  "category": "vfx",
+  "frameSize": 24,
+  "hitboxRadius": 0,
+  "outline": "e83b3b",
+  "maxColors": 4,
+  "budgetKB": 4,
+  "palette": [
+    "e83b3b",
+    "fb6b1d"
+  ],
+  "animations": [
+    {
+      "tag": "pulse",
+      "frames": 4,
+      "durationsMs": [
+        100,
+        100,
+        100,
+        100
+      ],
+      "loop": true
+    }
+  ],
+  "skip": [
+    "Q3",
+    "Q6",
+    "Q9",
+    "Q12"
+  ],
+  "skipReason": "Cincin peringatan putus-putus: segmen terpisah disengaja, tanpa outline/hitbox, ukuran cincin mengecil per frame.",
+  "notes": "Peringatan spawn musuh (0,8 s); kode game menambah tween skala.",
+  "source": "art-source/sprites/fx_telegraph/export/fx_telegraph.png",
+  "pivot": "center",
+  "directions": 1
+}

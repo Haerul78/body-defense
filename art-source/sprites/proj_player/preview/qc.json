@@ -1,0 +1,108 @@
+{
+  "id": "proj_player",
+  "hash": "5db7429b90074029",
+  "checks": [
+    {
+      "gate": "Q1",
+      "name": "Ukuran frame",
+      "level": "OK",
+      "detail": "2 frame 8x8, sheet 16x8"
+    },
+    {
+      "gate": "Q2",
+      "name": "Transparansi biner",
+      "level": "OK",
+      "detail": "0 piksel semi-transparan"
+    },
+    {
+      "gate": "Q3",
+      "name": "Piksel liar",
+      "level": "OK",
+      "detail": "0 komponen <=2 px terpisah (di luar animasi death)"
+    },
+    {
+      "gate": "Q4",
+      "name": "Grid piksel 1:1",
+      "level": "OK",
+      "detail": "skala 1"
+    },
+    {
+      "gate": "Q5",
+      "name": "Palet Resurrect 64",
+      "level": "OK",
+      "detail": "3 warna (maks 4)"
+    },
+    {
+      "gate": "Q5b",
+      "name": "Subset palet faksi",
+      "level": "OK",
+      "detail": "sesuai"
+    },
+    {
+      "gate": "Q6",
+      "name": "Outline 1 px",
+      "level": "OK",
+      "detail": "100.0% piksel tepi memakai warna outline"
+    },
+    {
+      "gate": "Q7",
+      "name": "Margin >= 1 px",
+      "level": "OK",
+      "detail": "0 frame menyentuh tepi"
+    },
+    {
+      "gate": "Q10",
+      "name": "Tag & timing",
+      "level": "OK",
+      "detail": "1 tag sesuai spesifikasi"
+    },
+    {
+      "gate": "Q8",
+      "name": "Pivot & jitter idle",
+      "level": "OK",
+      "detail": "jitter idle 0.00 px, pusat massa 0.00 px dari tengah"
+    },
+    {
+      "gate": "Q8b",
+      "name": "Jitter move",
+      "level": "OK",
+      "detail": "jitter move -Infinity px"
+    },
+    {
+      "gate": "Q9",
+      "name": "Konsistensi siluet",
+      "level": "OK",
+      "detail": "deviasi luas maks -Infinity% vs idle[0]"
+    },
+    {
+      "gate": "Q12",
+      "name": "Hitbox tertutup tubuh",
+      "level": "WARN",
+      "detail": "75% lingkaran hitbox r=3 tertutup sprite"
+    },
+    {
+      "gate": "Q13",
+      "name": "Kontras vs latar pembuluh darah",
+      "level": "OK",
+      "detail": "rasio 15.44:1"
+    },
+    {
+      "gate": "Q11",
+      "name": "Loop mulus (fly)",
+      "level": "OK",
+      "detail": "beda frame akhir->awal 2 px, rata-rata langkah 2.0 px"
+    },
+    {
+      "gate": "Q14",
+      "name": "Nama & ukuran file",
+      "level": "OK",
+      "detail": "0.2 KB (budget 2 KB)"
+    },
+    {
+      "gate": "Q15",
+      "name": "Tercatat di ledger lisensi",
+      "level": "OK",
+      "detail": "docs/assets/ledger.json"
+    }
+  ]
+}
