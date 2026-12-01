@@ -20,11 +20,17 @@ const LAYERS = [
 const RBC_COUNT = 14;
 const RBC_DEPTH = 0.4;
 
+export interface VesselArena {
+  /** Kecepatan arus saat ini (px/detik); sel darah ikut terbawa. */
+  setFlow(vx: number): void;
+}
+
 /**
  * Latar arena pembuluh darah: lantai & dinding dari peta Tiled, plus sel darah merah yang hanyut
  * pelan. Murni visual — batas gameplay tetap diatur physics world bounds. Aktor memakai depth >= 1.
  */
-export function createVesselArena(scene: Phaser.Scene, keys: VesselArenaKeys): void {
+export function createVesselArena(scene: Phaser.Scene, keys: VesselArenaKeys): VesselArena {
+  let flow = 0;
   const map = scene.make.tilemap({ key: keys.map });
   const tileset = map.addTilesetImage(TILESET_NAME, keys.tiles);
   if (!tileset) throw new Error(`Tileset "${TILESET_NAME}" tidak ditemukan di peta ${keys.map}`);
@@ -49,12 +55,18 @@ export function createVesselArena(scene: Phaser.Scene, keys: VesselArenaKeys): v
 
   const drift = (_time: number, delta: number): void => {
     for (const c of cells) {
-      c.sprite.x += (c.speed * delta) / 1000;
+      c.sprite.x += ((c.speed + flow * 1.6) * delta) / 1000;
       if (c.sprite.x > width + 8) c.sprite.x = -8;
+      if (c.sprite.x < -8) c.sprite.x = width + 8;
     }
   };
   scene.events.on(Phaser.Scenes.Events.UPDATE, drift);
   scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () =>
     scene.events.off(Phaser.Scenes.Events.UPDATE, drift),
   );
+  return {
+    setFlow(vx: number): void {
+      flow = vx;
+    },
+  };
 }

@@ -3,6 +3,7 @@
  * Alpha selalu biner (0/255) — sesuai aturan QC Q2.
  */
 import { readFileSync } from 'node:fs';
+import { crc32, deflateSync } from 'node:zlib';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { PNG } from 'pngjs';
@@ -100,6 +101,52 @@ export class Raster {
 
   fill(hex: string): void {
     for (let y = 0; y < this.height; y++) for (let x = 0; x < this.width; x++) this.set(x, y, hex);
+  }
+
+  /**
+   * PNG berpalet 8-bit (indeks 0 = transparan). Jauh lebih kecil daripada RGBA untuk sheet besar.
+   * Hanya untuk raster dengan <= 255 warna.
+   */
+  toIndexedPng(): Buffer {
+    const colors: string[] = [];
+    const index = new Map<string, number>();
+    const stride = this.width + 1;
+    const raw = Buffer.alloc(stride * this.height); // byte pertama tiap baris = filter 0
+    for (let y = 0; y < this.height; y++) {
+      for (let x = 0; x < this.width; x++) {
+        const h = this.hex(x, y);
+        if (!h) continue;
+        let i = index.get(h);
+        if (i === undefined) {
+          colors.push(h);
+          i = colors.length;
+          index.set(h, i);
+        }
+        raw[y * stride + 1 + x] = i;
+      }
+    }
+    if (colors.length > 255) throw new Error(`terlalu banyak warna: ${colors.length}`);
+    const chunk = (type: string, data: Buffer): Buffer => {
+      const body = Buffer.concat([Buffer.from(type, 'ascii'), data]);
+      const out = Buffer.alloc(body.length + 8);
+      out.writeUInt32BE(data.length, 0);
+      body.copy(out, 4);
+      out.writeUInt32BE(crc32(body), body.length + 4);
+      return out;
+    };
+    const ihdr = Buffer.alloc(13);
+    ihdr.writeUInt32BE(this.width, 0);
+    ihdr.writeUInt32BE(this.height, 4);
+    ihdr.set([8, 3, 0, 0, 0], 8);
+    const plte = Buffer.from([0, 0, 0, ...colors.flatMap((c) => [...hexToRgb(c)])]);
+    return Buffer.concat([
+      Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]),
+      chunk('IHDR', ihdr),
+      chunk('PLTE', plte),
+      chunk('tRNS', Buffer.from([0])),
+      chunk('IDAT', deflateSync(raw, { level: 9 })),
+      chunk('IEND', Buffer.alloc(0)),
+    ]);
   }
 
   toPng(): Buffer {

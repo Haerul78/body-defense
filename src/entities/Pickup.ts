@@ -25,6 +25,7 @@ export class Pickup extends Phaser.Physics.Arcade.Sprite {
     const body = this.body as Phaser.Physics.Arcade.Body;
     body.setCircle(radius, this.width / 2 - radius, this.height / 2 - radius);
     body.setAllowGravity(false);
+    body.setCollideWorldBounds(true);
     this.expiresAt = now + lifetimeMs;
     this.setAlpha(1);
     this.setDepth(1);

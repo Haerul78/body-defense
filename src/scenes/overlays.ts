@@ -24,6 +24,12 @@ export class HUDScene extends Phaser.Scene {
       .setAlpha(0)
       .setDepth(5);
 
+    const bossBar = this.add.graphics();
+    const bossName = this.add
+      .text(320, 317, '', textStyle(8, TextColor.body))
+      .setOrigin(0.5, 1)
+      .setStroke('#2e222f', 3);
+
     let hp = 0;
     let maxHp = 0;
     let shield = false;
@@ -53,8 +59,23 @@ export class HUDScene extends Phaser.Scene {
         comboText.setText(combo > 0 ? `COMBO ${combo}  x${mult}` : '');
       }),
       events.on('hud:wave', (w, total) =>
-        wave.setText(w > 0 ? `WAVE ${w}/${total}` : 'BERSIAP...'),
+        wave.setText(w < 0 ? 'BOSS' : w > 0 ? `WAVE ${w}/${total}` : 'BERSIAP...'),
       ),
+      events.on('hud:boss', (b) => {
+        bossBar.clear();
+        bossName.setText(b ? b.name.toUpperCase() : '');
+        if (!b) return;
+        const x = 160;
+        const y = 320;
+        const w = 320;
+        bossBar.fillStyle(0x2e222f).fillRect(x - 2, y - 2, w + 4, 11);
+        bossBar.fillStyle(0x45293f).fillRect(x, y, w, 7);
+        bossBar.fillStyle(0xf04f78).fillRect(x, y, Math.ceil((w * b.hp) / b.maxHp), 7);
+        // Penanda ambang fase.
+        for (const t of b.phaseThresholds) {
+          bossBar.fillStyle(0xffffff).fillRect(x + Math.round(w * t), y, 1, 7);
+        }
+      }),
       events.on('hud:dash', (ready) => {
         dashBar.clear();
         dashBar.fillStyle(0x2e222f).fillRect(20, 36, 44, 5);

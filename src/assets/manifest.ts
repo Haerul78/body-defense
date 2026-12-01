@@ -1,5 +1,5 @@
 import type * as Phaser from 'phaser';
-import type { EnemyKind, PickupKind } from '../core/data/schema';
+import type { BossKind, EnemyKind, PickupKind } from '../core/data/schema';
 
 /**
  * Daftar asset final yang sudah lolos siklus QC & disetujui (docs/assets/status.json: integrated).
@@ -23,6 +23,9 @@ export const PICKUPS = {
 } as const satisfies Record<PickupKind, string>;
 
 export const TELEGRAPH = 'fx_telegraph';
+
+/** Key tekstur boss. Sheet final belum masuk ALL_SHEETS sampai disetujui pengguna. */
+export const BOSS_SHEETS = { sepsis: 'boss_sepsis' } as const satisfies Record<BossKind, string>;
 
 /** Arena World 1: peta Tiled, tileset, dan sel darah merah dekoratif. */
 export const VESSEL_ARENA = {

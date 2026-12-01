@@ -173,6 +173,15 @@
       "approvedBy": "pengguna (chat)",
       "note": "Disetujui pengguna di chat setelah pratinjau lantai (batch 3)",
       "integratedAt": "2026-12-01T15:10:49.388Z"
+    },
+    "boss_sepsis": {
+      "status": "validated",
+      "hash": "1b8799abe01357f2",
+      "qcAt": "2026-12-01T15:25:23.627Z",
+      "errors": 0,
+      "warnings": 0,
+      "previewedAt": "2026-12-01T15:50:00.000Z",
+      "preview": "art-source/preview/boss-preview.png + AssetPreview mode boss"
     }
   }
 }

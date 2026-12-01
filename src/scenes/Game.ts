@@ -1,6 +1,16 @@
 import * as Phaser from 'phaser';
-import { PICKUPS, PLAYER, PROJECTILES, SPRITES, TELEGRAPH, VESSEL_ARENA } from '../assets/manifest';
+import {
+  BOSS_SHEETS,
+  PICKUPS,
+  PLAYER,
+  PROJECTILES,
+  SPRITES,
+  TELEGRAPH,
+  VESSEL_ARENA,
+} from '../assets/manifest';
 import { SceneKeys } from '../config/constants';
+import { BossBrain, type BossEvent } from '../core/boss';
+import { currentAt, type CurrentState } from '../core/current';
 import { GAMEPLAY, STAGES } from '../config/data';
 import {
   betterRank,
@@ -16,6 +26,7 @@ import { eyeFrame, PLAYER_ANIM_MS, selectPlayerAnim, type PlayerAnim } from '../
 import { mulberry32, type Rng } from '../core/rng';
 import { pickSpawnPoint, WaveDirector, type Rect, type WaveEvent } from '../core/waves';
 import type { GameDebug } from '../debug';
+import { Boss } from '../entities/Boss';
 import { Bullet } from '../entities/Bullet';
 import { Enemy, type EnemyContext } from '../entities/Enemy';
 import { Pickup } from '../entities/Pickup';
@@ -23,17 +34,22 @@ import { TextColor, textStyle } from '../ui/theme';
 import { animKey } from '../managers/AnimationRegistry';
 import { InputManager, type Action, type VirtualInput } from '../managers/InputManager';
 import { services } from '../managers/services';
-import { createVesselArena } from '../world/vesselArena';
+import { createCurrentFx } from '../world/currentFx';
+import { createVesselArena, type VesselArena } from '../world/vesselArena';
 
 export interface GameSceneData {
   stageId?: string;
   characterId?: string;
   /** Override seed RNG (test/replay). Default: seed stage. */
   seed?: number;
+  /** Lewati wave dan langsung ke boss (playtest/dev). */
+  startAtBoss?: boolean;
 }
 
 const ARENA_MARGIN = 16;
 const END_DELAY_MS = 900;
+/** Lebih lama setelah boss kalah agar animasi hancurnya terlihat. */
+const BOSS_END_DELAY_MS = 1700;
 /** Petunjuk kontrol di bawah layar memudar agar tidak menimpa dinding sepanjang permainan. */
 const HINT_VISIBLE_MS = 6000;
 
@@ -78,7 +94,17 @@ export class GameScene extends Phaser.Scene implements GameDebug {
   private dashReadyAt = 0;
   private nextFireAt = 0;
   private pendingSpawns = 0;
-  private defeatedKinds = new Set<EnemyKind>();
+  private defeatedKinds = new Set<string>();
+  private boss!: Boss;
+  private brain: BossBrain | null = null;
+  private bossFx!: Phaser.GameObjects.Graphics;
+  private startAtBoss = false;
+  /** True sejak fase boss dimulai: pengatur wave berhenti. */
+  private bossStage = false;
+  private arenaView!: VesselArena;
+  private currentFx!: ReturnType<typeof createCurrentFx>;
+  private currentElapsed = 0;
+  private current: CurrentState = { phase: 'calm', vx: 0, intensity: 0 };
   private ended = false;
   private invincible = false;
   private lastDashReady = -1;
@@ -96,6 +122,7 @@ export class GameScene extends Phaser.Scene implements GameDebug {
     this.stageId = data.stageId && STAGES[data.stageId] ? data.stageId : '1-1';
     this.characterId = data.characterId ?? 'neutrophil';
     this.seedOverride = data.seed;
+    this.startAtBoss = data.startAtBoss === true;
   }
 
   create(): void {
@@ -112,6 +139,10 @@ export class GameScene extends Phaser.Scene implements GameDebug {
     this.attackAnimUntil = 0;
     this.lastDashReady = -1;
     this.defeatedKinds.clear();
+    this.brain = null;
+    this.bossStage = false;
+    this.currentElapsed = 0;
+    this.current = { phase: 'calm', vx: 0, intensity: 0 };
     this.spawnLog = [];
     this.damageTaken = 0;
     this.startedAt = this.time.now;
@@ -125,7 +156,8 @@ export class GameScene extends Phaser.Scene implements GameDebug {
       height: height - ARENA_MARGIN * 2,
     };
     this.cameras.main.setBackgroundColor(0x2a0d14);
-    createVesselArena(this, VESSEL_ARENA);
+    this.arenaView = createVesselArena(this, VESSEL_ARENA);
+    this.currentFx = createCurrentFx(this);
     this.physics.world.setBounds(this.arena.x, this.arena.y, this.arena.width, this.arena.height);
 
     this.health = new Health(g.player.maxHp, g.player.hitInvulnMs);
@@ -200,6 +232,20 @@ export class GameScene extends Phaser.Scene implements GameDebug {
     this.physics.add.overlap(this.player, this.pickups, (_p, it) => this.collect(it as Pickup));
     this.physics.add.collider(this.enemies, this.enemies);
 
+    const bossKey = BOSS_SHEETS[this.stage.boss ?? 'sepsis'];
+    this.boss = new Boss(this, -200, -200, bossKey);
+    this.add.existing(this.boss);
+    this.physics.add.existing(this.boss);
+    this.boss.disableBody(true, true);
+    this.bossFx = this.add.graphics().setDepth(2.4);
+    this.physics.add.overlap(this.playerBullets, this.boss, (a, b) =>
+      // Urutan argumen overlap grup vs sprite tidak dijamin: ambil yang bertipe Bullet.
+      this.onBulletHitsBoss((a instanceof Bullet ? a : b) as Bullet),
+    );
+    this.physics.add.overlap(this.player, this.boss, () => {
+      if (this.brain?.mode === 'fight') this.damagePlayer(this.brain.def.contactDamage);
+    });
+
     this.inputs = new InputManager(this);
 
     const hint = this.add
@@ -216,6 +262,10 @@ export class GameScene extends Phaser.Scene implements GameDebug {
 
     this.scene.launch(SceneKeys.HUD);
     this.time.delayedCall(0, () => this.pushHud());
+    if (this.startAtBoss && this.stage.boss) {
+      this.bossStage = true;
+      this.time.delayedCall(800, () => this.startBoss());
+    }
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.scene.stop(SceneKeys.HUD));
   }
 
@@ -252,6 +302,9 @@ export class GameScene extends Phaser.Scene implements GameDebug {
       this.player.setAlpha(blinking ? 0.35 : 1);
     }
 
+    const push = this.updateCurrent(now, delta);
+    body.velocity.x += push;
+
     // Bidik & tembak (tembakan pertama instan; berikutnya mengikuti fireIntervalMs)
     const aim = inp.aimFrom(this.player.x, this.player.y);
     if (aim) this.aim.copy(aim);
@@ -287,23 +340,29 @@ export class GameScene extends Phaser.Scene implements GameDebug {
       if (!e.active) continue;
       alive++;
       e.think(ctx);
+      if (push)
+        (e.body as Phaser.Physics.Arcade.Body).velocity.x += push * this.stage.current!.enemyFactor;
     }
 
     // Pickup
     for (const child of this.pickups.getChildren()) {
-      (child as Pickup).tick(
-        now,
-        this.player.x,
-        this.player.y,
-        g.pickups.magnetRadius,
-        g.pickups.magnetSpeed,
-      );
+      const item = child as Pickup;
+      item.tick(now, this.player.x, this.player.y, g.pickups.magnetRadius, g.pickups.magnetSpeed);
+      if (push && item.active) {
+        (item.body as Phaser.Physics.Arcade.Body).velocity.x +=
+          push * this.stage.current!.pickupFactor;
+      }
     }
 
+    this.updateBoss(now, delta);
+    if (this.ended) return;
+
     // Wave
-    const tick = this.director.update(delta, alive + this.pendingSpawns);
-    for (const kind of tick.spawns) this.telegraphSpawn(kind);
-    for (const ev of tick.events) this.onWaveEvent(ev);
+    if (!this.bossStage) {
+      const tick = this.director.update(delta, alive + this.pendingSpawns);
+      for (const kind of tick.spawns) this.telegraphSpawn(kind);
+      for (const ev of tick.events) this.onWaveEvent(ev);
+    }
 
     const dashReady = Math.min(1, 1 - (this.dashReadyAt - now) / g.player.dash.cooldownMs);
     const rounded = Math.round(Math.max(0, dashReady) * 20) / 20;
@@ -418,6 +477,184 @@ export class GameScene extends Phaser.Scene implements GameDebug {
     p.kill();
   }
 
+  // ---------- Arus darah ----------
+
+  /** Memajukan siklus arus; mengembalikan dorongan sumbu X (px/detik) untuk frame ini. */
+  private updateCurrent(now: number, delta: number): number {
+    const def = this.stage.current;
+    if (!def) return 0;
+    this.currentElapsed += delta;
+    const next = currentAt(def, this.currentElapsed);
+    if (next.phase === 'warning' && this.current.phase !== 'warning') {
+      const arrows = def.direction === 1 ? '>>>' : '<<<';
+      services(this).events.emit('hud:banner', `${arrows} ARUS DERAS ${arrows}`);
+    }
+    this.current = next;
+    this.arenaView.setFlow(next.vx);
+    const calm = services(this).save.current.settings.reduceFlashes;
+    this.currentFx.update(next, def.direction, now, delta, calm);
+    return next.vx;
+  }
+
+  // ---------- Boss ----------
+
+  private startBoss(): void {
+    const kind = this.stage.boss;
+    if (!kind || this.brain || this.ended) return;
+    this.bossStage = true;
+    const def = GAMEPLAY.bosses[kind];
+    this.brain = new BossBrain(def);
+    // Muncul di sisi yang berlawanan dengan pemain agar tidak menimpanya.
+    const x = this.player.x < this.scale.width / 2 ? 500 : 140;
+    this.boss.appear(x, this.scale.height / 2, def.radius);
+    this.boss.playAnim('spawn');
+    const events = services(this).events;
+    events.emit('hud:wave', -1, this.director.totalWaves);
+    events.emit('hud:banner', def.name.toUpperCase());
+    this.emitBossHud();
+  }
+
+  private emitBossHud(): void {
+    const b = this.brain;
+    services(this).events.emit(
+      'hud:boss',
+      b && b.mode !== 'dead'
+        ? {
+            name: b.def.name,
+            hp: b.hp,
+            maxHp: b.def.hp,
+            phaseThresholds: b.def.phaseThresholds,
+          }
+        : null,
+    );
+  }
+
+  private updateBoss(now: number, delta: number): void {
+    const b = this.brain;
+    if (!b || b.mode === 'dead') return;
+    this.boss.tickFlash(now);
+    const tick = b.update(delta, this.boss, this.player);
+    this.boss.setVelocity(tick.vx, tick.vy);
+    for (const ev of tick.events) this.onBossEvent(ev, b);
+    this.drawBossTelegraph(now, b);
+  }
+
+  private onBossEvent(ev: BossEvent, b: BossBrain): void {
+    if (ev.type === 'step') {
+      const s = ev.step;
+      this.boss.playAnim(s.type === 'chase' ? 'move' : s.type === 'rest' ? 'idle' : s.type);
+      return;
+    }
+    if (ev.type === 'ring') {
+      const def = b.def.bullet;
+      for (let i = 0; i < ev.count; i++) {
+        const a = ev.offset + (i / ev.count) * Math.PI * 2;
+        const dx = Math.cos(a);
+        const dy = Math.sin(a);
+        const x = this.boss.x + dx * b.def.radius * 0.8;
+        const y = this.boss.y + dy * b.def.radius * 0.8;
+        const bullet = this.enemyBullets.get(x, y) as Bullet | null;
+        bullet?.fire(x, y, dx, dy, {
+          speed: def.speed,
+          radius: def.radius,
+          damage: def.damage,
+          lifetimeMs: def.lifetimeMs,
+          now: this.time.now,
+        });
+      }
+      return;
+    }
+    const { enemy, maxAlive } = b.def.summon;
+    const alive = this.enemies.countActive(true) + this.pendingSpawns;
+    const n = Math.min(ev.count, maxAlive - alive);
+    for (let i = 0; i < n; i++) this.telegraphSpawn(enemy);
+  }
+
+  /** Peringatan visual sebelum serangan; bentuknya berbeda per serangan. */
+  private drawBossTelegraph(now: number, b: BossBrain): void {
+    const g = this.bossFx;
+    g.clear();
+    const s = b.step;
+    if (!s || s.type !== 'telegraph') return;
+    const calm = services(this).save.current.settings.reduceFlashes;
+    // 180 ms per keadaan = 2,8 kedip/detik (batas aman fotosensitif: 3/detik, addendum A.4).
+    const alpha = calm || Math.floor(now / 180) % 2 === 0 ? 0.95 : 0.45;
+    const { x, y } = this.boss;
+    const r = b.def.radius;
+    const p = b.stepProgress;
+    if (s.attack === 'ring') {
+      g.lineStyle(2, 0xfb6b1d, alpha).strokeCircle(x, y, r + 26 - p * 18);
+    } else if (s.attack === 'dash') {
+      const reach = (b.def.dashSpeed * 550) / 1000 + r;
+      const { x: dx, y: dy } = b.dashDir;
+      g.lineStyle(3, 0xf9c22b, alpha);
+      for (let d = r; d < reach; d += 14) {
+        g.lineBetween(x + dx * d, y + dy * d, x + dx * (d + 8), y + dy * (d + 8));
+      }
+    } else {
+      g.fillStyle(0xd5e04b, alpha);
+      for (let i = 0; i < 6; i++) {
+        const a = (i / 6) * Math.PI * 2 + p * Math.PI;
+        g.fillCircle(x + Math.cos(a) * (r + 12), y + Math.sin(a) * (r + 12), 3);
+      }
+    }
+  }
+
+  private onBulletHitsBoss(bullet: Bullet): void {
+    if (!bullet.active || this.ended || !this.brain || this.brain.mode === 'dead') return;
+    const damage = bullet.damage;
+    // Satu peluru = satu damage: dimatikan sebelum HP dikurangi (regresi bug versi Java).
+    bullet.kill();
+    this.applyBossDamage(damage);
+  }
+
+  private applyBossDamage(amount: number): string {
+    const b = this.brain;
+    if (!b) return 'ignored';
+    const result = b.damage(amount);
+    if (result === 'ignored') return result;
+    this.boss.flash(this.time.now);
+    this.emitBossHud();
+    if (result === 'phase') this.onBossPhase(b);
+    if (result === 'dead') this.onBossKilled(b);
+    return result;
+  }
+
+  private onBossPhase(b: BossBrain): void {
+    this.boss.setVelocity(0, 0);
+    this.boss.playAnim('transition');
+    this.bossFx.clear();
+    this.clearEnemyBullets();
+    const svc = services(this);
+    svc.events.emit('hud:banner', `FASE ${b.phase + 1}`);
+    if (svc.save.current.settings.screenShake) this.cameras.main.shake(200, 0.008);
+  }
+
+  private onBossKilled(b: BossBrain): void {
+    this.combo.addKill(b.def.score, this.time.now);
+    this.defeatedKinds.add(this.stage.boss!);
+    this.emitScore();
+    this.bossFx.clear();
+    this.clearEnemyBullets();
+    for (const c of this.enemies.getChildren()) {
+      const e = c as Enemy;
+      if (e.active) {
+        this.playDeathFx(e);
+        e.kill();
+      }
+    }
+    this.boss.clearTint();
+    this.boss.setVelocity(0, 0);
+    (this.boss.body as Phaser.Physics.Arcade.Body).enable = false;
+    this.boss.playAnim('death');
+    this.tweens.add({ targets: this.boss, alpha: 0, delay: 900, duration: 500 });
+    this.endRun(true);
+  }
+
+  private clearEnemyBullets(): void {
+    for (const c of this.enemyBullets.getChildren()) if (c.active) (c as Bullet).kill();
+  }
+
   // ---------- Spawn & wave ----------
 
   private telegraphSpawn(kind: EnemyKind): void {
@@ -468,7 +705,8 @@ export class GameScene extends Phaser.Scene implements GameDebug {
         }
         break;
       case 'stageCleared':
-        this.endRun(true);
+        if (this.stage.boss) this.startBoss();
+        else this.endRun(true);
         break;
     }
   }
@@ -519,7 +757,7 @@ export class GameScene extends Phaser.Scene implements GameDebug {
         d.codex = [...new Set([...d.codex, ...kinds])];
       })
       .then(() =>
-        this.time.delayedCall(END_DELAY_MS, () =>
+        this.time.delayedCall(this.brain && win ? BOSS_END_DELAY_MS : END_DELAY_MS, () =>
           this.scene.start(SceneKeys.Result, { result, characterId: this.characterId }),
         ),
       );
@@ -589,6 +827,19 @@ export class GameScene extends Phaser.Scene implements GameDebug {
       dashReady: this.time.now >= this.dashReadyAt,
       elapsedMs: Math.round(this.time.now - this.startedAt),
       damageTaken: this.damageTaken,
+      boss: this.brain
+        ? {
+            x: Math.round(this.boss.x),
+            y: Math.round(this.boss.y),
+            radius: this.brain.def.radius,
+            hp: this.brain.hp,
+            maxHp: this.brain.def.hp,
+            phase: this.brain.phase + 1,
+            mode: this.brain.mode,
+            step: this.brain.step?.type ?? null,
+          }
+        : null,
+      current: { phase: this.current.phase, vx: Math.round(this.current.vx) },
       playerAnim: this.playerAnim,
       playerPlaying: this.player.anims.currentAnim?.key ?? null,
       eyeFrame: Number(this.eye.frame.name),
@@ -630,6 +881,33 @@ export class GameScene extends Phaser.Scene implements GameDebug {
       if (this.spawnEnemy(kind as EnemyKind, p.x, p.y, this.rng() * Math.PI * 2)) n++;
     }
     return n;
+  }
+
+  debugStartBoss(): void {
+    this.bossStage = true;
+    this.debugKillAll();
+    this.startBoss();
+  }
+
+  debugDamageBoss(n: number): string {
+    return this.applyBossDamage(n);
+  }
+
+  /** Menembakkan satu peluru pemain tepat di posisi boss (uji satu peluru = satu damage). */
+  debugShootBoss(): void {
+    const b = this.playerBullets.get(this.boss.x, this.boss.y) as Bullet | null;
+    b?.fire(this.boss.x, this.boss.y, 1, 0, {
+      speed: 1,
+      radius: GAMEPLAY.weapon.bulletRadius,
+      damage: GAMEPLAY.weapon.damage,
+      range: GAMEPLAY.weapon.bulletRange,
+      now: this.time.now,
+    });
+  }
+
+  /** Melompat ke titik tertentu dalam siklus arus. */
+  debugSetCurrentTime(ms: number): void {
+    this.currentElapsed = ms;
   }
 
   debugSetInvincible(v: boolean): void {

@@ -58,6 +58,49 @@ export interface GameplayData {
   spawn: { safeRadius: number; telegraphMs: number; edgeMargin: number };
   scoring: { noHitWaveBonus: number };
   pools: { playerBullets: number; enemyBullets: number; enemies: number; pickups: number };
+  bosses: Record<BossKind, BossDef>;
+}
+
+export const BOSS_KINDS = ['sepsis'] as const;
+export type BossKind = (typeof BOSS_KINDS)[number];
+
+export const BOSS_ATTACKS = ['ring', 'dash', 'summon'] as const;
+export type BossAttack = (typeof BOSS_ATTACKS)[number];
+
+/** Telegraf minimum sebelum serangan boss (GDD §3.7). */
+export const MIN_TELEGRAPH_MS = 500;
+
+export type BossStep =
+  | { type: 'chase'; ms: number }
+  | { type: 'rest'; ms: number }
+  | { type: 'telegraph'; attack: BossAttack; ms: number }
+  | { type: 'attack'; attack: BossAttack; ms: number; count: number };
+
+export interface BossDef {
+  name: string;
+  hp: number;
+  radius: number;
+  score: number;
+  contactDamage: number;
+  introMs: number;
+  transitionMs: number;
+  /** Fraksi HP (menurun) tempat fase berikutnya dimulai. */
+  phaseThresholds: number[];
+  dashSpeed: number;
+  bullet: { speed: number; radius: number; damage: number; lifetimeMs: number };
+  summon: { enemy: EnemyKind; maxAlive: number };
+  phases: { speed: number; steps: BossStep[] }[];
+}
+
+export interface CurrentDef {
+  direction: 1 | -1;
+  strength: number;
+  calmMs: number;
+  warningMs: number;
+  surgeMs: number;
+  rampMs: number;
+  enemyFactor: number;
+  pickupFactor: number;
 }
 
 export interface SpawnGroup {
@@ -79,6 +122,9 @@ export interface StageDef {
   waveBreakMs: number;
   advanceWhenRemainingFraction: number;
   waves: WaveDef[];
+  /** Boss yang muncul setelah wave terakhir. */
+  boss?: BossKind;
+  current?: CurrentDef;
 }
 
 export type StagesData = Record<string, StageDef>;
@@ -156,6 +202,95 @@ function validateEnemy(raw: unknown, path: string): EnemyDef {
   return def;
 }
 
+function validateBoss(raw: unknown, path: string): BossDef {
+  const o = obj(raw, path);
+  const b = obj(o.bullet, `${path}.bullet`);
+  const sm = obj(o.summon, `${path}.summon`);
+  const phases = arr(o.phases, `${path}.phases`).map((pv, pi) => {
+    const pp = `${path}.phases[${pi}]`;
+    const po = obj(pv, pp);
+    const steps = arr(po.steps, `${pp}.steps`).map((sv, si): BossStep => {
+      const sp = `${pp}.steps[${si}]`;
+      const so = obj(sv, sp);
+      const type = oneOf(so.type, ['chase', 'rest', 'telegraph', 'attack'] as const, `${sp}.type`);
+      const ms = num(so.ms, `${sp}.ms`, pos);
+      if (type === 'chase' || type === 'rest') return { type, ms };
+      const attack = oneOf(so.attack, BOSS_ATTACKS, `${sp}.attack`);
+      if (type === 'telegraph') {
+        if (ms < MIN_TELEGRAPH_MS) {
+          throw new DataError(`${sp}.ms: telegraf minimal ${MIN_TELEGRAPH_MS}`);
+        }
+        return { type, attack, ms };
+      }
+      const count = attack === 'dash' ? 1 : num(so.count, `${sp}.count`, { min: 1, int: true });
+      return { type, attack, ms, count };
+    });
+    steps.forEach((s, i) => {
+      if (s.type !== 'attack') return;
+      const before = steps[i - 1];
+      if (before?.type !== 'telegraph' || before.attack !== s.attack) {
+        throw new DataError(
+          `${pp}.steps[${i}]: serangan '${s.attack}' harus didahului telegrafnya`,
+        );
+      }
+    });
+    if (!steps.some((s) => s.type === 'rest')) {
+      throw new DataError(`${pp}.steps: setiap fase butuh jeda rentan ('rest')`);
+    }
+    return { speed: num(po.speed, `${pp}.speed`, nonNeg), steps };
+  });
+  const thresholds = arr(o.phaseThresholds, `${path}.phaseThresholds`).map((t, i) =>
+    num(t, `${path}.phaseThresholds[${i}]`, { min: 0.01, max: 0.99 }),
+  );
+  if (thresholds.length !== phases.length - 1) {
+    throw new DataError(`${path}.phaseThresholds: harus ${phases.length - 1} nilai`);
+  }
+  if (thresholds.some((t, i) => i > 0 && t >= thresholds[i - 1]!)) {
+    throw new DataError(`${path}.phaseThresholds: harus menurun`);
+  }
+  return {
+    name: typeof o.name === 'string' && o.name ? o.name : path,
+    hp: num(o.hp, `${path}.hp`, { min: 1, int: true }),
+    radius: num(o.radius, `${path}.radius`, pos),
+    score: num(o.score, `${path}.score`, { min: 0, int: true }),
+    contactDamage: num(o.contactDamage, `${path}.contactDamage`, { min: 1, int: true }),
+    introMs: num(o.introMs, `${path}.introMs`, nonNeg),
+    transitionMs: num(o.transitionMs, `${path}.transitionMs`, nonNeg),
+    phaseThresholds: thresholds,
+    dashSpeed: num(o.dashSpeed, `${path}.dashSpeed`, pos),
+    bullet: {
+      speed: num(b.speed, `${path}.bullet.speed`, pos),
+      radius: num(b.radius, `${path}.bullet.radius`, pos),
+      damage: num(b.damage, `${path}.bullet.damage`, { min: 1, int: true }),
+      lifetimeMs: num(b.lifetimeMs, `${path}.bullet.lifetimeMs`, pos),
+    },
+    summon: {
+      enemy: oneOf(sm.enemy, ENEMY_KINDS, `${path}.summon.enemy`),
+      maxAlive: num(sm.maxAlive, `${path}.summon.maxAlive`, { min: 1, int: true }),
+    },
+    phases,
+  };
+}
+
+function validateCurrent(raw: unknown, path: string): CurrentDef {
+  const o = obj(raw, path);
+  const direction = num(o.direction, `${path}.direction`);
+  if (direction !== 1 && direction !== -1) {
+    throw new DataError(`${path}.direction: harus 1 atau -1`);
+  }
+  const surgeMs = num(o.surgeMs, `${path}.surgeMs`, pos);
+  return {
+    direction,
+    strength: num(o.strength, `${path}.strength`, pos),
+    calmMs: num(o.calmMs, `${path}.calmMs`, pos),
+    warningMs: num(o.warningMs, `${path}.warningMs`, { min: MIN_TELEGRAPH_MS }),
+    surgeMs,
+    rampMs: num(o.rampMs, `${path}.rampMs`, { min: 1, max: surgeMs / 2 }),
+    enemyFactor: num(o.enemyFactor, `${path}.enemyFactor`, { min: 0, max: 2 }),
+    pickupFactor: num(o.pickupFactor, `${path}.pickupFactor`, { min: 0, max: 2 }),
+  };
+}
+
 export function validateGameplay(raw: unknown): GameplayData {
   const o = obj(raw, 'gameplay');
   const p = obj(o.player, 'player');
@@ -173,7 +308,11 @@ export function validateGameplay(raw: unknown): GameplayData {
     if (!ENEMY_KINDS.includes(k as EnemyKind))
       throw new DataError(`enemies.${k}: jenis musuh tidak dikenal`);
   }
+  const bo = obj(o.bosses, 'bosses');
+  const bosses = {} as Record<BossKind, BossDef>;
+  for (const k of BOSS_KINDS) bosses[k] = validateBoss(bo[k], `bosses.${k}`);
   return {
+    bosses,
     player: {
       speed: num(p.speed, 'player.speed', pos),
       radius: num(p.radius, 'player.radius', pos),
@@ -266,6 +405,10 @@ export function validateStages(raw: unknown): StagesData {
         { min: 0, max: 1 },
       ),
       waves,
+      ...(s.boss !== undefined ? { boss: oneOf(s.boss, BOSS_KINDS, `${path}.boss`) } : {}),
+      ...(s.current !== undefined
+        ? { current: validateCurrent(s.current, `${path}.current`) }
+        : {}),
     };
   }
   return out;

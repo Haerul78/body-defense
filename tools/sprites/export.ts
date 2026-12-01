@@ -24,18 +24,24 @@ export function exportSprite(
   frames: ExportFrame[],
   app = 'body-defense/tools/sprites',
   zoom = 6,
+  /** PNG berpalet untuk sheet besar. Default RGBA agar asset yang sudah disetujui tidak berubah. */
+  indexed = false,
 ): void {
   const S = size;
   const tags = [...new Set(frames.map((f) => f.tag))];
-  const strip = new Raster(S * frames.length, S);
-  frames.forEach((f, i) => strip.blit(f.raster, i * S, 0));
+  // Satu baris bila muat; sheet lebih lebar dari 2048 px dilipat menjadi grid (QC Q1).
+  const perRow = Math.min(frames.length, Math.floor(2048 / S));
+  const rows = Math.ceil(frames.length / perRow);
+  const at = (i: number) => ({ x: (i % perRow) * S, y: Math.floor(i / perRow) * S });
+  const strip = new Raster(S * perRow, S * rows);
+  frames.forEach((f, i) => strip.blit(f.raster, at(i).x, at(i).y));
 
   const json = {
     frames: Object.fromEntries(
       frames.map((f, i) => [
         String(i),
         {
-          frame: { x: i * S, y: 0, w: S, h: S },
+          frame: { ...at(i), w: S, h: S },
           rotated: false,
           trimmed: false,
           spriteSourceSize: { x: 0, y: 0, w: S, h: S },
@@ -49,7 +55,7 @@ export function exportSprite(
       version: '1',
       image: `${id}.png`,
       format: 'RGBA8888',
-      size: { w: S * frames.length, h: S },
+      size: { w: S * perRow, h: S * rows },
       scale: '1',
       frameTags: tags.map((tag) => {
         const from = frames.findIndex((f) => f.tag === tag);
@@ -85,7 +91,7 @@ export function exportSprite(
   const dir = join(root, 'art-source', 'sprites', id);
   mkdirSync(join(dir, 'export'), { recursive: true });
   mkdirSync(join(dir, 'preview'), { recursive: true });
-  writeFileSync(join(dir, 'export', `${id}.png`), strip.toPng());
+  writeFileSync(join(dir, 'export', `${id}.png`), indexed ? strip.toIndexedPng() : strip.toPng());
   writeFileSync(join(dir, 'export', `${id}.json`), JSON.stringify(json, null, 2) + '\n');
   writeFileSync(join(dir, 'preview', `${id}-sheet.png`), sheet.toPng());
   console.log(`OK ${id}: ${frames.length} frame ${S}x${S}, tag [${tags.join(', ')}]`);

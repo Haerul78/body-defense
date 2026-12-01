@@ -159,6 +159,17 @@
       "tool": "tools/tiles/generate-tiles.ts (kode project)",
       "license": "Karya orisinal project (tanpa AI, tanpa asset pihak ketiga)",
       "createdAt": "2026-12-01"
+    },
+    {
+      "id": "boss_sepsis",
+      "files": [
+        "art-source/sprites/boss_sepsis/export/boss_sepsis.png",
+        "art-source/sprites/boss_sepsis/export/boss_sepsis.json"
+      ],
+      "method": "procedural + grid piksel buatan tangan di kode",
+      "tool": "tools/sprites/generate-boss.ts (kode project)",
+      "license": "Karya orisinal project (tanpa AI, tanpa asset pihak ketiga)",
+      "createdAt": "2026-12-01"
     }
   ]
 }

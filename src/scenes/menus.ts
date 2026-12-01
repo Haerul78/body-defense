@@ -25,14 +25,21 @@ export class TitleScene extends Phaser.Scene {
         .setScale(2)
         .play({ key: animKey(key, 'idle'), delay: i * 120 });
     });
-    addPanel(this, 320, 224, 184, import.meta.env.DEV ? 132 : 104);
+    const dev = import.meta.env.DEV;
+    addPanel(this, 320, dev ? 238 : 224, 184, dev ? 160 : 104);
     const items: [string, () => void][] = [
       ['Main', () => this.scene.start(SceneKeys.CharacterSelect)],
       ['Ensiklopedia', () => this.scene.start(SceneKeys.Codex)],
       ['Pengaturan', () => this.scene.start(SceneKeys.Settings)],
     ];
-    if (import.meta.env.DEV)
+    if (dev) {
       items.push(['Asset Preview', () => this.scene.start(SceneKeys.AssetPreview)]);
+      // Pintasan playtest: langsung ke boss stage 1-3 tanpa membuka kunci.
+      items.push([
+        'Tes Boss',
+        () => this.scene.start(SceneKeys.Game, { stageId: '1-3', startAtBoss: true }),
+      ]);
+    }
     buttonColumn(this, 182, items);
   }
 }

@@ -47,6 +47,13 @@ export class TypedEventBus<M extends EventMap> {
   }
 }
 
+export interface BossHud {
+  name: string;
+  hp: number;
+  maxHp: number;
+  phaseThresholds: readonly number[];
+}
+
 export interface RunResult {
   stageId: string;
   win: boolean;
@@ -61,7 +68,9 @@ export type GameEvents = {
   'hud:hp': [hp: number, maxHp: number];
   'hud:shield': [active: boolean];
   'hud:score': [score: number, combo: number, multiplier: number];
+  /** wave = -1 berarti pertarungan boss. */
   'hud:wave': [wave: number, total: number];
+  'hud:boss': [boss: BossHud | null];
   /** Kesiapan dash 0..1 (1 = siap). */
   'hud:dash': [ready: number];
   /** Teks besar sementara di tengah layar (mis. "WAVE 2"). */

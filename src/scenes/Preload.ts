@@ -1,7 +1,8 @@
 import * as Phaser from 'phaser';
-import { ALL_SHEETS, loadCoreAssets, LOOP_TAGS } from '../assets/manifest';
+import { ALL_SHEETS, BOSS_SHEETS, loadCoreAssets, LOOP_TAGS } from '../assets/manifest';
 import { Palette, SceneKeys } from '../config/constants';
 import { registerAsepriteAnimations } from '../managers/AnimationRegistry';
+import { ensureBossPlaceholder } from '../world/bossPlaceholder';
 
 /**
  * Memuat asset global: sprite (atlas format Aseprite), UI 9-slice, font pixel.
@@ -32,6 +33,7 @@ export class PreloadScene extends Phaser.Scene {
 
   create(): void {
     for (const key of ALL_SHEETS) registerAsepriteAnimations(this, key, { loopTags: LOOP_TAGS });
+    for (const key of Object.values(BOSS_SHEETS)) ensureBossPlaceholder(this, key);
     this.scene.start(SceneKeys.Title);
   }
 }

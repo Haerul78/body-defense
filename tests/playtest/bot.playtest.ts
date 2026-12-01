@@ -19,6 +19,8 @@ interface BotResult {
   damageTaken: number;
   seconds: number;
   minFps: number;
+  /** null bila stage tidak sampai ke boss. */
+  boss: { maxPhase: number; hpLeft: number; seconds: number; heartsLost: number } | null;
 }
 
 async function playStage(page: Page, stageId: string, seed: number): Promise<BotResult> {
@@ -56,8 +58,17 @@ async function playStage(page: Page, stageId: string, seed: number): Promise<Bot
       damageTaken: number;
       elapsedMs: number;
       fps: number;
+      boss:
+        | (P & { radius: number; hp: number; phase: number; mode: string; step: string | null })
+        | null;
     };
-    const w = window as unknown as { __botLast?: S; __botMinFps?: number; __botTimer?: number };
+    const w = window as unknown as {
+      __botLast?: S;
+      __botMinFps?: number;
+      __botTimer?: number;
+      __botBoss?: { maxPhase: number; hpLeft: number; startMs: number; startDamage: number };
+    };
+    w.__botBoss = undefined;
     w.__botMinFps = 999;
     const ARENA = { l: 16, t: 16, r: 624, b: 344 };
     w.__botTimer = window.setInterval(() => {
@@ -75,6 +86,20 @@ async function playStage(page: Page, stageId: string, seed: number): Promise<Bot
       let nearest: P | null = null;
       for (const e of s.enemyPositions) if (!nearest || dist(e) < dist(nearest)) nearest = e;
 
+      const boss = s.boss && s.boss.mode !== 'dead' ? s.boss : null;
+      if (s.boss) {
+        w.__botBoss ??= {
+          maxPhase: 1,
+          hpLeft: s.boss.hp,
+          startMs: s.elapsedMs,
+          startDamage: s.damageTaken,
+        };
+        w.__botBoss.maxPhase = Math.max(w.__botBoss.maxPhase, s.boss.phase);
+        w.__botBoss.hpLeft = s.boss.hp;
+      }
+      /** Jarak ke tepi tubuh boss. */
+      const bossGap = boss ? dist(boss) - boss.radius : Infinity;
+
       let mx = 0;
       let my = 0;
       const push = (from: P, radius: number, weight: number) => {
@@ -86,6 +111,21 @@ async function playStage(page: Page, stageId: string, seed: number): Promise<Bot
         }
       };
       for (const e of s.enemyPositions) push(e, 110, 1.2);
+      if (boss) {
+        push(boss, boss.radius + 90, 2);
+        // Garis dash terlihat: menyingkir ke samping, ke arah tengah arena.
+        if (boss.step === 'dash' || (boss.step === 'telegraph' && bossGap < 200)) {
+          const d = dist(boss) || 1;
+          let sx = -(p.y - boss.y) / d;
+          let sy = (p.x - boss.x) / d;
+          if (sx * (320 - p.x) + sy * (180 - p.y) < 0) {
+            sx = -sx;
+            sy = -sy;
+          }
+          mx += sx * 0.8;
+          my += sy * 0.8;
+        }
+      }
       for (const b of s.enemyBulletPositions) push(b, 60, 2.5);
       // Dinding: dorong kembali ke tengah bila terlalu dekat tepi.
       const wall = 50;
@@ -103,20 +143,24 @@ async function playStage(page: Page, stageId: string, seed: number): Promise<Bot
         }
       }
       // Tidak ada ancaman dekat: mendekati musuh terdekat agar masuk jangkauan tembak (170 px).
-      if (nearest && Math.hypot(mx, my) < 0.2 && dist(nearest) > 140) {
-        mx += ((nearest.x - p.x) / dist(nearest)) * 0.8;
-        my += ((nearest.y - p.y) / dist(nearest)) * 0.8;
+      // Musuh dekat didahulukan; selebihnya tembak boss.
+      const target: P | null = boss && (!nearest || dist(nearest) > 90) ? boss : nearest;
+      const targetGap = target === null ? Infinity : target === boss ? bossGap : dist(target);
+      if (target && Math.hypot(mx, my) < 0.2 && targetGap > 140) {
+        mx += ((target.x - p.x) / dist(target)) * 0.8;
+        my += ((target.y - p.y) / dist(target)) * 0.8;
       }
       const len = Math.hypot(mx, my);
       const moveX = len > 0.15 ? mx / len : 0;
       const moveY = len > 0.15 ? my / len : 0;
 
-      const aim = nearest ? { x: nearest.x - p.x, y: nearest.y - p.y } : { x: 1, y: 0 };
-      play.debugSetVirtualInput({ moveX, moveY, aimX: aim.x, aimY: aim.y, fire: nearest !== null });
+      const aim = target ? { x: target.x - p.x, y: target.y - p.y } : { x: 1, y: 0 };
+      play.debugSetVirtualInput({ moveX, moveY, aimX: aim.x, aimY: aim.y, fire: target !== null });
 
       const danger =
         s.enemyPositions.some((e) => dist(e) < 24) ||
-        s.enemyBulletPositions.some((b) => dist(b) < 22);
+        s.enemyBulletPositions.some((b) => dist(b) < 22) ||
+        bossGap < 20;
       if (danger && s.dashReady && (moveX !== 0 || moveY !== 0)) play.debugPress('dash');
     }, 33);
   });
@@ -133,6 +177,7 @@ async function playStage(page: Page, stageId: string, seed: number): Promise<Bot
         __botLast: { wave: number; damageTaken: number; elapsedMs: number };
         __botMinFps: number;
         __botTimer: number;
+        __botBoss?: { maxPhase: number; hpLeft: number; startMs: number; startDamage: number };
       };
       window.clearInterval(w.__botTimer);
       return {
@@ -146,6 +191,15 @@ async function playStage(page: Page, stageId: string, seed: number): Promise<Bot
         damageTaken: w.__botLast.damageTaken,
         seconds: Math.round(w.__botLast.elapsedMs / 1000),
         minFps: w.__botMinFps,
+        boss: w.__botBoss
+          ? {
+              maxPhase: w.__botBoss.maxPhase,
+              // Hasil menang dikirim setelah boss mati; sampel terakhir bisa tertinggal.
+              hpLeft: w.__botResult.win ? 0 : w.__botBoss.hpLeft,
+              seconds: Math.round((w.__botLast.elapsedMs - w.__botBoss.startMs) / 1000),
+              heartsLost: w.__botLast.damageTaken - w.__botBoss.startDamage,
+            }
+          : null,
       };
     },
     [stageId, seed] as const,

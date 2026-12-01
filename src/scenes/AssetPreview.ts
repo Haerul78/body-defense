@@ -1,5 +1,13 @@
 import * as Phaser from 'phaser';
-import { FONT_FAMILY, PICKUPS, PLAYER, PROJECTILES, SPRITES, TELEGRAPH } from '../assets/manifest';
+import {
+  FONT_FAMILY,
+  PICKUPS,
+  PLAYER,
+  PROJECTILES,
+  SPRITES,
+  TELEGRAPH,
+  VESSEL_ARENA,
+} from '../assets/manifest';
 import { eyeFrame } from '../core/playerAnim';
 import { TextColor, textStyle } from '../ui/theme';
 import { createVesselArena } from '../world/vesselArena';
@@ -26,6 +34,8 @@ export interface PreviewData {
   sandbox?: boolean;
   /** Arena penuh memakai lantai pratinjau + aktor final, untuk menilai keterbacaan. */
   floor?: boolean;
+  /** Boss di atas arena final, memutar tiap animasi bergantian. */
+  boss?: boolean;
 }
 
 export const SPIKE_BLOB: PreviewAsset = {
@@ -67,6 +77,10 @@ export const PILOT_FLOOR = {
 const FLOOR_DIR = 'art-source/tiles/tiles_world1_vessel/export/tiles_world1_vessel';
 const RBC_DIR = 'art-source/sprites/deco_rbc/export/deco_rbc';
 
+const BOSS_KEY = 'preview_boss_sepsis';
+const BOSS_DIR = 'art-source/sprites/boss_sepsis/export/boss_sepsis';
+const BOSS_TAGS = ['spawn', 'idle', 'move', 'telegraph', 'attack', 'transition', 'death'] as const;
+
 const UI_KEYS = [
   'ui_button',
   'ui_button_hover',
@@ -84,6 +98,7 @@ export class AssetPreviewScene extends Phaser.Scene {
   private showUi = false;
   private sandbox = false;
   private floor = false;
+  private bossMode = false;
 
   constructor() {
     super(SceneKeys.AssetPreview);
@@ -94,7 +109,8 @@ export class AssetPreviewScene extends Phaser.Scene {
     this.showUi = data.ui === true;
     this.sandbox = data.sandbox === true;
     this.floor = data.floor === true;
-    if (this.floor) this.assets = [];
+    this.bossMode = data.boss === true;
+    if (this.floor || this.bossMode) this.assets = [];
   }
 
   preload(): void {
@@ -106,6 +122,9 @@ export class AssetPreviewScene extends Phaser.Scene {
       this.load.image(PILOT_FLOOR.tiles, `${FLOOR_DIR}.png`);
       this.load.tilemapTiledJSON(PILOT_FLOOR.map, `${FLOOR_DIR}.tmj`);
       this.load.aseprite(PILOT_FLOOR.rbc, `${RBC_DIR}.png`, `${RBC_DIR}.json`);
+    }
+    if (this.bossMode && !this.textures.exists(BOSS_KEY)) {
+      this.load.aseprite(BOSS_KEY, `${BOSS_DIR}.png`, `${BOSS_DIR}.json`);
     }
     if (this.sandbox) {
       this.load.font(FONT, 'assets/fonts/PressStart2P-Regular.ttf', 'truetype');
@@ -120,6 +139,10 @@ export class AssetPreviewScene extends Phaser.Scene {
   }
 
   create(): void {
+    if (this.bossMode) {
+      this.buildBossDemo();
+      return;
+    }
     if (this.floor) {
       this.buildFloorDemo();
       return;
@@ -191,6 +214,48 @@ export class AssetPreviewScene extends Phaser.Scene {
     new Button(this, single ? 320 : 170, single ? 320 : 300 + 32, 'Kembali', () =>
       this.scene.start(SceneKeys.Title),
     );
+  }
+
+  /** Boss seukuran game di arena final, dengan pemain & kokus sebagai pembanding ukuran. */
+  private buildBossDemo(): void {
+    const keys = registerAsepriteAnimations(this, BOSS_KEY, {
+      loopTags: ['idle', 'move', 'telegraph'],
+    });
+    createVesselArena(this, VESSEL_ARENA);
+    setSpikeReport(this.game, {
+      textureLoaded: this.textures.exists(BOSS_KEY),
+      animations: keys.map((k) => {
+        const a = this.anims.get(k)!;
+        return {
+          key: k,
+          frames: a.frames.length,
+          durations: a.frames.map((f) => f.duration),
+          repeat: a.repeat,
+          yoyo: a.yoyo,
+        };
+      }),
+    });
+    const boss = this.add.sprite(300, 170, BOSS_KEY, '0').setDepth(2.5);
+    this.add.sprite(450, 215, PLAYER.body, '0').setDepth(3).play(`${PLAYER.body}_idle`);
+    this.add.image(445, 213, PLAYER.eye, '4').setDepth(4);
+    this.add.sprite(160, 225, SPRITES.coccus, '0').setDepth(2).play(`${SPRITES.coccus}_move`);
+    const label = this.add
+      .text(300, 250, '', textStyle(16, TextColor.body))
+      .setOrigin(0.5)
+      .setStroke('#2e222f', 3)
+      .setDepth(10);
+    let index = 0;
+    const next = (): void => {
+      const tag = BOSS_TAGS[index % BOSS_TAGS.length]!;
+      index++;
+      label.setText(tag);
+      boss.play(`${BOSS_KEY}_${tag}`);
+      this.time.delayedCall(tag === 'idle' || tag === 'move' ? 2600 : 1800, next);
+    };
+    next();
+    new Button(this, 580, 40, 'Kembali', () => this.scene.start(SceneKeys.Title), {
+      width: 84,
+    }).setDepth(10);
   }
 
   /** Tampilan persis seperti arena game, dengan aktor final di atas lantai pratinjau. */

@@ -165,7 +165,7 @@ test('menang 1-1: rank & progres tersimpan, 1-2 terbuka di peta', async ({ page 
   const errors = collectErrors(page);
   await startStage(page);
   await page.evaluate(() => window.__BD__!.play()!.debugSetInvincible(true));
-  for (let i = 0; i < 40; i++) {
+  for (let i = 0; i < 90; i++) {
     const done = await page.evaluate(() => {
       const p = window.__BD__!.play();
       if (!p) return true;

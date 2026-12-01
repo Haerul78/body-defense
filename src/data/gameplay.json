@@ -4,7 +4,12 @@
     "radius": 9,
     "maxHp": 3,
     "hitInvulnMs": 1000,
-    "dash": { "speed": 420, "durationMs": 150, "cooldownMs": 800, "invulnMs": 250 }
+    "dash": {
+      "speed": 420,
+      "durationMs": 150,
+      "cooldownMs": 800,
+      "invulnMs": 250
+    }
   },
   "weapon": {
     "fireIntervalMs": 250,
@@ -22,8 +27,14 @@
       "score": 100,
       "contactDamage": 1,
       "drops": [
-        { "item": "sayur", "chance": 0.06 },
-        { "item": "barbel", "chance": 0.04 }
+        {
+          "item": "sayur",
+          "chance": 0.06
+        },
+        {
+          "item": "barbel",
+          "chance": 0.04
+        }
       ]
     },
     "coccus": {
@@ -33,7 +44,12 @@
       "radius": 5,
       "score": 50,
       "contactDamage": 1,
-      "drops": [{ "item": "sayur", "chance": 0.03 }]
+      "drops": [
+        {
+          "item": "sayur",
+          "chance": 0.03
+        }
+      ]
     },
     "influenza": {
       "behavior": "ranged",
@@ -43,8 +59,14 @@
       "score": 200,
       "contactDamage": 1,
       "drops": [
-        { "item": "sayur", "chance": 0.12 },
-        { "item": "barbel", "chance": 0.1 }
+        {
+          "item": "sayur",
+          "chance": 0.12
+        },
+        {
+          "item": "barbel",
+          "chance": 0.1
+        }
       ],
       "ranged": {
         "preferredDistance": 120,
@@ -56,9 +78,165 @@
       }
     }
   },
-  "pickups": { "lifetimeMs": 9000, "radius": 6, "magnetRadius": 40, "magnetSpeed": 160 },
-  "combo": { "windowMs": 2000, "killsPerStep": 3, "maxMultiplier": 5 },
-  "spawn": { "safeRadius": 90, "telegraphMs": 800, "edgeMargin": 14 },
-  "scoring": { "noHitWaveBonus": 500 },
-  "pools": { "playerBullets": 64, "enemyBullets": 96, "enemies": 200, "pickups": 24 }
+  "pickups": {
+    "lifetimeMs": 9000,
+    "radius": 6,
+    "magnetRadius": 40,
+    "magnetSpeed": 160
+  },
+  "combo": {
+    "windowMs": 2000,
+    "killsPerStep": 3,
+    "maxMultiplier": 5
+  },
+  "spawn": {
+    "safeRadius": 90,
+    "telegraphMs": 800,
+    "edgeMargin": 14
+  },
+  "scoring": {
+    "noHitWaveBonus": 500
+  },
+  "pools": {
+    "playerBullets": 64,
+    "enemyBullets": 96,
+    "enemies": 200,
+    "pickups": 24
+  },
+  "bosses": {
+    "sepsis": {
+      "name": "Koloni Sepsis",
+      "hp": 120,
+      "radius": 34,
+      "score": 5000,
+      "contactDamage": 1,
+      "introMs": 1600,
+      "transitionMs": 1400,
+      "phaseThresholds": [0.66, 0.33],
+      "dashSpeed": 240,
+      "bullet": {
+        "speed": 90,
+        "radius": 3,
+        "damage": 1,
+        "lifetimeMs": 5000
+      },
+      "summon": {
+        "enemy": "coccus",
+        "maxAlive": 10
+      },
+      "phases": [
+        {
+          "speed": 30,
+          "steps": [
+            {
+              "type": "chase",
+              "ms": 2600
+            },
+            {
+              "type": "telegraph",
+              "attack": "ring",
+              "ms": 700
+            },
+            {
+              "type": "attack",
+              "attack": "ring",
+              "count": 8,
+              "ms": 300
+            },
+            {
+              "type": "rest",
+              "ms": 1300
+            }
+          ]
+        },
+        {
+          "speed": 34,
+          "steps": [
+            {
+              "type": "chase",
+              "ms": 1800
+            },
+            {
+              "type": "telegraph",
+              "attack": "summon",
+              "ms": 800
+            },
+            {
+              "type": "attack",
+              "attack": "summon",
+              "count": 4,
+              "ms": 300
+            },
+            {
+              "type": "chase",
+              "ms": 1800
+            },
+            {
+              "type": "telegraph",
+              "attack": "ring",
+              "ms": 700
+            },
+            {
+              "type": "attack",
+              "attack": "ring",
+              "count": 8,
+              "ms": 300
+            },
+            {
+              "type": "rest",
+              "ms": 1300
+            }
+          ]
+        },
+        {
+          "speed": 40,
+          "steps": [
+            {
+              "type": "telegraph",
+              "attack": "dash",
+              "ms": 700
+            },
+            {
+              "type": "attack",
+              "attack": "dash",
+              "ms": 550
+            },
+            {
+              "type": "rest",
+              "ms": 450
+            },
+            {
+              "type": "telegraph",
+              "attack": "dash",
+              "ms": 700
+            },
+            {
+              "type": "attack",
+              "attack": "dash",
+              "ms": 550
+            },
+            {
+              "type": "rest",
+              "ms": 450
+            },
+            {
+              "type": "telegraph",
+              "attack": "ring",
+              "ms": 600
+            },
+            {
+              "type": "attack",
+              "attack": "ring",
+              "count": 16,
+              "ms": 300
+            },
+            {
+              "type": "rest",
+              "ms": 1500
+            }
+          ]
+        }
+      ]
+    }
+  }
 }

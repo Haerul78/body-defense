@@ -28,6 +28,10 @@ export interface GameDebug {
     v: { moveX: number; moveY: number; aimX: number; aimY: number; fire: boolean } | null,
   ): void;
   debugPress(action: string): void;
+  debugStartBoss(): void;
+  debugDamageBoss(n: number): string;
+  debugShootBoss(): void;
+  debugSetCurrentTime(ms: number): void;
   endRun(win: boolean): void;
 }
 
