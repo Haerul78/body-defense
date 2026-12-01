@@ -52,6 +52,43 @@ test('tombol dev "Tes Boss" langsung ke boss 1-3', async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
+test('sprite final: animasi mengikuti keadaan boss dan death tidak tertimpa idle', async ({
+  page,
+}) => {
+  const errors = collectErrors(page);
+  const sprite = () =>
+    page.evaluate(() => {
+      const scene = window.__BD__!.game.scene.getScene('Game')!;
+      const boss = scene.children.list.find(
+        (c) => (c as { texture?: { key: string } }).texture?.key === 'boss_sepsis',
+      ) as unknown as {
+        width: number;
+        anims: { currentAnim: { key: string } | null };
+      };
+      return { width: boss.width, anim: boss.anims.currentAnim?.key ?? null };
+    });
+  await startStage(page, '1-3', { startAtBoss: true });
+  await page.evaluate(() => window.__BD__!.play()!.debugSetInvincible(true));
+  await expect.poll(async () => (await sprite()).anim).toBe('boss_sepsis_spawn');
+  expect((await sprite()).width).toBe(96);
+  // Setelah spawn selesai tetapi intro belum, boss bernapas (tidak membeku).
+  await expect
+    .poll(async () => (await sprite()).anim, { intervals: [100] })
+    .toBe('boss_sepsis_idle');
+  expect((await state(page)).boss!.mode).toBe('intro');
+  await expect.poll(async () => (await sprite()).anim).toBe('boss_sepsis_move');
+
+  await page.evaluate(() => window.__BD__!.play()!.debugDamageBoss(999));
+  expect((await sprite()).anim).toBe('boss_sepsis_transition');
+  await expect.poll(async () => (await state(page)).boss!.mode, { timeout: 5000 }).toBe('fight');
+  await page.evaluate(() => window.__BD__!.play()!.debugDamageBoss(999));
+  await expect.poll(async () => (await state(page)).boss!.mode, { timeout: 5000 }).toBe('fight');
+  await page.evaluate(() => window.__BD__!.play()!.debugDamageBoss(999));
+  await page.waitForTimeout(1300);
+  expect((await sprite()).anim).toBe('boss_sepsis_death');
+  expect(errors).toEqual([]);
+});
+
 test('satu peluru = tepat satu damage (regresi: damage boss ganda)', async ({ page }) => {
   await startBoss(page);
   await page.evaluate(() => window.__BD__!.play()!.debugSetInvincible(true));

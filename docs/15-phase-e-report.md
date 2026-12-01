@@ -1,7 +1,7 @@
 # Laporan Phase E — Boss & arus darah (2026-12-01)
 
-Status: **mekanik selesai dan diuji; sprite boss menunggu persetujuan pengguna.** Sampai disetujui, game
-memakai tekstur sementara (`src/world/bossPlaceholder.ts`).
+Status: **selesai.** Mekanik diuji, dan sprite boss disetujui pengguna di chat lalu diintegrasikan
+(`public/assets/sprites/boss_sepsis.*`). Tekstur sementara sudah dihapus.
 
 ## Yang dibuat
 | Bagian | Isi | File |
@@ -40,20 +40,25 @@ Dipakai di 1-2 (ke kanan, 55 px/s) dan 1-3 (ke kiri, 60 px/s). Siklusnya 7 s ten
 
 ## Hasil pemeriksaan
 - `npm run check` lulus; 72 unit test.
-- `npm run test:e2e`: 35 test lulus.
+- `npm run test:e2e`: 36 test lulus, termasuk pemeriksaan urutan animasi sprite boss.
 - FPS dengan 150 musuh, diukur sendirian 3×: 57,7 / 58,0 / 58,5 (target ≥ 58, ditinjau lagi di Phase G).
   Saat dijalankan bersama test lain (5 worker): 56,8.
 - Bot playtest: 9/9 menang, rank dikalibrasi ulang. Lihat [laporan QA](qa/2026-12-01-bot-playtest-boss.md).
 - QC sprite `boss_sepsis`: 0 ERROR, 0 WARN; sheet 27,1 KB (PNG terindeks, budget 120 KB).
 
+## Integrasi sprite
+- `spawn` dan `transition` dilanjutkan `idle`; antrean animasi dikosongkan setiap ganti animasi, sehingga
+  `idle` tidak menimpa `death`.
+- `telegraph` masuk daftar tag yang diputar berulang.
+- Tangkapan layar di game: `art-source/preview/boss-ingame.png`.
+
 ## Aksesibilitas
-Garis telegraf boss awalnya berkedip ±4,5×/detik, di atas batas 3×/detik (addendum A.4). Sekarang
-berganti tiap 180 ms (±2,8×/detik).
+Batas 3 kedip/detik (addendum A.4):
+- Garis telegraf boss awalnya ±4,5×/detik. Sekarang berganti tiap 180 ms (±2,8×/detik).
+- Kedip putih saat boss terkena awalnya mengikuti setiap peluru (4×/detik). Sekarang berjarak minimal
+  360 ms; saat ditembak terus selama 5 detik: 19 peluru kena, 10 kedip (2×/detik).
 
 ## Belum selesai / terbuka
-- Sprite boss belum disetujui. Setelah disetujui: integrasi ke `public/assets/`, hapus tekstur sementara,
-  sambungkan `idle` setelah animasi `spawn`/`transition` (sekarang frame terakhirnya akan tertahan), tambah
-  `telegraph` ke tag looping, catat di `CREDITS.md`.
 - Sel darah merah sebagai **rintangan** bergerak (GDD §3.8) belum dibuat; sel darah merah masih hiasan.
 - Tidak ada item pemulih yang dijamin muncul selama pertarungan boss.
 - Kedip kebal pemain (80 ms) dan kedip item yang hampir hilang (120 ms) juga melewati 3×/detik. Ini kode

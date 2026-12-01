@@ -24,7 +24,6 @@ export const PICKUPS = {
 
 export const TELEGRAPH = 'fx_telegraph';
 
-/** Key tekstur boss. Sheet final belum masuk ALL_SHEETS sampai disetujui pengguna. */
 export const BOSS_SHEETS = { sepsis: 'boss_sepsis' } as const satisfies Record<BossKind, string>;
 
 /** Arena World 1: peta Tiled, tileset, dan sel darah merah dekoratif. */
@@ -35,7 +34,7 @@ export const VESSEL_ARENA = {
 } as const;
 
 /** Tag animasi yang diputar berulang; tag lain diputar sekali. */
-export const LOOP_TAGS: readonly string[] = ['idle', 'move', 'fly', 'pulse'];
+export const LOOP_TAGS: readonly string[] = ['idle', 'move', 'fly', 'pulse', 'telegraph'];
 
 /** Musuh yang matanya menghadap arah gerak (sprite di-flip saat bergerak ke kiri). */
 export const FACES_MOVEMENT: ReadonlySet<EnemyKind> = new Set(['bacil']);
@@ -63,6 +62,7 @@ export const ALL_SHEETS: readonly string[] = [
   ...Object.values(PICKUPS),
   TELEGRAPH,
   VESSEL_ARENA.rbc,
+  ...Object.values(BOSS_SHEETS),
 ];
 
 export function loadCoreAssets(load: Phaser.Loader.LoaderPlugin): void {

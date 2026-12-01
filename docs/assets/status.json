@@ -11,7 +11,7 @@
       "approvedAt": "2026-12-01T10:53:23.933Z",
       "approvedBy": "pengguna (chat)",
       "note": "Disetujui pengguna di chat 2026-12-01 setelah pratinjau pilot",
-      "integratedAt": "2026-12-01T15:10:49.388Z"
+      "integratedAt": "2026-12-01T15:51:49.960Z"
     },
     "enemy_coccus": {
       "status": "integrated",
@@ -24,7 +24,7 @@
       "approvedAt": "2026-12-01T10:53:23.933Z",
       "approvedBy": "pengguna (chat)",
       "note": "Disetujui pengguna di chat 2026-12-01 setelah pratinjau pilot",
-      "integratedAt": "2026-12-01T15:10:49.388Z"
+      "integratedAt": "2026-12-01T15:51:49.960Z"
     },
     "enemy_influenza": {
       "status": "integrated",
@@ -37,7 +37,7 @@
       "approvedAt": "2026-12-01T10:53:23.933Z",
       "approvedBy": "pengguna (chat)",
       "note": "Disetujui pengguna di chat 2026-12-01 setelah pratinjau pilot",
-      "integratedAt": "2026-12-01T15:10:49.388Z"
+      "integratedAt": "2026-12-01T15:51:49.960Z"
     },
     "ui_kit": {
       "status": "integrated",
@@ -47,7 +47,7 @@
       "approvedAt": "2026-12-01T10:53:23.933Z",
       "approvedBy": "pengguna (chat)",
       "note": "Disetujui pengguna di chat 2026-12-01 setelah pratinjau pilot",
-      "integratedAt": "2026-12-01T15:10:49.388Z"
+      "integratedAt": "2026-12-01T15:51:49.960Z"
     },
     "font_press_start_2p": {
       "status": "integrated",
@@ -55,7 +55,7 @@
       "approvedAt": "2026-12-01T10:53:23.933Z",
       "approvedBy": "pengguna (chat)",
       "note": "Disetujui pengguna di chat 2026-12-01 setelah pratinjau pilot",
-      "integratedAt": "2026-12-01T15:10:49.388Z"
+      "integratedAt": "2026-12-01T15:51:49.960Z"
     },
     "char_neutrophil": {
       "status": "integrated",
@@ -68,7 +68,7 @@
       "approvedAt": "2026-12-01T14:53:41.395Z",
       "approvedBy": "pengguna (chat)",
       "note": "Disetujui pengguna di chat setelah pratinjau sandbox batch 2",
-      "integratedAt": "2026-12-01T15:10:49.388Z"
+      "integratedAt": "2026-12-01T15:51:49.960Z"
     },
     "char_neutrophil_eye": {
       "status": "integrated",
@@ -81,7 +81,7 @@
       "approvedAt": "2026-12-01T14:53:41.395Z",
       "approvedBy": "pengguna (chat)",
       "note": "Disetujui pengguna di chat setelah pratinjau sandbox batch 2",
-      "integratedAt": "2026-12-01T15:10:49.388Z"
+      "integratedAt": "2026-12-01T15:51:49.960Z"
     },
     "proj_player": {
       "status": "integrated",
@@ -94,7 +94,7 @@
       "approvedAt": "2026-12-01T14:53:41.395Z",
       "approvedBy": "pengguna (chat)",
       "note": "Disetujui pengguna di chat setelah pratinjau sandbox batch 2",
-      "integratedAt": "2026-12-01T15:10:49.388Z"
+      "integratedAt": "2026-12-01T15:51:49.960Z"
     },
     "proj_enemy": {
       "status": "integrated",
@@ -107,7 +107,7 @@
       "approvedAt": "2026-12-01T14:53:41.395Z",
       "approvedBy": "pengguna (chat)",
       "note": "Disetujui pengguna di chat setelah pratinjau sandbox batch 2",
-      "integratedAt": "2026-12-01T15:10:49.388Z"
+      "integratedAt": "2026-12-01T15:51:49.960Z"
     },
     "pickup_sayur": {
       "status": "integrated",
@@ -120,7 +120,7 @@
       "approvedAt": "2026-12-01T14:53:41.395Z",
       "approvedBy": "pengguna (chat)",
       "note": "Disetujui pengguna di chat setelah pratinjau sandbox batch 2",
-      "integratedAt": "2026-12-01T15:10:49.388Z"
+      "integratedAt": "2026-12-01T15:51:49.960Z"
     },
     "pickup_barbel": {
       "status": "integrated",
@@ -133,7 +133,7 @@
       "approvedAt": "2026-12-01T14:53:41.395Z",
       "approvedBy": "pengguna (chat)",
       "note": "Disetujui pengguna di chat setelah pratinjau sandbox batch 2",
-      "integratedAt": "2026-12-01T15:10:49.388Z"
+      "integratedAt": "2026-12-01T15:51:49.960Z"
     },
     "fx_telegraph": {
       "status": "integrated",
@@ -146,7 +146,7 @@
       "approvedAt": "2026-12-01T14:53:41.395Z",
       "approvedBy": "pengguna (chat)",
       "note": "Disetujui pengguna di chat setelah pratinjau sandbox batch 2",
-      "integratedAt": "2026-12-01T15:10:49.388Z"
+      "integratedAt": "2026-12-01T15:51:49.960Z"
     },
     "tiles_world1_vessel": {
       "status": "integrated",
@@ -159,7 +159,7 @@
       "approvedAt": "2026-12-01T15:10:49.181Z",
       "approvedBy": "pengguna (chat)",
       "note": "Disetujui pengguna di chat setelah pratinjau lantai (batch 3)",
-      "integratedAt": "2026-12-01T15:10:49.388Z"
+      "integratedAt": "2026-12-01T15:51:49.960Z"
     },
     "deco_rbc": {
       "status": "integrated",
@@ -172,16 +172,20 @@
       "approvedAt": "2026-12-01T15:10:49.181Z",
       "approvedBy": "pengguna (chat)",
       "note": "Disetujui pengguna di chat setelah pratinjau lantai (batch 3)",
-      "integratedAt": "2026-12-01T15:10:49.388Z"
+      "integratedAt": "2026-12-01T15:51:49.960Z"
     },
     "boss_sepsis": {
-      "status": "validated",
+      "status": "integrated",
       "hash": "1b8799abe01357f2",
       "qcAt": "2026-12-01T15:25:23.627Z",
       "errors": 0,
       "warnings": 0,
       "previewedAt": "2026-12-01T15:50:00.000Z",
-      "preview": "art-source/preview/boss-preview.png + AssetPreview mode boss"
+      "preview": "art-source/preview/boss-preview.png + AssetPreview mode boss",
+      "approvedAt": "2026-12-01T15:51:49.809Z",
+      "approvedBy": "pengguna (chat)",
+      "note": "Disetujui pengguna di chat setelah pratinjau boss (Phase E)",
+      "integratedAt": "2026-12-01T15:51:49.960Z"
     }
   }
 }

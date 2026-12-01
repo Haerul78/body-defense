@@ -14,6 +14,7 @@ Sumber kebenaran: `docs/assets/ledger.json`. Berkas ini dirangkum dari ledger te
 - **Sprite musuh (basil, kokus, virus influenza)** — karya orisinal project, dibuat prosedural oleh `tools/sprites/generate.ts`.
 - **Sprite pemain (neutrofil + mata), peluru, item, cincin peringatan** — karya orisinal project, dibuat oleh `tools/sprites/generate-props.ts`.
 - **Tileset & peta pembuluh darah, sel darah merah** — karya orisinal project, dibuat oleh `tools/tiles/generate-tiles.ts`.
+- **Sprite boss Koloni Sepsis** — karya orisinal project, dibuat oleh `tools/sprites/generate-boss.ts`.
 
 ## Font
 
