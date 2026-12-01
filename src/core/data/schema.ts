@@ -37,6 +37,39 @@ export interface EnemyDef {
   ranged?: RangedDef;
 }
 
+/** Entri Ensiklopedia: satu per jenis musuh dan boss. */
+export type CodexId = EnemyKind | BossKind;
+
+export interface CodexSource {
+  /** Lembaga, mis. "CDC". */
+  name: string;
+  title: string;
+  url: string;
+  /** Tanggal terbit/pembaruan halaman sumber (YYYY-MM-DD). */
+  pageDate: string;
+}
+
+export interface CodexFact {
+  text: string;
+  source: CodexSource;
+}
+
+export interface CodexEntry {
+  id: CodexId;
+  name: string;
+  kind: string;
+  /** Perilaku di dalam game (bukan klaim medis). */
+  inGame: string;
+  facts: CodexFact[];
+}
+
+export interface CodexData {
+  /** Kapan fakta-fakta ini terakhir dicocokkan dengan sumbernya (YYYY-MM-DD). */
+  checkedAt: string;
+  disclaimer: string;
+  entries: CodexEntry[];
+}
+
 export const UPGRADE_IDS = [
   'fireRate',
   'damage',
@@ -203,6 +236,66 @@ const COUNT_UPGRADES: readonly UpgradeId[] = ['pierce', 'multishot', 'maxHp'];
 function text(v: unknown, path: string): string {
   if (typeof v !== 'string' || v.trim() === '') throw new DataError(`${path}: harus teks`);
   return v;
+}
+
+/** Teks fakta harus muat di layar (±3 baris) dan tidak panjang berlebihan. */
+const MAX_FACT_CHARS = 190;
+/** Jumlah huruf semua fakta satu entri; layar detail hanya muat ±11 baris. */
+const MAX_ENTRY_CHARS = 360;
+const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
+
+export function validateCodex(raw: unknown): CodexData {
+  const o = obj(raw, 'codex');
+  const checkedAt = text(o.checkedAt, 'codex.checkedAt');
+  if (!ISO_DATE.test(checkedAt)) throw new DataError('codex.checkedAt: harus YYYY-MM-DD');
+  const entries = arr(o.entries, 'codex.entries').map((v, i): CodexEntry => {
+    const path = `codex.entries[${i}]`;
+    const e = obj(v, path);
+    const facts = arr(e.facts, `${path}.facts`).map((fv, fi): CodexFact => {
+      const fp = `${path}.facts[${fi}]`;
+      const f = obj(fv, fp);
+      const t = text(f.text, `${fp}.text`);
+      if (t.length > MAX_FACT_CHARS) {
+        throw new DataError(`${fp}.text: maksimal ${MAX_FACT_CHARS} karakter (ada ${t.length})`);
+      }
+      const s = obj(f.source, `${fp}.source`);
+      const url = text(s.url, `${fp}.source.url`);
+      const pageDate = text(s.pageDate, `${fp}.source.pageDate`);
+      if (!url.startsWith('https://')) throw new DataError(`${fp}.source.url: harus https://`);
+      if (!ISO_DATE.test(pageDate)) throw new DataError(`${fp}.source.pageDate: harus YYYY-MM-DD`);
+      return {
+        text: t,
+        source: {
+          name: text(s.name, `${fp}.source.name`),
+          title: text(s.title, `${fp}.source.title`),
+          url,
+          pageDate,
+        },
+      };
+    });
+    const total = facts.reduce((n, f) => n + f.text.length, 0);
+    if (total > MAX_ENTRY_CHARS) {
+      throw new DataError(
+        `${path}.facts: total maksimal ${MAX_ENTRY_CHARS} karakter (ada ${total})`,
+      );
+    }
+    if (facts.length < 2 || facts.length > 4) {
+      throw new DataError(`${path}.facts: harus 2-4 fakta (ada ${facts.length})`);
+    }
+    return {
+      id: oneOf(e.id, [...ENEMY_KINDS, ...BOSS_KINDS], `${path}.id`),
+      name: text(e.name, `${path}.name`),
+      kind: text(e.kind, `${path}.kind`),
+      inGame: text(e.inGame, `${path}.inGame`),
+      facts,
+    };
+  });
+  const ids = entries.map((e) => e.id);
+  if (new Set(ids).size !== ids.length) throw new DataError('codex.entries: id tidak boleh ganda');
+  for (const k of [...ENEMY_KINDS, ...BOSS_KINDS]) {
+    if (!ids.includes(k)) throw new DataError(`codex.entries: entri "${k}" belum ada`);
+  }
+  return { checkedAt, disclaimer: text(o.disclaimer, 'codex.disclaimer'), entries };
 }
 
 function validateUpgrades(raw: unknown): UpgradesData {

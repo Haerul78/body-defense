@@ -1,13 +1,16 @@
 import * as Phaser from 'phaser';
 import { audioPreview } from '../assets/audioAssets';
 import { SceneKeys } from '../config/constants';
-import { STAGE_ORDER, STAGES } from '../config/data';
+import { CODEX, STAGE_ORDER, STAGES } from '../config/data';
 import type { Settings } from '../core/save/SaveData';
+import { sourceLabel } from '../core/codex';
+import { BOSS_KINDS } from '../core/data/schema';
 import { isStageOpen } from '../core/progress';
 import { services } from '../managers/services';
-import { SPRITES } from '../assets/manifest';
+import { ENTRY_SPRITE, SPRITES } from '../assets/manifest';
 import { animKey } from '../managers/AnimationRegistry';
 import { addNote, addPanel, addTitle, Button, buttonColumn } from '../ui/Button';
+import { onKeyDown } from '../ui/keys';
 import { TextColor, textStyle } from '../ui/theme';
 
 /** Scene menu. UI kit: Kenney Pixel UI (CC0) diwarnai ulang + font Press Start 2P (OFL). */
@@ -127,21 +130,123 @@ export class WorldMapScene extends Phaser.Scene {
   }
 }
 
+/** Panel detail Ensiklopedia (koordinat logis). */
+const CODEX_PANEL = { x: 417, y: 186, w: 414, h: 284 };
+
 export class CodexScene extends Phaser.Scene {
+  private buttons: Button[] = [];
+  private frame!: Phaser.GameObjects.Graphics;
+  private detail!: Phaser.GameObjects.Container;
+  private selected = 0;
+
   constructor() {
     super(SceneKeys.Codex);
   }
 
   create(): void {
-    services(this).audio.playMusic('music_title');
-    addTitle(this, 'Ensiklopedia Patogen');
-    const count = services(this).save.current.codex.length;
-    addNote(
-      this,
-      `${count} entri terbuka.\nEntri terbuka saat musuh pertama kali dikalahkan (Phase F).`,
-      150,
+    const svc = services(this);
+    svc.audio.playMusic('music_title');
+    addTitle(this, 'Ensiklopedia Patogen', 24);
+    const unlocked = svc.save.current.codex;
+    const entries = CODEX.entries;
+
+    this.frame = this.add.graphics().setDepth(1);
+    this.buttons = entries.map((e, i) => {
+      const open = unlocked.includes(e.id);
+      return new Button(this, 105, 78 + i * 30, open ? e.name : '???', () => this.select(i), {
+        width: 150,
+        silent: true,
+      });
+    });
+    const count = entries.filter((e) => unlocked.includes(e.id)).length;
+    const left = textStyle(8, TextColor.dim, {
+      align: 'center',
+      wordWrap: { width: 150 },
+      lineSpacing: 4,
+    });
+    this.add
+      .text(105, 78 + entries.length * 30 + 2, `${count}/${entries.length} entri terbuka`, left)
+      .setOrigin(0.5, 0);
+    this.add.text(105, 230, CODEX.disclaimer, left).setOrigin(0.5, 0);
+    new Button(this, 105, 320, 'Kembali', () => this.scene.start(SceneKeys.Title), { width: 150 });
+    addPanel(this, CODEX_PANEL.x, CODEX_PANEL.y, CODEX_PANEL.w, CODEX_PANEL.h).setDepth(-1);
+    this.detail = this.add.container(0, 0);
+
+    onKeyDown(this, (e) => {
+      if (e.key === 'ArrowDown' || e.key === 's') this.select(this.selected + 1);
+      else if (e.key === 'ArrowUp' || e.key === 'w') this.select(this.selected - 1);
+      else if (e.key === 'Escape') this.scene.start(SceneKeys.Title);
+    });
+
+    // Mulai dari entri pertama yang sudah terbuka.
+    const first = entries.findIndex((e) => unlocked.includes(e.id));
+    this.select(first < 0 ? 0 : first);
+  }
+
+  private select(index: number): void {
+    const entries = CODEX.entries;
+    this.selected = ((index % entries.length) + entries.length) % entries.length;
+    const entry = entries[this.selected]!;
+    const open = services(this).save.current.codex.includes(entry.id);
+
+    const b = this.buttons[this.selected]!;
+    this.frame
+      .clear()
+      .lineStyle(2, 0xf9c22b)
+      .strokeRect(b.x - 77, b.y - 13, 154, 26);
+
+    this.detail.removeAll(true);
+    const add = <T extends Phaser.GameObjects.GameObject>(o: T): T => {
+      this.detail.add(o);
+      return o;
+    };
+    const texture = ENTRY_SPRITE[entry.id];
+    const frameW = this.textures.getFrame(texture, '0').width;
+    const sprite = add(
+      this.add.sprite(258, 98, texture, '0').setScale(Math.max(1, Math.floor(80 / frameW))),
     );
-    new Button(this, 320, 300, 'Kembali', () => this.scene.start(SceneKeys.Title));
+    if (open) sprite.play({ key: animKey(texture, 'idle'), repeat: -1 });
+    // Belum terbuka: hanya siluet.
+    else sprite.setTint(0x4a2335).setTintMode(Phaser.TintModes.FILL);
+
+    const wrap = (width: number) => ({ wordWrap: { width }, lineSpacing: 4 });
+    if (!open) {
+      add(this.add.text(310, 70, '???', textStyle(16, TextColor.muted)).setOrigin(0, 0.5));
+      add(
+        this.add.text(
+          310,
+          96,
+          `Kalahkan ${BOSS_KINDS.includes(entry.id as 'sepsis') ? 'boss ini' : 'jenis ini'} sekali untuk membuka entrinya.`,
+          textStyle(8, TextColor.dim, wrap(290)),
+        ),
+      );
+      return;
+    }
+    add(this.add.text(310, 70, entry.name, textStyle(16, TextColor.accent)).setOrigin(0, 0.5));
+    add(this.add.text(310, 90, entry.kind, textStyle(8, TextColor.dim)));
+    const inGame = add(
+      this.add.text(310, 108, `Di game: ${entry.inGame}`, textStyle(8, TextColor.body, wrap(290))),
+    );
+    // Tiap blok mengikuti tinggi blok di atasnya, sehingga tidak ada yang bertumpuk.
+    let y = Math.max(inGame.y + inGame.height, sprite.y + sprite.displayHeight / 2) + 12;
+    entry.facts.forEach((f, i) => {
+      const text = add(
+        this.add
+          .text(222, y, `${i + 1}. ${f.text}`, textStyle(8, TextColor.body, wrap(390)))
+          .setName('codex-fact'),
+      );
+      y += text.height + 8;
+    });
+    add(
+      this.add
+        .text(
+          222,
+          y + 2,
+          `Sumber: ${entry.facts.map((f, i) => `${i + 1} ${sourceLabel(f.source)}`).join(' · ')}`,
+          textStyle(8, TextColor.dim, wrap(390)),
+        )
+        .setName('codex-sources'),
+    );
   }
 }
 

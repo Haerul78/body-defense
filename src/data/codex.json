@@ -1,0 +1,146 @@
+{
+  "checkedAt": "2026-12-02",
+  "disclaimer": "Informasi umum, bukan pengganti saran dokter.",
+  "entries": [
+    {
+      "id": "bacil",
+      "name": "Basil",
+      "kind": "Bakteri batang",
+      "inGame": "Pengejar sederhana. Selalu berjalan lurus ke arahmu.",
+      "facts": [
+        {
+          "text": "Di bawah mikroskop, bakteri tampak seperti bola, batang, atau spiral. Basil mewakili bakteri berbentuk batang.",
+          "source": {
+            "name": "MedlinePlus",
+            "title": "Bacterial Infections",
+            "url": "https://medlineplus.gov/bacterialinfections.html",
+            "pageDate": "2024-09-27"
+          }
+        },
+        {
+          "text": "Antibiotik melawan infeksi bakteri, tetapi tidak bekerja melawan virus seperti virus flu.",
+          "source": {
+            "name": "CDC",
+            "title": "Treatment of Flu",
+            "url": "https://www.cdc.gov/flu/treatment/index.html",
+            "pageDate": "2025-09-02"
+          }
+        },
+        {
+          "text": "Mencuci tangan dengan sabun dan air mengalir adalah cara terbaik membuang kuman dalam kebanyakan situasi. Gosok selama 20 detik.",
+          "source": {
+            "name": "CDC",
+            "title": "Hand Hygiene Frequently Asked Questions",
+            "url": "https://www.cdc.gov/clean-hands/faq/index.html",
+            "pageDate": "2024-03-14"
+          }
+        }
+      ]
+    },
+    {
+      "id": "coccus",
+      "name": "Kokus",
+      "kind": "Bakteri bulat",
+      "inGame": "Datang berkelompok, kecil, dan cepat. Satu tembakan cukup.",
+      "facts": [
+        {
+          "text": "Bakteri bisa berbentuk bola, batang, atau spiral. Kokus mewakili bakteri yang berbentuk bola.",
+          "source": {
+            "name": "NHGRI",
+            "title": "Bacteria (Talking Glossary of Genomic and Genetic Terms)",
+            "url": "https://www.genome.gov/genetics-glossary/Bacteria",
+            "pageDate": "2026-12-01"
+          }
+        },
+        {
+          "text": "Bakteri bisa berkembang biak dengan cepat di dalam tubuh.",
+          "source": {
+            "name": "MedlinePlus",
+            "title": "Bacterial Infections",
+            "url": "https://medlineplus.gov/bacterialinfections.html",
+            "pageDate": "2024-09-27"
+          }
+        },
+        {
+          "text": "Staph (Staphylococcus aureus) sering ada di kulit atau hidung orang sehat, tetapi juga sering menyebabkan infeksi kulit seperti bisul.",
+          "source": {
+            "name": "CDC",
+            "title": "Seasonal Flu and Staph Infection",
+            "url": "https://www.cdc.gov/flu/signs-symptoms/flustaph.html",
+            "pageDate": "2022-11-14"
+          }
+        }
+      ]
+    },
+    {
+      "id": "influenza",
+      "name": "Virus Influenza",
+      "kind": "Virus",
+      "inGame": "Menjaga jarak dan menembakkan duri. Tidak mau dekat-dekat.",
+      "facts": [
+        {
+          "text": "Virus flu menyebar terutama lewat percikan yang keluar saat orang yang sakit batuk, bersin, atau berbicara.",
+          "source": {
+            "name": "CDC",
+            "title": "How Flu Spreads",
+            "url": "https://www.cdc.gov/flu/spread/",
+            "pageDate": "2024-09-17"
+          }
+        },
+        {
+          "text": "Penderita flu paling menular pada tiga hari pertama sakitnya.",
+          "source": {
+            "name": "CDC",
+            "title": "How Flu Spreads",
+            "url": "https://www.cdc.gov/flu/spread/",
+            "pageDate": "2024-09-17"
+          }
+        },
+        {
+          "text": "Virus flu terus berubah, jadi vaksin flu ditinjau tiap tahun. CDC menganjurkan vaksin tiap musim untuk usia 6 bulan ke atas (anjuran untuk Amerika Serikat).",
+          "source": {
+            "name": "CDC",
+            "title": "Key Facts About Seasonal Flu Vaccine",
+            "url": "https://www.cdc.gov/flu/vaccines/keyfacts.html",
+            "pageDate": "2026-09-01"
+          }
+        }
+      ]
+    },
+    {
+      "id": "sepsis",
+      "name": "Koloni Sepsis",
+      "kind": "Boss: infeksi yang meluas",
+      "inGame": "Gerombolan kokus raksasa. Mewakili infeksi yang meluas tak terkendali.",
+      "facts": [
+        {
+          "text": "Sepsis mengancam nyawa: reaksi tubuh terhadap infeksi justru merusak jaringan dan organ tubuh sendiri.",
+          "source": {
+            "name": "WHO",
+            "title": "Sepsis (fact sheet)",
+            "url": "https://www.who.int/news-room/fact-sheets/detail/sepsis",
+            "pageDate": "2024-05-03"
+          }
+        },
+        {
+          "text": "Diagnosis dan penanganan sedini mungkin sangat penting untuk meningkatkan peluang selamat.",
+          "source": {
+            "name": "WHO",
+            "title": "Sepsis (fact sheet)",
+            "url": "https://www.who.int/news-room/fact-sheets/detail/sepsis",
+            "pageDate": "2024-05-03"
+          }
+        },
+        {
+          "text": "Cara terbaik mengurangi risiko sepsis adalah mencegah infeksi: cuci tangan, olah makanan dengan aman, hindari air kotor, dan ambil vaksin yang dianjurkan.",
+          "source": {
+            "name": "WHO",
+            "title": "Sepsis (fact sheet)",
+            "url": "https://www.who.int/news-room/fact-sheets/detail/sepsis",
+            "pageDate": "2024-05-03"
+          }
+        }
+      ]
+    }
+  ]
+}

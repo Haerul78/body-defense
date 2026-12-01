@@ -11,10 +11,11 @@ import {
 import { SceneKeys } from '../config/constants';
 import { panFor, type SfxKey } from '../core/audioMix';
 import { blinkAlpha } from '../core/blink';
+import { pickFact } from '../core/codex';
 import { BossBrain, type BossEvent } from '../core/boss';
 import { currentAt, type CurrentState } from '../core/current';
 import { shotAngles, UpgradeState, type PlayerStats } from '../core/upgrades';
-import { GAMEPLAY, STAGES } from '../config/data';
+import { CODEX, GAMEPLAY, STAGES } from '../config/data';
 import {
   betterRank,
   ComboScore,
@@ -845,6 +846,9 @@ export class GameScene extends Phaser.Scene implements GameDebug {
     const rank = win ? rankFor(score, this.stage.ranks) : null;
     const prev = svc.save.current.progress[this.stageId];
     const newBest = win && score > (prev?.bestScore ?? 0);
+    const kinds = [...this.defeatedKinds];
+    const unlocked = svc.save.current.codex;
+    const newEntries = kinds.filter((k) => !unlocked.includes(k));
     const result: RunResult = {
       stageId: this.stageId,
       win,
@@ -852,10 +856,11 @@ export class GameScene extends Phaser.Scene implements GameDebug {
       rank,
       bestCombo: this.combo.bestCombo,
       newBest,
+      newEntries,
+      fact: pickFact(CODEX, { newIds: newEntries, defeated: kinds, unlocked }, this.upgradeRng),
     };
     svc.events.emit('hud:banner', win ? 'ORGAN PULIH!' : 'INFEKSI MENYEBAR');
     svc.events.emit('game:over', result);
-    const kinds = [...this.defeatedKinds];
     void svc.save
       .update((d) => {
         const p = d.progress[this.stageId] ?? { cleared: false, bestScore: 0, bestRank: null };

@@ -119,6 +119,50 @@ berguna untuk menyetarakan antar bunyi, tetapi bukan pengukuran LUFS baku untuk 
   dash, jeda pengaman upgrade, animasi pemain). Belum diubah.
 - Belum diuji di Safari (jalur M4A) dan di perangkat dengan speaker kecil.
 
+## Batch 3 — Ensiklopedia Patogen (2026-12-02)
+
+### Yang dibuat
+| Bagian | Isi | File |
+|---|---|---|
+| Data | 4 entri (basil, kokus, influenza, Koloni Sepsis), 3 fakta per entri, tiap fakta bersumber | `src/data/codex.json` |
+| Validasi | Wajib ada entri untuk tiap musuh dan boss; sumber https; teks ≤ 190 huruf (≤ 360 per entri) | `src/core/data/schema.ts` |
+| Layar | Daftar + detail dengan sprite beranimasi; entri terkunci tampil siluet dan "???"; panah/W-S dan Esc | `src/scenes/menus.ts` |
+| Layar hasil | "ENTRI BARU: …" dan satu fakta bersumber (entri baru → jenis yang dikalahkan → entri terbuka) | `src/scenes/overlays.ts`, `src/core/codex.ts` |
+| Pemeriksaan fakta | Tabel pernyataan ↔ kutipan sumber asli | [qa/2026-12-02-fakta-ensiklopedia.md](qa/2026-12-02-fakta-ensiklopedia.md) |
+
+Entri terbuka saat jenis itu pertama kali dikalahkan, termasuk di run yang kalah. Tidak ada asset baru
+(ilustrasi memakai sprite yang sudah ada).
+
+### Fakta kesehatan
+Setiap pernyataan dicocokkan dengan halaman sumbernya (WHO, CDC, MedlinePlus, NHGRI). Dua pernyataan umum
+tentang bakteri (pembelahan biner, staph berkelompok seperti anggur) **dibuang** karena halaman sumber tidak
+bisa dibuka atau tidak memuatnya, dan satu kalimat staph disesuaikan dengan isi halaman. **Ini pemeriksaan
+teknis, bukan tinjauan tenaga medis**; GDD §3.12 mensyaratkan review sebelum rilis.
+
+### Bug Phaser yang ditemukan: event keyboard ganda
+Pada Phaser 4.2.1, `KeyboardPlugin` kadang memancarkan event DOM yang **sama** berulang saat dua tekanan
+masuk di frame yang sama (browser mengirim 3 event, plugin memancarkan 4–6). Efeknya tidak terasa pada
+aksi yang idempoten (`InputManager`, memilih upgrade lewat angka), tetapi navigasi yang menggeser pilihan
+melompat dua langkah: terukur 9 dari 40 percobaan. Pembantu `onKeyDown` (`src/ui/keys.ts`) membuang event yang
+sudah diproses dan pengulangan tombol ditahan; dipakai di Ensiklopedia dan layar upgrade. Test tiga tekanan
+cepat gagal 4/12 tanpa perbaikan dan lulus 48/48 dengan perbaikan.
+
+### Pemeriksaan
+- `npm run check` lulus; 106 unit test.
+- Test Ensiklopedia (6 test) lulus 48/48 saat diulang 8×, termasuk pemeriksaan semua teks muat di panel.
+- **e2e penuh (63 test) belum bersih hari ini.** Dua run terakhir: 55/63 dan 53/63, masing-masing 11 menit
+  (biasanya 2,5), FPS 36. Yang gagal pemeriksaan waktu/animasi yang sudah lama rapuh (boss, dash, jam game, mata,
+  kedip) dan sekali test "kalahkan musuh pertama kali" (lulus 6/6 saat dijalankan sendirian; penyebab
+  kegagalannya tidak tercatat). Komputer sedang lambat: test FPS 1 worker memberi **48,0 / 48,3 pada commit
+  sebelum Ensiklopedia dan 46,8 / 48,0 dengan Ensiklopedia**, jadi Ensiklopedia tidak terlihat menurunkan
+  performa; paginya angka yang sama 59.
+
+### Belum diuji / terbuka
+- Ulangi satu run e2e penuh saat komputer kembali cepat (target FPS 58+ pada test performa).
+- Ensiklopedia belum bisa dipakai dengan gamepad (belum ada navigasi menu gamepad).
+- Isi fakta belum ditinjau tenaga medis; Bahasa Inggris belum ada (pilihan bahasa belum dibuat).
+- Fakta di layar hasil dipilih acak dari entri terkait; belum ada fakta di briefing stage atau layar loading.
+
 ## Sisa Phase F
-Ensiklopedia · Memori Imun · navigasi menu dengan keyboard & gamepad · bahasa
+Memori Imun · navigasi menu dengan keyboard & gamepad · bahasa
 (id/en) · poles Title dan menu. Power-up sementara (GDD §3.10) belum masuk batch mana pun.

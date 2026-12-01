@@ -26,6 +26,9 @@ export const TELEGRAPH = 'fx_telegraph';
 
 export const BOSS_SHEETS = { sepsis: 'boss_sepsis' } as const satisfies Record<BossKind, string>;
 
+/** Sprite ilustrasi tiap entri Ensiklopedia. */
+export const ENTRY_SPRITE: Record<EnemyKind | BossKind, string> = { ...SPRITES, ...BOSS_SHEETS };
+
 /** Arena World 1: peta Tiled, tileset, dan sel darah merah dekoratif. */
 export const VESSEL_ARENA = {
   map: 'map_world1_vessel',

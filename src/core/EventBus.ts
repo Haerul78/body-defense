@@ -1,3 +1,4 @@
+import type { FactPick } from './codex';
 import type { Rank } from './save/SaveData';
 
 /**
@@ -70,6 +71,10 @@ export interface RunResult {
   rank: Rank | null;
   bestCombo: number;
   newBest: boolean;
+  /** Id entri Ensiklopedia yang baru terbuka di run ini. */
+  newEntries: string[];
+  /** Satu fakta kesehatan bersumber untuk layar hasil. */
+  fact: FactPick | null;
 }
 
 /** Peta event game. Tambahkan event baru di sini agar tetap bertipe. */

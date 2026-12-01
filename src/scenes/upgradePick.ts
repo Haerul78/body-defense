@@ -3,6 +3,7 @@ import { SceneKeys } from '../config/constants';
 import type { UpgradeOption } from '../core/EventBus';
 import { services } from '../managers/services';
 import { addNote, addPanel, addTitle, Button } from '../ui/Button';
+import { onKeyDown } from '../ui/keys';
 import { TextColor, textStyle } from '../ui/theme';
 
 /** Jeda sebelum pilihan diterima, agar tombol yang masih ditekan saat bertarung tidak memilih. */
@@ -65,17 +66,13 @@ export class UpgradePickScene extends Phaser.Scene {
     addNote(this, 'Tombol 1-3, atau panah lalu Enter', 292);
     this.setFocus(0);
 
-    const kb = this.input.keyboard;
-    const onKey = (e: KeyboardEvent): void => {
-      if (e.repeat) return;
+    onKeyDown(this, (e) => {
       const digit = ['1', '2', '3'].indexOf(e.key);
       if (digit >= 0) this.choose(digit);
       else if (e.key === 'ArrowLeft' || e.key === 'a') this.setFocus(this.focus - 1);
       else if (e.key === 'ArrowRight' || e.key === 'd') this.setFocus(this.focus + 1);
       else if (e.key === 'Enter') this.choose(this.focus);
-    };
-    kb?.on('keydown', onKey);
-    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => kb?.off('keydown', onKey));
+    });
   }
 
   override update(_time: number, delta: number): void {

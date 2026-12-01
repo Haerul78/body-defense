@@ -1,11 +1,14 @@
 import * as Phaser from 'phaser';
 import { SceneKeys } from '../config/constants';
-import { STAGE_ORDER } from '../config/data';
+import { CODEX, STAGE_ORDER } from '../config/data';
+import { findEntry } from '../core/codex';
 import type { RunResult } from '../core/EventBus';
 import { nextStage } from '../core/progress';
 import { services } from '../managers/services';
-import { addNote, addPanel, addTitle, Button, buttonColumn } from '../ui/Button';
+import { addNote, addPanel, addTitle, Button } from '../ui/Button';
 import { TextColor, textStyle } from '../ui/theme';
+
+const WRAP = { align: 'center', wordWrap: { width: 380 }, lineSpacing: 4 } as const;
 
 /** HUD berjalan paralel dengan Game dan hanya mendengar EventBus (§6.3). */
 export class HUDScene extends Phaser.Scene {
@@ -157,24 +160,43 @@ export class ResultScene extends Phaser.Scene {
 
   create(): void {
     const r = this.result;
-    addPanel(this, 320, 176, 360, 248);
-    addTitle(this, r.win ? 'ORGAN PULIH!' : 'INFEKSI MENYEBAR', 76).setColor(
+    addPanel(this, 320, 180, 420, 300);
+    addTitle(this, r.win ? 'ORGAN PULIH!' : 'INFEKSI MENYEBAR', 56).setColor(
       r.win ? TextColor.accent : TextColor.danger,
     );
-    addNote(this, `Stage ${r.stageId}   Skor ${r.score}`, 104);
+    addNote(this, `Stage ${r.stageId}   Skor ${r.score}`, 80);
     if (r.rank) {
       this.add
         .text(
           320,
-          136,
+          106,
           `RANK ${r.rank}`,
           textStyle(24, r.rank === 'S' ? TextColor.gold : TextColor.accent),
         )
         .setOrigin(0.5);
     }
-    addNote(this, `Combo terbaik ${r.bestCombo}${r.newBest ? '  REKOR BARU!' : ''}`, 166);
+    addNote(this, `Combo terbaik ${r.bestCombo}${r.newBest ? '  REKOR BARU!' : ''}`, 134);
     const next = r.win ? nextStage(STAGE_ORDER, r.stageId) : null;
-    if (r.win && !next) addNote(this, 'World 1 selesai! World 2 segera hadir.', 186);
+    if (r.newEntries.length > 0) {
+      const names = r.newEntries.map((id) => findEntry(CODEX, id)?.name ?? id).join(', ');
+      this.add
+        .text(320, 156, `ENTRI BARU: ${names}`, textStyle(8, TextColor.gold, WRAP))
+        .setOrigin(0.5);
+    }
+    if (r.win && !next) addNote(this, 'World 1 selesai! World 2 segera hadir.', 172);
+    if (r.fact) {
+      const text = this.add
+        .text(320, 190, `${r.fact.entryName}: ${r.fact.text}`, textStyle(8, TextColor.body, WRAP))
+        .setOrigin(0.5, 0);
+      this.add
+        .text(
+          320,
+          text.y + text.height + 8,
+          `Sumber: ${r.fact.source}`,
+          textStyle(8, TextColor.dim, WRAP),
+        )
+        .setOrigin(0.5, 0);
+    }
     const play = (stageId: string) => () =>
       this.scene.start(SceneKeys.Game, { stageId, characterId: this.characterId });
     const items: [string, () => void][] = [
@@ -182,6 +204,10 @@ export class ResultScene extends Phaser.Scene {
       ['Ke Peta', () => this.scene.start(SceneKeys.WorldMap, { characterId: this.characterId })],
     ];
     if (next) items.unshift([`Lanjut ke ${next}`, play(next)]);
-    buttonColumn(this, 210, items);
+    const gap = 136;
+    items.forEach(([label, fn], i) => {
+      const x = 320 + (i - (items.length - 1) / 2) * gap;
+      new Button(this, x, 308, label, fn, { width: 128 });
+    });
   }
 }

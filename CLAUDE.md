@@ -34,6 +34,7 @@ Resolusi logis 640×360, `pixelArt: true`, `Scale.FIT`.
 - Logika murni di `src/core/` (tanpa Phaser) dan wajib punya unit test.
 - Komunikasi antar scene lewat `TypedEventBus` (`src/core/EventBus.ts`), bukan referensi langsung.
 - Input hanya lewat `InputManager`; jangan polling `Keyboard.JustDown` untuk aksi (tap < 1 frame hilang di Phaser 4.2.1).
+- Pendengar `keydown` yang tidak idempoten (menggeser pilihan, menambah angka) wajib lewat `onKeyDown` (`src/ui/keys.ts`): Phaser 4.2.1 kadang memancarkan event DOM yang sama berulang.
 - Animasi didaftarkan lewat `registerAsepriteAnimations` → key `<texture>_<tag>`.
 - Debug/test API: `window.__BD__` (dev, atau `?debug` di build produksi); saat bermain `window.__BD__.play()` memberi `debugState()`, `debugSpawn`, `debugSkipWave`, dll.
 - Jangan menambah dependency, membuat akun, memakai layanan AI berbayar, push, atau membuat repo GitHub tanpa persetujuan pengguna.
