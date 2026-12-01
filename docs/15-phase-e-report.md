@@ -39,8 +39,10 @@ Dipakai di 1-2 (ke kanan, 55 px/s) dan 1-3 (ke kiri, 60 px/s). Siklusnya 7 s ten
 - Menang menghentikan peluru dan musuh, lalu menyimpan progres.
 
 ## Hasil pemeriksaan
-- `npm run check` lulus; 72 unit test.
-- `npm run test:e2e`: 36 test lulus, termasuk pemeriksaan urutan animasi sprite boss.
+- `npm run check` lulus; 75 unit test.
+- `npm run test:e2e`: 38 test lulus, termasuk urutan animasi sprite boss dan batas kedip.
+- Test lama "animasi pemain" ternyata rapuh saat 5 worker (gagal 2/30 pada kode sebelumnya) karena
+  mengecek animasi 120–150 ms dari luar browser. Sekarang dicatat tiap frame di halaman: 30/30 lulus.
 - FPS dengan 150 musuh, diukur sendirian 3×: 57,7 / 58,0 / 58,5 (target ≥ 58, ditinjau lagi di Phase G).
   Saat dijalankan bersama test lain (5 worker): 56,8.
 - Bot playtest: 9/9 menang, rank dikalibrasi ulang. Lihat [laporan QA](qa/2026-12-01-bot-playtest-boss.md).
@@ -57,10 +59,13 @@ Batas 3 kedip/detik (addendum A.4):
 - Garis telegraf boss awalnya ±4,5×/detik. Sekarang berganti tiap 180 ms (±2,8×/detik).
 - Kedip putih saat boss terkena awalnya mengikuti setiap peluru (4×/detik). Sekarang berjarak minimal
   360 ms; saat ditembak terus selama 5 detik: 19 peluru kena, 10 kedip (2×/detik).
+- Kedip pemain kebal (dulu ±6×/detik) dan item yang hampir hilang (dulu ±4×/detik) sekarang berganti tiap
+  180 ms (±2,8×/detik), lewat `src/core/blink.ts`. Dengan **Kurangi kilatan** aktif, keduanya redup tetap
+  tanpa kedip. Diuji di `tests/unit/blink.test.ts` dan `tests/e2e/visuals.spec.ts`.
 
 ## Belum selesai / terbuka
 - Sel darah merah sebagai **rintangan** bergerak (GDD §3.8) belum dibuat; sel darah merah masih hiasan.
 - Tidak ada item pemulih yang dijamin muncul selama pertarungan boss.
-- Kedip kebal pemain (80 ms) dan kedip item yang hampir hilang (120 ms) juga melewati 3×/detik. Ini kode
-  lama dari Phase B dan belum diubah.
+- Kedip putih musuh biasa saat terkena masih mengikuti setiap peluru (sampai 4×/detik per musuh), dan
+  belum memakai pengaturan **Kurangi kilatan**. Spritenya jauh lebih kecil daripada boss; belum diubah.
 - Kesulitan boss belum diuji pemain manusia.

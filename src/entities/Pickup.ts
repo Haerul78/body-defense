@@ -1,5 +1,6 @@
 import * as Phaser from 'phaser';
 import { PICKUPS } from '../assets/manifest';
+import { blinkAlpha } from '../core/blink';
 import type { PickupKind } from '../core/data/schema';
 import { animKey } from '../managers/AnimationRegistry';
 
@@ -34,14 +35,21 @@ export class Pickup extends Phaser.Physics.Arcade.Sprite {
   }
 
   /** Magnet ke pemain dalam radius; berkedip lalu hilang saat umurnya habis. */
-  tick(now: number, px: number, py: number, magnetRadius: number, magnetSpeed: number): void {
+  tick(
+    now: number,
+    px: number,
+    py: number,
+    magnetRadius: number,
+    magnetSpeed: number,
+    calmFlashes: boolean,
+  ): void {
     if (!this.active) return;
     if (now >= this.expiresAt) {
       this.kill();
       return;
     }
     const left = this.expiresAt - now;
-    this.setAlpha(left < BLINK_BEFORE_MS && Math.floor(now / 120) % 2 === 0 ? 0.35 : 1);
+    this.setAlpha(left < BLINK_BEFORE_MS ? blinkAlpha(now, calmFlashes) : 1);
     const dx = px - this.x;
     const dy = py - this.y;
     const d = Math.hypot(dx, dy);

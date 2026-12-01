@@ -9,6 +9,7 @@ import {
   VESSEL_ARENA,
 } from '../assets/manifest';
 import { SceneKeys } from '../config/constants';
+import { blinkAlpha } from '../core/blink';
 import { BossBrain, type BossEvent } from '../core/boss';
 import { currentAt, type CurrentState } from '../core/current';
 import { GAMEPLAY, STAGES } from '../config/data';
@@ -283,6 +284,8 @@ export class GameScene extends Phaser.Scene implements GameDebug {
 
     if (this.combo.update(now)) this.emitScore();
 
+    const calmFlashes = services(this).save.current.settings.reduceFlashes;
+
     // Gerak & dash
     const mv = inp.move;
     const body = this.player.body as Phaser.Physics.Arcade.Body;
@@ -298,8 +301,7 @@ export class GameScene extends Phaser.Scene implements GameDebug {
       this.player.setAlpha(0.6);
     } else {
       body.setVelocity(mv.x * g.player.speed, mv.y * g.player.speed);
-      const blinking = this.health.isInvulnerable(now) && Math.floor(now / 80) % 2 === 0;
-      this.player.setAlpha(blinking ? 0.35 : 1);
+      this.player.setAlpha(this.health.isInvulnerable(now) ? blinkAlpha(now, calmFlashes) : 1);
     }
 
     const push = this.updateCurrent(now, delta);
@@ -347,7 +349,8 @@ export class GameScene extends Phaser.Scene implements GameDebug {
     // Pickup
     for (const child of this.pickups.getChildren()) {
       const item = child as Pickup;
-      item.tick(now, this.player.x, this.player.y, g.pickups.magnetRadius, g.pickups.magnetSpeed);
+      const { magnetRadius, magnetSpeed } = g.pickups;
+      item.tick(now, this.player.x, this.player.y, magnetRadius, magnetSpeed, calmFlashes);
       if (push && item.active) {
         (item.body as Phaser.Physics.Arcade.Body).velocity.x +=
           push * this.stage.current!.pickupFactor;

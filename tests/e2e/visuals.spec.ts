@@ -48,20 +48,36 @@ test('animasi pemain mengikuti keadaan: idle, move, attack, dash, hit', async ({
   await input(page, { moveX: 1 });
   await expect.poll(async () => (await look(page)).playerPlaying).toBe('char_neutrophil_move');
 
-  const seen = new Set<string>();
+  // Animasi sekali putar hanya 120–150 ms: dicatat tiap frame di halaman, karena polling dari
+  // luar browser bisa melewatkannya saat mesin sibuk.
+  await page.evaluate(() => {
+    const w = window as unknown as { __anims: Set<unknown> };
+    w.__anims = new Set();
+    const tick = () => {
+      const play = window.__BD__!.play();
+      if (play) w.__anims.add(play.debugState().playerAnim);
+      requestAnimationFrame(tick);
+    };
+    tick();
+  });
+  const expectSeen = (anim: string) =>
+    expect
+      .poll(() =>
+        page.evaluate((a) => (window as unknown as { __anims: Set<unknown> }).__anims.has(a), anim),
+      )
+      .toBe(true);
+
   await input(page, { fire: true });
-  await expect
-    .poll(async () => seen.add((await look(page)).playerAnim).has('attack'), { intervals: [20] })
-    .toBe(true);
+  await expectSeen('attack');
 
   await input(page, { moveX: -1 });
   await page.evaluate(() => window.__BD__!.play()!.debugPress('dash'));
-  await expect.poll(async () => (await look(page)).playerAnim, { intervals: [20] }).toBe('dash');
+  await expectSeen('dash');
 
   await input(page, {});
   await page.waitForTimeout(400);
   await page.evaluate(() => window.__BD__!.play()!.debugDamagePlayer(1));
-  await expect.poll(async () => (await look(page)).playerAnim, { intervals: [20] }).toBe('hit');
+  await expectSeen('hit');
   await expect.poll(async () => (await look(page)).playerAnim).toBe('idle');
   expect(errors).toEqual([]);
 });
@@ -220,3 +236,75 @@ test('mengulang stage berkali-kali tidak menumpuk listener latar', async ({ page
   expect(after.rbcX.length).toBe(14);
   expect(errors).toEqual([]);
 });
+
+/** Mengamati alpha sprite tiap frame; mengembalikan waktu mulai redup & nilai redup yang muncul. */
+const sampleAlpha = (page: Page, texturePrefix: string, durationMs: number) =>
+  page.evaluate(
+    async ([prefix, ms]) => {
+      const scene = window.__BD__!.game.scene.getScene('Game')!;
+      type S = { texture?: { key: string }; active: boolean; alpha: number };
+      const sprite = (scene.children.list as unknown as S[]).find(
+        (c) => c.active && c.texture?.key.startsWith(prefix as string),
+      )!;
+      const onsets: number[] = [];
+      const dimValues = new Set<number>();
+      let dim = false;
+      const t0 = performance.now();
+      await new Promise<void>((done) => {
+        const tick = () => {
+          const t = performance.now() - t0;
+          const now = sprite.active && sprite.alpha < 0.99;
+          if (now) dimValues.add(Math.round(sprite.alpha * 100) / 100);
+          if (now && !dim) onsets.push(Math.round(t));
+          dim = now;
+          if (t < (ms as number)) requestAnimationFrame(tick);
+          else done();
+        };
+        tick();
+      });
+      return { onsets, dimValues: [...dimValues] };
+    },
+    [texturePrefix, durationMs] as const,
+  );
+
+const maxPerSecond = (onsets: number[]): number =>
+  Math.max(0, ...onsets.map((a) => onsets.filter((b) => b >= a && b < a + 1000).length));
+
+for (const calm of [false, true]) {
+  const label = calm ? '"Kurangi kilatan" aktif: redup tetap' : 'maksimal 3 kedip per detik';
+
+  test(`kedip pemain kebal & item hampir hilang - ${label}`, async ({ page }) => {
+    await start(page);
+    await page.evaluate((on) => {
+      const save = window.__BD__!.game.registry.get('saveManager') as {
+        current: { settings: { reduceFlashes: boolean } };
+      };
+      save.current.settings.reduceFlashes = on;
+    }, calm);
+
+    await page.evaluate(() => window.__BD__!.play()!.debugDamagePlayer(1));
+    const player = await sampleAlpha(page, 'char_neutrophil', 900);
+
+    // Item ditinggal di luar radius magnet; kedip dimulai 2 detik sebelum umurnya (9 detik) habis.
+    await page.evaluate(() => {
+      const p = window.__BD__!.play()!;
+      p.debugSetInvincible(true);
+      p.debugSpawnPickup('sayur');
+      p.debugTeleportPlayer(60, 60);
+    });
+    await page.waitForTimeout(7100);
+    const item = await sampleAlpha(page, 'pickup_sayur', 1600);
+
+    for (const seen of [player, item]) {
+      expect(seen.onsets.length).toBeGreaterThan(0);
+      expect(maxPerSecond(seen.onsets)).toBeLessThanOrEqual(3);
+      if (calm) {
+        expect(seen.onsets).toHaveLength(1);
+        expect(seen.dimValues).toEqual([0.55]);
+      } else {
+        expect(seen.dimValues).toEqual([0.35]);
+      }
+    }
+    console.log(`kedip (calm=${calm}) pemain ${player.onsets} | item ${item.onsets}`);
+  });
+}
