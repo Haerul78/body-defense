@@ -22,7 +22,10 @@
     "doctor": "node tools/doctor.mjs",
     "asset:export": "node tools/pxo-to-aseprite-json.ts",
     "spike:fixture": "node tools/spike/make-aseprite-fixture.mjs",
-    "playtest:bot": "playwright test -c playwright.playtest.config.ts"
+    "playtest:bot": "playwright test -c playwright.playtest.config.ts",
+    "asset:sprites": "node tools/sprites/generate.ts",
+    "asset:qc": "node tools/qc/asset-qc.ts",
+    "asset:ui": "node tools/ui/build-ui.ts"
   },
   "dependencies": {
     "idb-keyval": "^6.3.0",

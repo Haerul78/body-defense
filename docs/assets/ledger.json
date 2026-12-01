@@ -1,0 +1,65 @@
+{
+  "palette": {
+    "name": "Resurrect 64",
+    "author": "Kerrie Lake",
+    "source": "https://lospec.com/palette-list/resurrect-64",
+    "note": "Palet dipakai sebagai acuan warna; dikreditkan di CREDITS."
+  },
+  "assets": [
+    {
+      "id": "enemy_bacil",
+      "files": [
+        "art-source/sprites/enemy_bacil/export/enemy_bacil.png",
+        "art-source/sprites/enemy_bacil/export/enemy_bacil.json"
+      ],
+      "method": "procedural",
+      "tool": "tools/sprites/generate.ts (kode project)",
+      "license": "Karya orisinal project (tanpa AI, tanpa asset pihak ketiga)",
+      "createdAt": "2026-12-01"
+    },
+    {
+      "id": "enemy_coccus",
+      "files": [
+        "art-source/sprites/enemy_coccus/export/enemy_coccus.png",
+        "art-source/sprites/enemy_coccus/export/enemy_coccus.json"
+      ],
+      "method": "procedural",
+      "tool": "tools/sprites/generate.ts (kode project)",
+      "license": "Karya orisinal project (tanpa AI, tanpa asset pihak ketiga)",
+      "createdAt": "2026-12-01"
+    },
+    {
+      "id": "enemy_influenza",
+      "files": [
+        "art-source/sprites/enemy_influenza/export/enemy_influenza.png",
+        "art-source/sprites/enemy_influenza/export/enemy_influenza.json"
+      ],
+      "method": "procedural",
+      "tool": "tools/sprites/generate.ts (kode project)",
+      "license": "Karya orisinal project (tanpa AI, tanpa asset pihak ketiga)",
+      "createdAt": "2026-12-01"
+    },
+    {
+      "id": "ui_kit",
+      "files": [
+        "art-source/ui/export/*.png",
+        "art-source/ui/export/ui.json"
+      ],
+      "method": "third-party + recolor",
+      "tool": "tools/ui/build-ui.ts",
+      "source": "Kenney Pixel UI Pack (kenney.nl/assets/pixel-ui-pack), unduhan resmi 2026-12-01, art-source/vendor/kenney-pixel-ui",
+      "license": "CC0 1.0 (art-source/vendor/kenney-pixel-ui/License.txt); kredit opsional: Kenney (www.kenney.nl)",
+      "createdAt": "2026-12-01"
+    },
+    {
+      "id": "font_press_start_2p",
+      "files": [
+        "art-source/vendor/press-start-2p/PressStart2P-Regular.ttf"
+      ],
+      "method": "third-party",
+      "source": "github.com/google/fonts ofl/pressstart2p",
+      "license": "SIL Open Font License 1.1 (art-source/vendor/press-start-2p/OFL.txt) - wajib menyertakan lisensi saat didistribusikan",
+      "createdAt": "2026-12-01"
+    }
+  ]
+}
