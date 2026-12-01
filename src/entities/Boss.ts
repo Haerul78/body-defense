@@ -1,9 +1,9 @@
 import * as Phaser from 'phaser';
+import { HitFlashGate } from '../core/blink';
 import { animKey } from '../managers/AnimationRegistry';
+import { applyHitTint } from './hitTint';
 
 const FLASH_MS = 60;
-/** Jarak antar kedip: 2,8/detik walau peluru datang lebih cepat (batas A.4: 3/detik). */
-const FLASH_GAP_MS = 360;
 
 export type BossAnim = 'spawn' | 'idle' | 'move' | 'telegraph' | 'attack' | 'transition' | 'death';
 
@@ -16,7 +16,7 @@ const THEN_IDLE: ReadonlySet<BossAnim> = new Set(['spawn', 'transition']);
  */
 export class Boss extends Phaser.Physics.Arcade.Sprite {
   private flashUntil = 0;
-  private nextFlashAt = 0;
+  private readonly flashGate = new HitFlashGate();
 
   appear(x: number, y: number, radius: number): this {
     this.enableBody(true, x, y, true, true);
@@ -36,10 +36,9 @@ export class Boss extends Phaser.Physics.Arcade.Sprite {
     if (THEN_IDLE.has(tag)) this.chain(animKey(this.texture.key, 'idle'));
   }
 
-  flash(now: number): void {
-    if (now < this.nextFlashAt) return;
-    this.nextFlashAt = now + FLASH_GAP_MS;
-    this.setTint(0xffffff).setTintMode(Phaser.TintModes.FILL);
+  flash(now: number, calmFlashes: boolean): void {
+    if (!this.flashGate.tryStart(now)) return;
+    applyHitTint(this, calmFlashes);
     this.flashUntil = now + FLASH_MS;
   }
 

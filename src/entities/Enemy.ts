@@ -1,7 +1,9 @@
 import * as Phaser from 'phaser';
 import { FACES_MOVEMENT, SPRITES } from '../assets/manifest';
+import { HitFlashGate } from '../core/blink';
 import type { EnemyDef, EnemyKind } from '../core/data/schema';
 import { animKey } from '../managers/AnimationRegistry';
+import { applyHitTint } from './hitTint';
 
 export interface EnemyContext {
   now: number;
@@ -24,6 +26,7 @@ export class Enemy extends Phaser.Physics.Arcade.Sprite {
   def!: EnemyDef;
   hp = 0;
   private flashUntil = 0;
+  private readonly flashGate = new HitFlashGate();
   private nextShotAt = 0;
   private phase = 0;
 
@@ -41,6 +44,8 @@ export class Enemy extends Phaser.Physics.Arcade.Sprite {
     body.setAllowGravity(false);
     body.setCollideWorldBounds(true);
     this.clearTint();
+    this.flashUntil = 0;
+    this.flashGate.reset();
     this.setAlpha(1);
     this.setDepth(2);
     this.setFlipX(false);
@@ -52,11 +57,13 @@ export class Enemy extends Phaser.Physics.Arcade.Sprite {
   }
 
   /** Mengurangi HP; true bila musuh mati karena serangan ini. */
-  hit(damage: number, now: number): boolean {
+  hit(damage: number, now: number, calmFlashes: boolean): boolean {
     if (!this.active || this.hp <= 0) return false;
     this.hp -= damage;
-    this.setTint(0xffffff).setTintMode(Phaser.TintModes.FILL);
-    this.flashUntil = now + FLASH_MS;
+    if (this.flashGate.tryStart(now)) {
+      applyHitTint(this, calmFlashes);
+      this.flashUntil = now + FLASH_MS;
+    }
     return this.hp <= 0;
   }
 

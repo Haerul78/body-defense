@@ -404,7 +404,9 @@ export class GameScene extends Phaser.Scene implements GameDebug {
     if (!b.active || !e.active || this.ended) return;
     const dmg = b.damage;
     b.kill();
-    if (e.hit(dmg, this.time.now)) this.onEnemyKilled(e);
+    if (e.hit(dmg, this.time.now, services(this).save.current.settings.reduceFlashes)) {
+      this.onEnemyKilled(e);
+    }
   }
 
   private onEnemyKilled(e: Enemy): void {
@@ -616,7 +618,7 @@ export class GameScene extends Phaser.Scene implements GameDebug {
     if (!b) return 'ignored';
     const result = b.damage(amount);
     if (result === 'ignored') return result;
-    this.boss.flash(this.time.now);
+    this.boss.flash(this.time.now, services(this).save.current.settings.reduceFlashes);
     this.emitBossHud();
     if (result === 'phase') this.onBossPhase(b);
     if (result === 'dead') this.onBossKilled(b);
