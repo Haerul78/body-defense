@@ -12,6 +12,7 @@ Sumber kebenaran: `docs/assets/ledger.json`. Berkas ini dirangkum dari ledger te
 - **UI (tombol & panel)** — _Pixel UI Pack_ oleh Kenney Vleugels / [Kenney](https://www.kenney.nl), **CC0 1.0**; diwarnai ulang ke palet Resurrect 64.
 - **Palet Resurrect 64** — Kerrie Lake ([Lospec](https://lospec.com/palette-list/resurrect-64)).
 - **Sprite musuh (basil, kokus, virus influenza)** — karya orisinal project, dibuat prosedural oleh `tools/sprites/generate.ts`.
+- **Sprite pemain (neutrofil + mata), peluru, item, cincin peringatan** — karya orisinal project, dibuat oleh `tools/sprites/generate-props.ts`.
 
 ## Font
 

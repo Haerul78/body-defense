@@ -1,4 +1,5 @@
 import * as Phaser from 'phaser';
+import { animKey } from '../managers/AnimationRegistry';
 
 export interface FireOptions {
   speed: number;
@@ -12,7 +13,7 @@ export interface FireOptions {
 }
 
 /** Peluru ter-pool (pemain & musuh). Tidak pernah dibuat dengan `new` saat gameplay. */
-export class Bullet extends Phaser.Physics.Arcade.Image {
+export class Bullet extends Phaser.Physics.Arcade.Sprite {
   damage = 1;
   private speed = 0;
   private travelled = 0;
@@ -30,9 +31,11 @@ export class Bullet extends Phaser.Physics.Arcade.Image {
     this.maxDistance = o.range ?? Infinity;
     this.expiresAt = o.lifetimeMs !== undefined ? o.now + o.lifetimeMs : Infinity;
     this.setVelocity(dirX * o.speed, dirY * o.speed);
+    this.play(animKey(this.texture.key, 'fly'));
     return this;
   }
 
+  // Sprite.preUpdate memajukan animasi; update() dipanggil Group (runChildUpdate).
   override update(_time: number, delta: number): void {
     if (!this.active) return;
     this.travelled += (this.speed * delta) / 1000;
@@ -47,6 +50,7 @@ export class Bullet extends Phaser.Physics.Arcade.Image {
   }
 
   kill(): void {
+    this.anims.stop();
     this.disableBody(true, true);
   }
 }

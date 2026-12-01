@@ -1,5 +1,5 @@
 import type * as Phaser from 'phaser';
-import type { EnemyKind } from '../core/data/schema';
+import type { EnemyKind, PickupKind } from '../core/data/schema';
 
 /**
  * Daftar asset final yang sudah lolos siklus QC & disetujui (docs/assets/status.json: integrated).
@@ -12,6 +12,20 @@ export const SPRITES = {
   coccus: 'enemy_coccus',
   influenza: 'enemy_influenza',
 } as const satisfies Record<EnemyKind, string>;
+
+export const PLAYER = { body: 'char_neutrophil', eye: 'char_neutrophil_eye' } as const;
+
+export const PROJECTILES = { player: 'proj_player', enemy: 'proj_enemy' } as const;
+
+export const PICKUPS = {
+  sayur: 'pickup_sayur',
+  barbel: 'pickup_barbel',
+} as const satisfies Record<PickupKind, string>;
+
+export const TELEGRAPH = 'fx_telegraph';
+
+/** Tag animasi yang diputar berulang; tag lain diputar sekali. */
+export const LOOP_TAGS: readonly string[] = ['idle', 'move', 'fly', 'pulse'];
 
 /** Musuh yang matanya menghadap arah gerak (sprite di-flip saat bergerak ke kiri). */
 export const FACES_MOVEMENT: ReadonlySet<EnemyKind> = new Set(['bacil']);
@@ -31,8 +45,17 @@ export const NINE_SLICE = {
   panel: [3, 3, 3, 3],
 } as const;
 
+/** Semua sheet format Aseprite yang dimuat saat Preload. */
+export const ALL_SHEETS: readonly string[] = [
+  ...Object.values(SPRITES),
+  ...Object.values(PLAYER),
+  ...Object.values(PROJECTILES),
+  ...Object.values(PICKUPS),
+  TELEGRAPH,
+];
+
 export function loadCoreAssets(load: Phaser.Loader.LoaderPlugin): void {
-  for (const key of Object.values(SPRITES)) {
+  for (const key of ALL_SHEETS) {
     load.aseprite(key, `assets/sprites/${key}.png`, `assets/sprites/${key}.json`);
   }
   for (const key of Object.values(UI)) load.image(key, `assets/ui/${key}.png`);

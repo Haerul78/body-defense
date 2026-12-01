@@ -1,7 +1,6 @@
 import * as Phaser from 'phaser';
-import { FACES_MOVEMENT } from '../assets/manifest';
+import { FACES_MOVEMENT, SPRITES } from '../assets/manifest';
 import type { EnemyDef, EnemyKind } from '../core/data/schema';
-import { TEX } from '../gfx/placeholders';
 import { animKey } from '../managers/AnimationRegistry';
 
 export interface EnemyContext {
@@ -33,7 +32,7 @@ export class Enemy extends Phaser.Physics.Arcade.Sprite {
     this.def = def;
     this.hp = def.hp;
     this.phase = phase;
-    const tex = TEX.enemy[kind];
+    const tex = SPRITES[kind];
     // Frame '0' dulu: tanpa frame, atlas memakai __BASE (seluruh sheet) sehingga ukuran body salah.
     this.setTexture(tex, '0');
     this.enableBody(true, x, y, true, true);

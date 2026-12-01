@@ -1,4 +1,5 @@
 import * as Phaser from 'phaser';
+import { PICKUPS, PLAYER, PROJECTILES, SPRITES, TELEGRAPH } from '../assets/manifest';
 import { SceneKeys } from '../config/constants';
 import { GAMEPLAY, STAGES } from '../config/data';
 import {
@@ -11,13 +12,13 @@ import {
 } from '../core/combat';
 import { ENEMY_KINDS, type EnemyKind, type PickupKind, type StageDef } from '../core/data/schema';
 import type { RunResult } from '../core/EventBus';
+import { eyeFrame, PLAYER_ANIM_MS, selectPlayerAnim, type PlayerAnim } from '../core/playerAnim';
 import { mulberry32, type Rng } from '../core/rng';
 import { pickSpawnPoint, WaveDirector, type Rect, type WaveEvent } from '../core/waves';
 import type { GameDebug } from '../debug';
 import { Bullet } from '../entities/Bullet';
 import { Enemy, type EnemyContext } from '../entities/Enemy';
 import { Pickup } from '../entities/Pickup';
-import { TEX } from '../gfx/placeholders';
 import { TextColor, textStyle } from '../ui/theme';
 import { animKey } from '../managers/AnimationRegistry';
 import { InputManager, type Action, type VirtualInput } from '../managers/InputManager';
@@ -36,7 +37,7 @@ const END_DELAY_MS = 900;
 type Group = Phaser.Physics.Arcade.Group;
 
 /**
- * Stage yang bisa dimainkan (Phase B, art placeholder).
+ * Stage yang bisa dimainkan.
  * Aturan yang memperbaiki bug versi Java (docs/11-phase-a-report.md, regresi):
  * satu jalur damage per peluru · semua loop berhenti saat stage selesai (physics.pause + flag `ended`)
  * · spawn dari tepi dengan jarak aman + telegraf · kontak musuh memakai i-frame & perisai
@@ -51,6 +52,10 @@ export class GameScene extends Phaser.Scene implements GameDebug {
   private inputs!: InputManager;
   private player!: Phaser.Physics.Arcade.Sprite;
   private eye!: Phaser.GameObjects.Image;
+  private playerAnim: PlayerAnim | 'death' = 'spawn';
+  private spawnAnimUntil = 0;
+  private hitAnimUntil = 0;
+  private attackAnimUntil = 0;
   private health!: Health;
   private combo!: ComboScore;
   private director!: WaveDirector;
@@ -99,6 +104,9 @@ export class GameScene extends Phaser.Scene implements GameDebug {
     this.dashUntil = 0;
     this.dashReadyAt = 0;
     this.nextFireAt = 0;
+    this.spawnAnimUntil = this.time.now + PLAYER_ANIM_MS.spawn;
+    this.hitAnimUntil = 0;
+    this.attackAnimUntil = 0;
     this.lastDashReady = -1;
     this.defeatedKinds.clear();
     this.spawnLog = [];
@@ -123,7 +131,7 @@ export class GameScene extends Phaser.Scene implements GameDebug {
     this.combo = new ComboScore(g.combo);
     this.director = new WaveDirector(this.stage);
 
-    this.player = this.physics.add.sprite(width / 2, height / 2, TEX.player).setDepth(3);
+    this.player = this.physics.add.sprite(width / 2, height / 2, PLAYER.body, '0').setDepth(3);
     const pb = this.player.body as Phaser.Physics.Arcade.Body;
     pb.setCircle(
       g.player.radius,
@@ -131,34 +139,48 @@ export class GameScene extends Phaser.Scene implements GameDebug {
       this.player.height / 2 - g.player.radius,
     );
     pb.setCollideWorldBounds(true);
-    this.eye = this.add.image(this.player.x, this.player.y, TEX.eye).setDepth(4);
+    this.playerAnim = 'spawn';
+    this.player.play(animKey(PLAYER.body, 'spawn'));
+    this.eye = this.add
+      .image(this.player.x + 5, this.player.y, PLAYER.eye, '0')
+      .setDepth(4)
+      .setVisible(false);
 
     this.playerBullets = this.physics.add.group({
       classType: Bullet,
-      defaultKey: TEX.bullet,
+      defaultKey: PROJECTILES.player,
+      defaultFrame: '0',
       maxSize: g.pools.playerBullets,
       runChildUpdate: true,
     });
     this.enemyBullets = this.physics.add.group({
       classType: Bullet,
-      defaultKey: TEX.enemyBullet,
+      defaultKey: PROJECTILES.enemy,
+      defaultFrame: '0',
       maxSize: g.pools.enemyBullets,
       runChildUpdate: true,
     });
     this.enemies = this.physics.add.group({
       classType: Enemy,
-      defaultKey: TEX.enemy.bacil,
+      defaultKey: SPRITES.bacil,
+      defaultFrame: '0',
       maxSize: g.pools.enemies,
     });
     this.pickups = this.physics.add.group({
       classType: Pickup,
-      defaultKey: TEX.pickup.sayur,
+      defaultKey: PICKUPS.sayur,
+      defaultFrame: '0',
       maxSize: g.pools.pickups,
     });
-    this.telegraphs = this.add.group({ defaultKey: TEX.telegraph, maxSize: 64 });
+    this.telegraphs = this.add.group({
+      classType: Phaser.GameObjects.Sprite,
+      defaultKey: TELEGRAPH,
+      defaultFrame: '0',
+      maxSize: 64,
+    });
     this.deathFx = this.add.group({
       classType: Phaser.GameObjects.Sprite,
-      defaultKey: TEX.enemy.bacil,
+      defaultKey: SPRITES.bacil,
       defaultFrame: '0',
       maxSize: 48,
     });
@@ -230,9 +252,9 @@ export class GameScene extends Phaser.Scene implements GameDebug {
     // Bidik & tembak (tembakan pertama instan; berikutnya mengikuti fireIntervalMs)
     const aim = inp.aimFrom(this.player.x, this.player.y);
     if (aim) this.aim.copy(aim);
-    this.eye.setPosition(this.player.x + this.aim.x * 5, this.player.y + this.aim.y * 5);
     if (inp.fireHeld && now >= this.nextFireAt) {
       this.nextFireAt = now + g.weapon.fireIntervalMs;
+      this.attackAnimUntil = now + PLAYER_ANIM_MS.attack;
       const r = g.player.radius;
       const b = this.playerBullets.get(
         this.player.x + this.aim.x * r,
@@ -246,6 +268,8 @@ export class GameScene extends Phaser.Scene implements GameDebug {
         now,
       });
     }
+
+    this.updatePlayerLook(now, mv.lengthSq() > 0);
 
     // Musuh
     const ctx: EnemyContext = {
@@ -286,6 +310,28 @@ export class GameScene extends Phaser.Scene implements GameDebug {
     }
   }
 
+  // ---------- Tampilan pemain ----------
+
+  private updatePlayerLook(now: number, moving: boolean): void {
+    const next = selectPlayerAnim({
+      now,
+      moving,
+      spawnUntil: this.spawnAnimUntil,
+      hitUntil: this.hitAnimUntil,
+      dashUntil: this.dashUntil,
+      attackUntil: this.attackAnimUntil,
+    });
+    if (next !== this.playerAnim) {
+      this.playerAnim = next;
+      this.player.play(animKey(PLAYER.body, next));
+    }
+    this.eye
+      .setFrame(String(eyeFrame(this.aim.x, this.aim.y)))
+      .setPosition(this.player.x + this.aim.x * 5, this.player.y + this.aim.y * 5)
+      .setAlpha(this.player.alpha)
+      .setVisible(next !== 'spawn');
+  }
+
   // ---------- Combat ----------
 
   private onBulletHitsEnemy(b: Bullet, e: Enemy): void {
@@ -311,7 +357,7 @@ export class GameScene extends Phaser.Scene implements GameDebug {
   private playDeathFx(e: Enemy): void {
     const fx = this.deathFx.get(e.x, e.y) as Phaser.GameObjects.Sprite | null;
     if (!fx) return;
-    const tex = TEX.enemy[e.kind];
+    const tex = SPRITES[e.kind];
     fx.setTexture(tex, '0').setActive(true).setVisible(true).setDepth(2).setFlipX(e.flipX);
     fx.play(animKey(tex, 'death'));
     fx.once(Phaser.Animations.Events.ANIMATION_COMPLETE, () =>
@@ -342,6 +388,7 @@ export class GameScene extends Phaser.Scene implements GameDebug {
       return result;
     }
     this.damageTaken++;
+    this.hitAnimUntil = this.time.now + PLAYER_ANIM_MS.hit;
     this.combo.breakCombo();
     this.emitScore();
     svc.events.emit('hud:hp', this.health.hp, this.health.maxHp);
@@ -381,10 +428,11 @@ export class GameScene extends Phaser.Scene implements GameDebug {
     );
     const phase = this.rng() * Math.PI * 2;
     this.pendingSpawns++;
-    const ring = this.telegraphs.get(p.x, p.y) as Phaser.GameObjects.Image | null;
+    const ring = this.telegraphs.get(p.x, p.y) as Phaser.GameObjects.Sprite | null;
     if (ring) {
-      ring.setActive(true).setVisible(true).setDepth(1).setScale(1.6).setAlpha(0.2);
-      this.tweens.add({ targets: ring, scale: 0.6, alpha: 1, duration: g.spawn.telegraphMs });
+      ring.setActive(true).setVisible(true).setDepth(1).setAlpha(0.35);
+      ring.play(animKey(TELEGRAPH, 'pulse'));
+      this.tweens.add({ targets: ring, alpha: 1, duration: g.spawn.telegraphMs / 2 });
     }
     this.time.delayedCall(g.spawn.telegraphMs, () => {
       this.pendingSpawns--;
@@ -434,7 +482,13 @@ export class GameScene extends Phaser.Scene implements GameDebug {
     if (this.ended) return;
     this.ended = true;
     this.physics.pause();
-    this.player.setAlpha(win ? 1 : 0.4);
+    this.player.setAlpha(1);
+    this.eye.setAlpha(1);
+    if (!win) {
+      this.playerAnim = 'death';
+      this.player.play(animKey(PLAYER.body, 'death'));
+      this.eye.setVisible(false);
+    }
     const svc = services(this);
     const score = this.combo.score;
     const rank = win ? rankFor(score, this.stage.ranks) : null;
@@ -488,6 +542,11 @@ export class GameScene extends Phaser.Scene implements GameDebug {
 
   // ---------- Debug API (window.__BD__.play()) ----------
 
+  private firstActiveTexture(group: Group): string | null {
+    const c = group.getChildren().find((x) => x.active) as Phaser.GameObjects.Sprite | undefined;
+    return c?.texture.key ?? null;
+  }
+
   debugState(): Record<string, unknown> {
     const count = (grp: Group) => grp.countActive(true);
     return {
@@ -527,6 +586,16 @@ export class GameScene extends Phaser.Scene implements GameDebug {
       dashReady: this.time.now >= this.dashReadyAt,
       elapsedMs: Math.round(this.time.now - this.startedAt),
       damageTaken: this.damageTaken,
+      playerAnim: this.playerAnim,
+      playerPlaying: this.player.anims.currentAnim?.key ?? null,
+      eyeFrame: Number(this.eye.frame.name),
+      textures: {
+        player: this.player.texture.key,
+        eye: this.eye.texture.key,
+        playerBullet: this.firstActiveTexture(this.playerBullets),
+        enemyBullet: this.firstActiveTexture(this.enemyBullets),
+        pickup: this.firstActiveTexture(this.pickups),
+      },
       fps: Math.round(this.game.loop.actualFps),
     };
   }

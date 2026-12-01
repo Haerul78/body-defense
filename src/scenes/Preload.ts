@@ -1,11 +1,10 @@
 import * as Phaser from 'phaser';
-import { loadCoreAssets, SPRITES } from '../assets/manifest';
+import { ALL_SHEETS, loadCoreAssets, LOOP_TAGS } from '../assets/manifest';
 import { Palette, SceneKeys } from '../config/constants';
-import { generatePlaceholderTextures } from '../gfx/placeholders';
 import { registerAsepriteAnimations } from '../managers/AnimationRegistry';
 
 /**
- * Memuat asset global: sprite musuh (atlas format Aseprite), UI 9-slice, font pixel.
+ * Memuat asset global: sprite (atlas format Aseprite), UI 9-slice, font pixel.
  * Asset per organ akan dimuat lewat asset pack per scene (§6.10) saat World 2+ ada.
  */
 export class PreloadScene extends Phaser.Scene {
@@ -32,9 +31,7 @@ export class PreloadScene extends Phaser.Scene {
   }
 
   create(): void {
-    for (const key of Object.values(SPRITES)) registerAsepriteAnimations(this, key);
-    // Placeholder untuk asset yang belum diproduksi (pemain, peluru, item, telegraf).
-    generatePlaceholderTextures(this);
+    for (const key of ALL_SHEETS) registerAsepriteAnimations(this, key, { loopTags: LOOP_TAGS });
     this.scene.start(SceneKeys.Title);
   }
 }

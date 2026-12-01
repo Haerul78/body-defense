@@ -1,0 +1,136 @@
+import { expect, test, type Page } from '@playwright/test';
+import { bootGame, collectErrors, waitForScene } from './helpers';
+
+/** Phase C: sprite final pemain/peluru/item benar-benar dipakai dan beranimasi. */
+
+interface Look {
+  playerAnim: string;
+  playerPlaying: string | null;
+  eyeFrame: number;
+  textures: Record<'player' | 'eye' | 'playerBullet' | 'enemyBullet' | 'pickup', string | null>;
+  player: { x: number; y: number };
+  ended: boolean;
+}
+
+const look = (page: Page): Promise<Look> =>
+  page.evaluate(() => window.__BD__!.play()!.debugState() as unknown as Look);
+
+async function start(page: Page): Promise<void> {
+  await bootGame(page);
+  await page.evaluate(() => window.__BD__!.goto('Game', { stageId: '1-1' }));
+  await waitForScene(page, 'HUD');
+  await page.waitForFunction(() => window.__BD__?.play() != null);
+  await expect.poll(async () => (await look(page)).playerAnim).toBe('idle');
+}
+
+const input = (
+  page: Page,
+  v: Partial<Record<'moveX' | 'moveY' | 'aimX' | 'aimY', number>> & { fire?: boolean },
+) =>
+  page.evaluate(
+    (i) =>
+      window.__BD__!.play()!.debugSetVirtualInput({
+        moveX: 0,
+        moveY: 0,
+        aimX: 1,
+        aimY: 0,
+        fire: false,
+        ...i,
+      }),
+    v,
+  );
+
+test('animasi pemain mengikuti keadaan: idle, move, attack, dash, hit', async ({ page }) => {
+  const errors = collectErrors(page);
+  await start(page);
+  expect((await look(page)).playerPlaying).toBe('char_neutrophil_idle');
+
+  await input(page, { moveX: 1 });
+  await expect.poll(async () => (await look(page)).playerPlaying).toBe('char_neutrophil_move');
+
+  const seen = new Set<string>();
+  await input(page, { fire: true });
+  await expect
+    .poll(async () => seen.add((await look(page)).playerAnim).has('attack'), { intervals: [20] })
+    .toBe(true);
+
+  await input(page, { moveX: -1 });
+  await page.evaluate(() => window.__BD__!.play()!.debugPress('dash'));
+  await expect.poll(async () => (await look(page)).playerAnim, { intervals: [20] }).toBe('dash');
+
+  await input(page, {});
+  await page.waitForTimeout(400);
+  await page.evaluate(() => window.__BD__!.play()!.debugDamagePlayer(1));
+  await expect.poll(async () => (await look(page)).playerAnim, { intervals: [20] }).toBe('hit');
+  await expect.poll(async () => (await look(page)).playerAnim).toBe('idle');
+  expect(errors).toEqual([]);
+});
+
+test('mata mengikuti 8 arah bidik', async ({ page }) => {
+  await start(page);
+  const dirs = [
+    [1, 0],
+    [1, 1],
+    [0, 1],
+    [-1, 1],
+    [-1, 0],
+    [-1, -1],
+    [0, -1],
+    [1, -1],
+  ] as const;
+  for (const [frame, [x, y]] of dirs.entries()) {
+    await input(page, { aimX: x, aimY: y });
+    await expect.poll(async () => (await look(page)).eyeFrame).toBe(frame);
+  }
+});
+
+test('peluru & item memakai sprite final dan animasinya berjalan', async ({ page }) => {
+  const errors = collectErrors(page);
+  await start(page);
+  await page.evaluate(() => {
+    const p = window.__BD__!.play()!;
+    p.debugSetInvincible(true);
+    p.debugSpawn('influenza', 3);
+    p.debugSpawnPickup('barbel');
+  });
+  // Barbel muncul 30 px dari pemain: di dalam radius magnet, jadi dicek segera.
+  expect((await look(page)).textures.pickup).toBe('pickup_barbel');
+  await input(page, { fire: true });
+  await expect.poll(async () => (await look(page)).textures.playerBullet).toBe('proj_player');
+  await expect
+    .poll(async () => (await look(page)).textures.enemyBullet, { timeout: 8000 })
+    .toBe('proj_enemy');
+  expect((await look(page)).textures.player).toBe('char_neutrophil');
+
+  // Frame animasi peluru benar-benar berganti (preUpdate sprite ter-pool berjalan).
+  const frames = new Set<string>();
+  await expect
+    .poll(
+      async () => {
+        const f = await page.evaluate(() => {
+          const scene = window.__BD__!.game.scene.getScene('Game')!;
+          const b = scene.children.list.find((c) => {
+            const s = c as unknown as { active: boolean; texture?: { key: string } };
+            return s.active && s.texture?.key === 'proj_player';
+          }) as unknown as { frame: { name: string } } | undefined;
+          return b?.frame.name ?? null;
+        });
+        if (f !== null) frames.add(f);
+        return frames.size;
+      },
+      { intervals: [30] },
+    )
+    .toBeGreaterThanOrEqual(2);
+  expect(errors).toEqual([]);
+});
+
+test('kalah memutar animasi death pemain', async ({ page }) => {
+  await start(page);
+  const playing = await page.evaluate(() => {
+    const p = window.__BD__!.play()!;
+    p.debugDamagePlayer(99);
+    return (p.debugState() as { playerPlaying: string }).playerPlaying;
+  });
+  expect(playing).toBe('char_neutrophil_death');
+  await waitForScene(page, 'Result');
+});

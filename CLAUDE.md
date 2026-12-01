@@ -25,7 +25,7 @@ Resolusi logis 640×360, `pixelArt: true`, `Scale.FIT`.
 | E2E + spike                   | `npm run test:e2e`                                          |
 | Cek tool CLI pipeline         | `npm run doctor` (`-- --json` untuk mesin)                  |
 | Konversi .pxo → JSON Aseprite | `npm run asset:export -- <file.pxo> --png <sheet.png>`      |
-| Buat sprite musuh prosedural  | `npm run asset:sprites` (lalu `npm run asset:qc -- --all`)  |
+| Buat semua sprite prosedural  | `npm run asset:sprites` (lalu `npm run asset:qc -- --all`)  |
 | Setujui/integrasikan asset    | `node tools/assets/integrate.ts approve <id> \| integrate`  |
 
 ## Aturan kerja

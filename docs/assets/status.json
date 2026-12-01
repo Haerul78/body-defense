@@ -3,7 +3,7 @@
     "enemy_bacil": {
       "status": "integrated",
       "hash": "517cf16385161c0d",
-      "qcAt": "2026-12-01T14:34:53.394Z",
+      "qcAt": "2026-12-01T14:59:03.623Z",
       "errors": 0,
       "warnings": 0,
       "previewedAt": "2026-12-01T10:50:40.609Z",
@@ -11,12 +11,12 @@
       "approvedAt": "2026-12-01T10:53:23.933Z",
       "approvedBy": "pengguna (chat)",
       "note": "Disetujui pengguna di chat 2026-12-01 setelah pratinjau pilot",
-      "integratedAt": "2026-12-01T10:53:24.063Z"
+      "integratedAt": "2026-12-01T14:53:41.604Z"
     },
     "enemy_coccus": {
       "status": "integrated",
       "hash": "f06323de8af9ff29",
-      "qcAt": "2026-12-01T14:34:53.403Z",
+      "qcAt": "2026-12-01T14:59:03.641Z",
       "errors": 0,
       "warnings": 0,
       "previewedAt": "2026-12-01T10:50:40.610Z",
@@ -24,12 +24,12 @@
       "approvedAt": "2026-12-01T10:53:23.933Z",
       "approvedBy": "pengguna (chat)",
       "note": "Disetujui pengguna di chat 2026-12-01 setelah pratinjau pilot",
-      "integratedAt": "2026-12-01T10:53:24.063Z"
+      "integratedAt": "2026-12-01T14:53:41.604Z"
     },
     "enemy_influenza": {
       "status": "integrated",
       "hash": "4ed45867e0c69275",
-      "qcAt": "2026-12-01T14:34:53.418Z",
+      "qcAt": "2026-12-01T14:59:03.663Z",
       "errors": 0,
       "warnings": 0,
       "previewedAt": "2026-12-01T10:50:40.610Z",
@@ -37,7 +37,7 @@
       "approvedAt": "2026-12-01T10:53:23.933Z",
       "approvedBy": "pengguna (chat)",
       "note": "Disetujui pengguna di chat 2026-12-01 setelah pratinjau pilot",
-      "integratedAt": "2026-12-01T10:53:24.063Z"
+      "integratedAt": "2026-12-01T14:53:41.604Z"
     },
     "ui_kit": {
       "status": "integrated",
@@ -47,7 +47,7 @@
       "approvedAt": "2026-12-01T10:53:23.933Z",
       "approvedBy": "pengguna (chat)",
       "note": "Disetujui pengguna di chat 2026-12-01 setelah pratinjau pilot",
-      "integratedAt": "2026-12-01T10:53:24.063Z"
+      "integratedAt": "2026-12-01T14:53:41.604Z"
     },
     "font_press_start_2p": {
       "status": "integrated",
@@ -55,70 +55,98 @@
       "approvedAt": "2026-12-01T10:53:23.933Z",
       "approvedBy": "pengguna (chat)",
       "note": "Disetujui pengguna di chat 2026-12-01 setelah pratinjau pilot",
-      "integratedAt": "2026-12-01T10:53:24.063Z"
+      "integratedAt": "2026-12-01T14:53:41.604Z"
     },
     "char_neutrophil": {
-      "status": "previewed",
+      "status": "integrated",
       "hash": "fba2c102b37e7c1c",
-      "qcAt": "2026-12-01T14:34:53.363Z",
+      "qcAt": "2026-12-01T14:59:03.581Z",
       "errors": 0,
       "warnings": 0,
       "previewedAt": "2026-12-01T14:36:06.394Z",
-      "preview": "art-source/preview/props-preview.png + AssetPreview sandbox"
+      "preview": "art-source/preview/props-preview.png + AssetPreview sandbox",
+      "approvedAt": "2026-12-01T14:53:41.395Z",
+      "approvedBy": "pengguna (chat)",
+      "note": "Disetujui pengguna di chat setelah pratinjau sandbox batch 2",
+      "integratedAt": "2026-12-01T14:53:41.604Z"
     },
     "char_neutrophil_eye": {
-      "status": "previewed",
+      "status": "integrated",
       "hash": "1485e334fd29cfbb",
-      "qcAt": "2026-12-01T14:34:53.376Z",
+      "qcAt": "2026-12-01T14:59:03.596Z",
       "errors": 0,
       "warnings": 0,
       "previewedAt": "2026-12-01T14:36:06.396Z",
-      "preview": "art-source/preview/props-preview.png + AssetPreview sandbox"
+      "preview": "art-source/preview/props-preview.png + AssetPreview sandbox",
+      "approvedAt": "2026-12-01T14:53:41.395Z",
+      "approvedBy": "pengguna (chat)",
+      "note": "Disetujui pengguna di chat setelah pratinjau sandbox batch 2",
+      "integratedAt": "2026-12-01T14:53:41.604Z"
     },
     "proj_player": {
-      "status": "previewed",
+      "status": "integrated",
       "hash": "62d20f2c8d8d0087",
-      "qcAt": "2026-12-01T14:34:53.451Z",
+      "qcAt": "2026-12-01T14:59:03.719Z",
       "errors": 0,
       "warnings": 0,
       "previewedAt": "2026-12-01T14:36:06.396Z",
-      "preview": "art-source/preview/props-preview.png + AssetPreview sandbox"
+      "preview": "art-source/preview/props-preview.png + AssetPreview sandbox",
+      "approvedAt": "2026-12-01T14:53:41.395Z",
+      "approvedBy": "pengguna (chat)",
+      "note": "Disetujui pengguna di chat setelah pratinjau sandbox batch 2",
+      "integratedAt": "2026-12-01T14:53:41.604Z"
     },
     "proj_enemy": {
-      "status": "previewed",
+      "status": "integrated",
       "hash": "8f495258105e1ecf",
-      "qcAt": "2026-12-01T14:34:53.448Z",
+      "qcAt": "2026-12-01T14:59:03.709Z",
       "errors": 0,
       "warnings": 0,
       "previewedAt": "2026-12-01T14:36:06.396Z",
-      "preview": "art-source/preview/props-preview.png + AssetPreview sandbox"
+      "preview": "art-source/preview/props-preview.png + AssetPreview sandbox",
+      "approvedAt": "2026-12-01T14:53:41.395Z",
+      "approvedBy": "pengguna (chat)",
+      "note": "Disetujui pengguna di chat setelah pratinjau sandbox batch 2",
+      "integratedAt": "2026-12-01T14:53:41.604Z"
     },
     "pickup_sayur": {
-      "status": "previewed",
+      "status": "integrated",
       "hash": "2ed0abcdddbf07b7",
-      "qcAt": "2026-12-01T14:34:53.443Z",
+      "qcAt": "2026-12-01T14:59:03.700Z",
       "errors": 0,
       "warnings": 0,
       "previewedAt": "2026-12-01T14:36:06.396Z",
-      "preview": "art-source/preview/props-preview.png + AssetPreview sandbox"
+      "preview": "art-source/preview/props-preview.png + AssetPreview sandbox",
+      "approvedAt": "2026-12-01T14:53:41.395Z",
+      "approvedBy": "pengguna (chat)",
+      "note": "Disetujui pengguna di chat setelah pratinjau sandbox batch 2",
+      "integratedAt": "2026-12-01T14:53:41.604Z"
     },
     "pickup_barbel": {
-      "status": "previewed",
+      "status": "integrated",
       "hash": "f412086de5592027",
-      "qcAt": "2026-12-01T14:34:53.437Z",
+      "qcAt": "2026-12-01T14:59:03.688Z",
       "errors": 0,
       "warnings": 0,
       "previewedAt": "2026-12-01T14:36:06.396Z",
-      "preview": "art-source/preview/props-preview.png + AssetPreview sandbox"
+      "preview": "art-source/preview/props-preview.png + AssetPreview sandbox",
+      "approvedAt": "2026-12-01T14:53:41.395Z",
+      "approvedBy": "pengguna (chat)",
+      "note": "Disetujui pengguna di chat setelah pratinjau sandbox batch 2",
+      "integratedAt": "2026-12-01T14:53:41.604Z"
     },
     "fx_telegraph": {
-      "status": "previewed",
+      "status": "integrated",
       "hash": "7bf696cd6c154d3b",
-      "qcAt": "2026-12-01T14:34:53.429Z",
+      "qcAt": "2026-12-01T14:59:03.677Z",
       "errors": 0,
       "warnings": 0,
       "previewedAt": "2026-12-01T14:36:06.396Z",
-      "preview": "art-source/preview/props-preview.png + AssetPreview sandbox"
+      "preview": "art-source/preview/props-preview.png + AssetPreview sandbox",
+      "approvedAt": "2026-12-01T14:53:41.395Z",
+      "approvedBy": "pengguna (chat)",
+      "note": "Disetujui pengguna di chat setelah pratinjau sandbox batch 2",
+      "integratedAt": "2026-12-01T14:53:41.604Z"
     }
   }
 }

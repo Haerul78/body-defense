@@ -34,7 +34,7 @@ Tiap musuh: tag `idle`, `move`, `hit`, `death`, `spawn`. Persetujuan pengguna te
 2. Tileset lantai pembuluh darah 16×16 (arena masih kotak polos).
 3. Pasang oxipng + ImageMagick untuk optimasi & remap otomatis.
 
-## Batch 2: pemain, peluru, item, telegraf (status: previewed, menunggu persetujuan)
+## Batch 2: pemain, peluru, item, telegraf (status: integrated, disetujui pengguna)
 `tools/sprites/generate-props.ts`: `char_neutrophil` (32×32, 7 tag), `char_neutrophil_eye` (8 arah), `proj_player`, `proj_enemy`, `pickup_sayur`, `pickup_barbel`, `fx_telegraph`. QC seluruh 10 sprite: 0 ERROR, 0 WARN; pengecualian tercatat sebagai `SKIP` + alasan di spec.
 
 | Perbaikan | Jenis |
@@ -47,3 +47,13 @@ Tiap musuh: tag `idle`, `move`, `hit`, `death`, `spawn`. Persetujuan pengguna te
 | Q12 dikecualikan untuk pickup: hitbox ambil sengaja lebih besar; acceptance pickup A.4 tidak mencakup Q12 | Pengecualian spec |
 
 Pratinjau: `AssetPreview` mode `sandbox` (`PILOT_PROPS`), gambar `art-source/preview/props-preview.png`.
+
+### Integrasi batch 2
+- Pemain: animasi `spawn/idle/move/dash/attack/hit/death` dipilih oleh `src/core/playerAnim.ts` (prioritas spawn > hit > dash > attack > move/idle; teruji unit, durasinya dicocokkan dengan spec). Death diputar saat kalah.
+- Mata: frame 8 arah dari vektor bidik; disembunyikan saat spawn & death.
+- Peluru & item: `Arcade.Sprite` ter-pool dengan animasi berulang. Cincin telegraf: animasi `pulse` + memudar masuk (tween skala pecahan dihapus agar piksel tidak rusak).
+- Placeholder runtime (`src/gfx/placeholders.ts`) dihapus; semua sprite didaftarkan di `src/assets/manifest.ts`.
+- Verifikasi: 61 unit test, 22 e2e (4 baru di `tests/e2e/visuals.spec.ts`), 0 error konsol. FPS 150 musuh, diukur sendirian 3×: 58,3 / 57,5 / 58,2 (sebelumnya ±59; target 📐 ≥ 58 — satu run sedikit di bawah).
+- Cuplikan: `art-source/preview/ingame-batch2.png`.
+
+Sisa visual placeholder: lantai arena masih persegi polos.
