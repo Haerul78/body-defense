@@ -40,3 +40,8 @@ Rata-rata skor: 1-1 = 11.533 · 1-2 = 21.867 · 1-3 = 32.117. Tidak ada error, t
 
 ## Berikutnya
 Playtest manusia memakai [playtest-checklist.md](playtest-checklist.md), lalu putuskan usulan mana yang diterapkan dan jalankan ulang `npm run playtest:bot` untuk membandingkan.
+
+## Umpan balik playtest manusia (2026-12-01)
+- Gameplay (kontrol, kesulitan, alur) dinilai **sudah aman** oleh pengguna; tidak ada bug yang dilaporkan.
+- Prioritas perbaikan: **asset visual dan UI** (art placeholder & menu teks).
+- Keputusan: angka kesulitan (L1, P1) **tidak diubah** sekarang. Kalibrasi rank (R1/R2) ditunda ke Phase E bersama penambahan wave & boss.
