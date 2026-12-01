@@ -3,6 +3,18 @@ import * as Phaser from 'phaser';
 export type Action = 'dash' | 'ability' | 'pause';
 
 /**
+ * Sumber input virtual (bot playtest, kontrol sentuh P3). Bila diset, menggantikan
+ * gerak/bidik/tembak dari perangkat; aksi sekali-tekan memakai `press()`.
+ */
+export interface VirtualInput {
+  moveX: number;
+  moveY: number;
+  aimX: number;
+  aimY: number;
+  fire: boolean;
+}
+
+/**
  * Memetakan perangkat (keyboard + mouse + gamepad) ke aksi abstrak.
  * Entity tidak pernah membaca tombol secara langsung — hanya lewat kelas ini.
  */
@@ -34,6 +46,7 @@ export class InputManager {
    */
   private pending: Record<Action, boolean> = { dash: false, ability: false, pause: false };
   private latched: Record<Action, boolean> = { dash: false, ability: false, pause: false };
+  private virtual: VirtualInput | null = null;
   private static readonly STICK_DEADZONE = 0.2;
   private static readonly ACTION_KEYS: Record<string, Action> = {
     SPACE: 'dash',
@@ -81,6 +94,15 @@ export class InputManager {
     });
   }
 
+  setVirtual(v: VirtualInput | null): void {
+    this.virtual = v;
+  }
+
+  /** Menekan aksi secara virtual; terbaca oleh `justPressed` pada frame berikutnya. */
+  press(action: Action): void {
+    this.pending[action] = true;
+  }
+
   private get pad(): Phaser.Input.Gamepad.Gamepad | undefined {
     return this.scene.input.gamepad?.pad1 ?? undefined;
   }
@@ -100,6 +122,11 @@ export class InputManager {
 
   /** Vektor gerak ternormalisasi (panjang 0..1). Diagonal tidak lebih cepat. */
   get move(): Phaser.Math.Vector2 {
+    if (this.virtual) {
+      this.moveVec.set(this.virtual.moveX, this.virtual.moveY);
+      if (this.moveVec.lengthSq() > 1) this.moveVec.normalize();
+      return this.moveVec;
+    }
     const k = this.keys;
     let x = (k.D.isDown || k.RIGHT.isDown ? 1 : 0) - (k.A.isDown || k.LEFT.isDown ? 1 : 0);
     let y = (k.S.isDown || k.DOWN.isDown ? 1 : 0) - (k.W.isDown || k.UP.isDown ? 1 : 0);
@@ -119,6 +146,8 @@ export class InputManager {
 
   /** Arah bidik ternormalisasi dari titik (x, y) dunia; null bila tidak ada input bidik. */
   aimFrom(x: number, y: number): Phaser.Math.Vector2 | null {
+    const v = this.virtual;
+    if (v) return v.aimX === 0 && v.aimY === 0 ? null : this.aimVec.set(v.aimX, v.aimY).normalize();
     const pad = this.pad;
     if (pad && Math.hypot(pad.rightStick.x, pad.rightStick.y) > InputManager.STICK_DEADZONE) {
       return this.aimVec.set(pad.rightStick.x, pad.rightStick.y).normalize();
@@ -131,6 +160,7 @@ export class InputManager {
   }
 
   get fireHeld(): boolean {
+    if (this.virtual) return this.virtual.fire;
     const pad = this.pad;
     return this.scene.input.activePointer.leftButtonDown() || (!!pad && pad.R2 > 0.5);
   }

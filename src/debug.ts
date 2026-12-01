@@ -23,6 +23,11 @@ export interface GameDebug {
   debugDamagePlayer(n: number): string;
   debugSpawnPickup(kind: string): void;
   debugTeleportPlayer(x: number, y: number): void;
+  /** Input virtual untuk bot playtest; null mengembalikan kontrol ke perangkat. */
+  debugSetVirtualInput(
+    v: { moveX: number; moveY: number; aimX: number; aimY: number; fire: boolean } | null,
+  ): void;
+  debugPress(action: string): void;
   endRun(win: boolean): void;
 }
 

@@ -18,7 +18,7 @@ import { Bullet } from '../entities/Bullet';
 import { Enemy, type EnemyContext } from '../entities/Enemy';
 import { Pickup } from '../entities/Pickup';
 import { TEX } from '../gfx/placeholders';
-import { InputManager } from '../managers/InputManager';
+import { InputManager, type Action, type VirtualInput } from '../managers/InputManager';
 import { services } from '../managers/services';
 
 export interface GameSceneData {
@@ -73,6 +73,8 @@ export class GameScene extends Phaser.Scene implements GameDebug {
   private seedOverride: number | undefined;
   /** Jarak tiap spawn ke pemain saat muncul (debug/regresi; dibatasi 100 entri). */
   private spawnLog: number[] = [];
+  private startedAt = 0;
+  private damageTaken = 0;
 
   constructor() {
     super(SceneKeys.Game);
@@ -96,6 +98,8 @@ export class GameScene extends Phaser.Scene implements GameDebug {
     this.lastDashReady = -1;
     this.defeatedKinds.clear();
     this.spawnLog = [];
+    this.damageTaken = 0;
+    this.startedAt = this.time.now;
 
     const g = GAMEPLAY;
     const { width, height } = this.scale;
@@ -319,6 +323,7 @@ export class GameScene extends Phaser.Scene implements GameDebug {
       svc.events.emit('hud:shield', false);
       return result;
     }
+    this.damageTaken++;
     this.combo.breakCombo();
     this.emitScore();
     svc.events.emit('hud:hp', this.health.hp, this.health.maxHp);
@@ -489,6 +494,21 @@ export class GameScene extends Phaser.Scene implements GameDebug {
         .map((c) => ({ x: Math.round((c as Enemy).x), y: Math.round((c as Enemy).y) })),
       ended: this.ended,
       spawnDistances: [...this.spawnLog],
+      enemyBulletPositions: this.enemyBullets
+        .getChildren()
+        .filter((c) => c.active)
+        .map((c) => ({ x: Math.round((c as Bullet).x), y: Math.round((c as Bullet).y) })),
+      pickupPositions: this.pickups
+        .getChildren()
+        .filter((c) => c.active)
+        .map((c) => ({
+          x: Math.round((c as Pickup).x),
+          y: Math.round((c as Pickup).y),
+          kind: (c as Pickup).kind,
+        })),
+      dashReady: this.time.now >= this.dashReadyAt,
+      elapsedMs: Math.round(this.time.now - this.startedAt),
+      damageTaken: this.damageTaken,
       fps: Math.round(this.game.loop.actualFps),
     };
   }
@@ -542,5 +562,16 @@ export class GameScene extends Phaser.Scene implements GameDebug {
 
   debugTeleportPlayer(x: number, y: number): void {
     this.player.setPosition(x, y);
+  }
+
+  debugSetVirtualInput(v: VirtualInput | null): void {
+    this.inputs.setVirtual(v);
+  }
+
+  debugPress(action: string): void {
+    if (action !== 'dash' && action !== 'ability' && action !== 'pause') {
+      throw new Error(`aksi tidak dikenal: ${action}`);
+    }
+    this.inputs.press(action as Action);
   }
 }

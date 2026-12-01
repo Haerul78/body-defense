@@ -21,7 +21,8 @@
     "check": "npm run typecheck && npm run lint && npm run format:check && npm run test && npm run build",
     "doctor": "node tools/doctor.mjs",
     "asset:export": "node tools/pxo-to-aseprite-json.ts",
-    "spike:fixture": "node tools/spike/make-aseprite-fixture.mjs"
+    "spike:fixture": "node tools/spike/make-aseprite-fixture.mjs",
+    "playtest:bot": "playwright test -c playwright.playtest.config.ts"
   },
   "dependencies": {
     "idb-keyval": "^6.3.0",
