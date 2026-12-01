@@ -4,6 +4,9 @@ export default defineConfig({
   testDir: 'tests/e2e',
   timeout: 30_000,
   fullyParallel: false,
+  // Banyak test mengukur waktu & animasi di browser: makin banyak browser sekaligus, makin sering
+  // gagal acak. Mesin yang sibuk tetap bisa membuatnya gagal.
+  workers: 2,
   reporter: [['list']],
   use: {
     baseURL: 'http://localhost:5173',

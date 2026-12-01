@@ -248,14 +248,16 @@ const sampleAlpha = (page: Page, texturePrefix: string, durationMs: number) =>
       )!;
       const onsets: number[] = [];
       const dimValues = new Set<number>();
-      let dim = false;
+      // Hanya perubahan terang -> redup yang teramati. Bila pengamatan dimulai di tengah fase
+      // redup, awal fasenya tidak diketahui; menghitungnya di waktu 0 memalsukan kedip ke-4.
+      let dim: boolean | undefined;
       const t0 = performance.now();
       await new Promise<void>((done) => {
         const tick = () => {
           const t = performance.now() - t0;
           const now = sprite.active && sprite.alpha < 0.99;
           if (now) dimValues.add(Math.round(sprite.alpha * 100) / 100);
-          if (now && !dim) onsets.push(Math.round(t));
+          if (now && dim === false) onsets.push(Math.round(t));
           dim = now;
           if (t < (ms as number)) requestAnimationFrame(tick);
           else done();
@@ -295,16 +297,17 @@ for (const calm of [false, true]) {
     await page.waitForTimeout(7100);
     const item = await sampleAlpha(page, 'pickup_sayur', 1600);
 
+    console.log(`kedip (calm=${calm}) pemain ${player.onsets} | item ${item.onsets}`);
     for (const seen of [player, item]) {
-      expect(seen.onsets.length).toBeGreaterThan(0);
       expect(maxPerSecond(seen.onsets)).toBeLessThanOrEqual(3);
       if (calm) {
-        expect(seen.onsets).toHaveLength(1);
+        // Redup sekali lalu tetap: tidak ada kedip berulang.
+        expect(seen.onsets.length).toBeLessThanOrEqual(1);
         expect(seen.dimValues).toEqual([0.55]);
       } else {
+        expect(seen.onsets.length).toBeGreaterThan(1);
         expect(seen.dimValues).toEqual([0.35]);
       }
     }
-    console.log(`kedip (calm=${calm}) pemain ${player.onsets} | item ${item.onsets}`);
   });
 }

@@ -40,9 +40,16 @@ Dipakai di 1-2 (ke kanan, 55 px/s) dan 1-3 (ke kiri, 60 px/s). Siklusnya 7 s ten
 
 ## Hasil pemeriksaan
 - `npm run check` lulus; 77 unit test.
-- e2e: 42 test, termasuk urutan animasi sprite boss dan batas kedip. Lulus semua dengan
-  `npx playwright test --workers=2`. Run terakhir dengan 5 worker (bawaan) gagal 7 lalu 2 test, berganti-ganti,
-  pada pemeriksaan yang bergantung waktu; saat itu ada aplikasi lain yang berat berjalan di mesin.
+- e2e: 42 test, termasuk urutan animasi sprite boss dan batas kedip. Bawaannya sekarang 2 worker
+  (`playwright.config.ts`). Hasil bergantung pada beban mesin:
+  - mesin cukup longgar: 42/42 sekali, dan 41/42 dua kali karena cacat di test kedip (sudah diperbaiki);
+  - mesin sibuk (game lain berjalan), setelah perbaikan: 38, 38, dan 37 dari 42; durasi 4,4–4,7 menit
+    (biasanya 2,3) dan FPS 36–51. Yang gagal: pemeriksaan FPS, boss, perisai, dash, dan arus.
+  - **Belum ada run penuh yang bersih dengan kode test terakhir.**
+- Cacat test kedip: bila pengamatan dimulai saat sprite sedang redup, itu dihitung sebagai kedip baru
+  sehingga kadang terbaca 4/detik. Menurut jam game, jaraknya tetap 350–367 ms. Cacat ini juga salah satu
+  kegagalan di run 5 worker yang sebelumnya diduga akibat beban mesin. Sekarang hanya perubahan terang → redup yang
+  teramati yang dihitung: lulus 20/20 dan di ketiga run saat mesin sibuk; dengan jeda sengaja 120 ms, gagal 3/3.
 - Test lama "animasi pemain" ternyata rapuh saat 5 worker (gagal 2/30 pada kode sebelumnya) karena
   mengecek animasi 120–150 ms dari luar browser. Sekarang dicatat tiap frame di halaman: 30/30 lulus.
 - FPS dengan 150 musuh, diukur sendirian 3×: 57,7 / 58,0 / 58,5 (target ≥ 58, ditinjau lagi di Phase G).
@@ -73,5 +80,6 @@ Batas 3 kedip/detik (addendum A.4):
 - Sel darah merah sebagai **rintangan** bergerak (GDD §3.8) belum dibuat; sel darah merah masih hiasan.
 - Tidak ada item pemulih yang dijamin muncul selama pertarungan boss.
 - Batas kedip kena tembak berlaku per sprite; belum ada batas gabungan untuk banyak musuh sekaligus.
-- Suite e2e rapuh terhadap beban mesin pada 5 worker. Pilihan: batasi `workers` di `playwright.config.ts`.
+- Suite e2e tetap rapuh bila mesin sibuk, walau 2 worker. Jalankan saat tidak ada aplikasi berat; ulangi
+  pemeriksaan FPS dan satu run penuh dalam kondisi itu.
 - Kesulitan boss belum diuji pemain manusia.
