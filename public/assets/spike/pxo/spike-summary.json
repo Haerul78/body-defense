@@ -1,0 +1,52 @@
+{
+  "pixelorama": "Pixelorama v1.2.4 (headless CLI)",
+  "seconds": 5.4,
+  "exitCode": 0,
+  "size": {
+    "w": 32,
+    "h": 32
+  },
+  "fps": 6,
+  "frames": [
+    167,
+    250,
+    167,
+    167
+  ],
+  "tags": [
+    {
+      "name": "idle",
+      "from": 0,
+      "to": 1,
+      "direction": "forward"
+    },
+    {
+      "name": "hit",
+      "from": 2,
+      "to": 3,
+      "direction": "forward"
+    }
+  ],
+  "frameStats": [
+    {
+      "frame": 0,
+      "opaque": 24,
+      "semiTransparent": 0
+    },
+    {
+      "frame": 1,
+      "opaque": 29,
+      "semiTransparent": 0
+    },
+    {
+      "frame": 2,
+      "opaque": 25,
+      "semiTransparent": 0
+    },
+    {
+      "frame": 3,
+      "opaque": 15,
+      "semiTransparent": 0
+    }
+  ]
+}

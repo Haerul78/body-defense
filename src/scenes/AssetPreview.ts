@@ -4,28 +4,44 @@ import { registerAsepriteAnimations } from '../managers/AnimationRegistry';
 import { setSpikeReport, type SpikeAnimReport } from '../debug';
 import { addNote, addTitle, Button } from '../ui/Button';
 
+/** Sheet + JSON format Aseprite yang ingin dipratinjau. Path relatif terhadap `public/`. */
+export interface PreviewAsset {
+  key: string;
+  png: string;
+  json: string;
+}
+
+export const SPIKE_BLOB: PreviewAsset = {
+  key: 'spike_blob',
+  png: 'assets/spike/blob.png',
+  json: 'assets/spike/blob.json',
+};
+
 /**
- * Pratinjau asset in-engine (dev). Phase A: spike verifikasi bahwa sheet + JSON format Aseprite
- * termuat lewat `load.aseprite` di Phaser 4.2.1 dan animasinya terdaftar dengan durasi yang benar.
- * Phase C: dipakai skill bd-asset-qc untuk preview tingkat 3 (A.4).
+ * Pratinjau asset in-engine (dev) memakai loader yang sama dengan game.
+ * Phase A: spike `load.aseprite` di Phaser 4.2.1 (fixture sintetis & .pxo asli dari Pixelorama).
+ * Phase C: dipakai skill bd-asset-qc untuk preview tingkat 3 (addendum A.4).
+ * Data scene opsional: `{ asset: PreviewAsset }` (default: fixture spike).
  */
 export class AssetPreviewScene extends Phaser.Scene {
-  static readonly SPIKE_KEY = 'spike_blob';
+  private asset: PreviewAsset = SPIKE_BLOB;
 
   constructor() {
     super(SceneKeys.AssetPreview);
   }
 
+  init(data: { asset?: PreviewAsset }): void {
+    this.asset = data.asset ?? SPIKE_BLOB;
+  }
+
   preload(): void {
-    const k = AssetPreviewScene.SPIKE_KEY;
-    if (!this.textures.exists(k)) {
-      this.load.aseprite(k, 'assets/spike/blob.png', 'assets/spike/blob.json');
-    }
+    const { key, png, json } = this.asset;
+    if (!this.textures.exists(key)) this.load.aseprite(key, png, json);
   }
 
   create(): void {
-    addTitle(this, 'Asset Preview (spike)', 24);
-    const key = AssetPreviewScene.SPIKE_KEY;
+    const { key } = this.asset;
+    addTitle(this, `Asset Preview: ${key}`, 24);
     const keys = registerAsepriteAnimations(this, key);
     const report: SpikeAnimReport[] = keys.flatMap((k) => {
       const a = this.anims.get(k);
@@ -42,8 +58,10 @@ export class AssetPreviewScene extends Phaser.Scene {
     });
     setSpikeReport(this.game, { textureLoaded: this.textures.exists(key), animations: report });
 
+    const gap = Math.min(160, 560 / Math.max(1, keys.length));
+    const startX = 320 - (gap * (keys.length - 1)) / 2;
     keys.forEach((k, i) => {
-      const x = 160 + i * 160;
+      const x = startX + i * gap;
       this.add.sprite(x, 160, key).setScale(4).play(k);
       this.add.circle(x, 160, 2, 0xff00ff); // pivot
       addNote(this, k, 230).setX(x);

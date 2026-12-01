@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { existsSync, readFileSync } from 'node:fs';
 import { bootGame, collectErrors, waitForScene } from './helpers';
 
 /**
@@ -53,3 +54,50 @@ for (const d of DISPLAYS) {
     await context.close();
   });
 }
+
+const PXO_JSON = 'public/assets/spike/pxo/spike_pxo.json';
+
+test('SPIKE-4: .pxo asli -> CLI Pixelorama -> konverter -> load.aseprite di Phaser', async ({
+  page,
+}) => {
+  test.skip(
+    !existsSync(PXO_JSON),
+    'Jalankan dulu: node tools/spike/pixelorama-spike.ts <file.pxo>',
+  );
+  const json = JSON.parse(readFileSync(PXO_JSON, 'utf8')) as {
+    frames: Record<string, { duration: number }>;
+    meta: { frameTags: { name: string; from: number; to: number }[] };
+  };
+  const loop = ['idle', 'move'];
+  const expected = json.meta.frameTags.map((t) => {
+    const durations: number[] = [];
+    for (let i = t.from; i <= t.to; i++) durations.push(json.frames[String(i)]!.duration);
+    return {
+      key: `spike_pxo_${t.name}`,
+      frames: t.to - t.from + 1,
+      durations,
+      repeat: loop.includes(t.name) ? -1 : 0,
+      yoyo: false,
+    };
+  });
+  expect(expected.length).toBeGreaterThan(0);
+
+  const errors = collectErrors(page);
+  await bootGame(page);
+  await page.evaluate(() =>
+    window.__BD__?.goto('AssetPreview', {
+      asset: {
+        key: 'spike_pxo',
+        png: 'assets/spike/pxo/spike_pxo.png',
+        json: 'assets/spike/pxo/spike_pxo.json',
+      },
+    }),
+  );
+  await waitForScene(page, 'AssetPreview');
+  await page.waitForFunction(() => window.__BD__?.spike != null);
+  const spike = await page.evaluate(() => window.__BD__?.spike);
+  expect(spike?.textureLoaded).toBe(true);
+  expect(spike?.animations).toEqual(expected);
+  await page.screenshot({ path: 'test-results/spike-pxo-preview.png' });
+  expect(errors).toEqual([]);
+});
