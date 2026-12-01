@@ -84,4 +84,8 @@ Batas 3 kedip/detik (addendum A.4):
 - Batas kedip kena tembak berlaku per sprite; belum ada batas gabungan untuk banyak musuh sekaligus.
 - Suite e2e tetap rapuh bila mesin sibuk, walau 2 worker. Bila banyak test waktu/FPS gagal sekaligus,
   periksa beban mesin lalu ulangi.
-- Kesulitan boss belum diuji pemain manusia.
+
+## Umpan balik playtest manusia (2026-12-02)
+- Pengguna sudah melawan boss dan menilainya **sudah cukup bagus**; tidak ada bug boss yang dilaporkan.
+- Pengguna bingung cara membuka stage lain setelah sampai 1-3. World 1 hanya berisi 1-1 sampai 1-3, dan
+  layar hasil maupun peta belum memberi tahu bahwa World 2 belum ada.

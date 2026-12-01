@@ -50,4 +50,5 @@ Bila wave atau skor boss berubah, jalankan ulang bot dan hitung ulang.
 ## Yang belum bisa disimpulkan
 - **Kesulitan boss untuk manusia.** Target GDD (boss dikalahkan dalam 2–4 percobaan) hanya bisa dinilai lewat
   playtest manusia. Pakai tombol dev **Tes Boss** di layar Title.
+- **Pembaruan 2026-12-02:** pengguna sudah melawan boss dan menilainya sudah cukup bagus.
 - **Durasi stage.** 49–111 detik untuk bot masih di bawah target GDD 3–6 menit, walaupun sudah lebih panjang.
