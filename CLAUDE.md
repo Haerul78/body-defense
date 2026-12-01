@@ -6,7 +6,7 @@ Game web top-down twin-stick shooter pixel art bertema sistem imun. Remake dari 
 ## Sumber kebenaran
 
 - Rencana & keputusan: `docs/` — mulai dari `docs/README.md`. **`docs/10-addendum-a.md` mengalahkan dokumen 01–09** bila berbeda.
-- Hasil Phase A & status spike: `docs/11-phase-a-report.md`.
+- Hasil Phase A & status spike: `docs/11-phase-a-report.md`. Hasil Phase B: `docs/12-phase-b-report.md`.
 - Data gameplay (Phase B+): `src/data/*.json` — angka balancing tidak di-hard-code.
 
 ## Stack (terkunci)
@@ -33,7 +33,7 @@ Resolusi logis 640×360, `pixelArt: true`, `Scale.FIT`.
 - Komunikasi antar scene lewat `TypedEventBus` (`src/core/EventBus.ts`), bukan referensi langsung.
 - Input hanya lewat `InputManager`; jangan polling `Keyboard.JustDown` untuk aksi (tap < 1 frame hilang di Phaser 4.2.1).
 - Animasi didaftarkan lewat `registerAsepriteAnimations` → key `<texture>_<tag>`.
-- Debug/test API: `window.__BD__` (dev, atau `?debug` di build produksi).
+- Debug/test API: `window.__BD__` (dev, atau `?debug` di build produksi); saat bermain `window.__BD__.play()` memberi `debugState()`, `debugSpawn`, `debugSkipWave`, dll.
 - Jangan menambah dependency, membuat akun, memakai layanan AI berbayar, push, atau membuat repo GitHub tanpa persetujuan pengguna.
 - Asset hanya masuk `public/assets/` setelah status `approved` (siklus QC di addendum A.4).
 

@@ -1,0 +1,272 @@
+/**
+ * Tipe & validasi data gameplay (src/data/*.json). Validasi dijalankan saat Boot dan di unit test,
+ * sehingga data rusak gagal cepat dengan pesan berisi path field — bukan NaN diam-diam di tengah game.
+ */
+import type { Rank } from '../save/SaveData';
+
+export const ENEMY_KINDS = ['bacil', 'coccus', 'influenza'] as const;
+export type EnemyKind = (typeof ENEMY_KINDS)[number];
+
+export const PICKUP_KINDS = ['sayur', 'barbel'] as const;
+export type PickupKind = (typeof PICKUP_KINDS)[number];
+
+export type EnemyBehavior = 'chase' | 'swarm' | 'ranged';
+
+export interface DropEntry {
+  item: PickupKind;
+  chance: number;
+}
+
+export interface RangedDef {
+  preferredDistance: number;
+  fireIntervalMs: number;
+  bulletSpeed: number;
+  bulletRadius: number;
+  bulletDamage: number;
+  bulletLifetimeMs: number;
+}
+
+export interface EnemyDef {
+  behavior: EnemyBehavior;
+  hp: number;
+  speed: number;
+  radius: number;
+  score: number;
+  contactDamage: number;
+  drops: DropEntry[];
+  ranged?: RangedDef;
+}
+
+export interface GameplayData {
+  player: {
+    speed: number;
+    radius: number;
+    maxHp: number;
+    hitInvulnMs: number;
+    dash: { speed: number; durationMs: number; cooldownMs: number; invulnMs: number };
+  };
+  weapon: {
+    fireIntervalMs: number;
+    bulletSpeed: number;
+    bulletRange: number;
+    bulletRadius: number;
+    damage: number;
+  };
+  enemies: Record<EnemyKind, EnemyDef>;
+  pickups: { lifetimeMs: number; radius: number; magnetRadius: number; magnetSpeed: number };
+  combo: { windowMs: number; killsPerStep: number; maxMultiplier: number };
+  spawn: { safeRadius: number; telegraphMs: number; edgeMargin: number };
+  scoring: { noHitWaveBonus: number };
+  pools: { playerBullets: number; enemyBullets: number; enemies: number; pickups: number };
+}
+
+export interface SpawnGroup {
+  enemy: EnemyKind;
+  count: number;
+  intervalMs: number;
+  delayMs: number;
+}
+
+export interface WaveDef {
+  maxDurationMs: number;
+  spawns: SpawnGroup[];
+}
+
+export interface StageDef {
+  name: string;
+  seed: number;
+  ranks: Record<Exclude<Rank, 'C'>, number>;
+  waveBreakMs: number;
+  advanceWhenRemainingFraction: number;
+  waves: WaveDef[];
+}
+
+export type StagesData = Record<string, StageDef>;
+
+export class DataError extends Error {}
+
+type Obj = Record<string, unknown>;
+
+function obj(v: unknown, path: string): Obj {
+  if (typeof v !== 'object' || v === null || Array.isArray(v)) {
+    throw new DataError(`${path}: harus objek`);
+  }
+  return v as Obj;
+}
+
+function num(
+  v: unknown,
+  path: string,
+  opts: { min?: number; max?: number; int?: boolean } = {},
+): number {
+  if (typeof v !== 'number' || !Number.isFinite(v)) throw new DataError(`${path}: harus angka`);
+  if (opts.int && !Number.isInteger(v)) throw new DataError(`${path}: harus bilangan bulat`);
+  if (opts.min !== undefined && v < opts.min) throw new DataError(`${path}: minimal ${opts.min}`);
+  if (opts.max !== undefined && v > opts.max) throw new DataError(`${path}: maksimal ${opts.max}`);
+  return v;
+}
+
+function arr(v: unknown, path: string): unknown[] {
+  if (!Array.isArray(v)) throw new DataError(`${path}: harus array`);
+  return v;
+}
+
+function oneOf<T extends string>(v: unknown, allowed: readonly T[], path: string): T {
+  if (typeof v !== 'string' || !allowed.includes(v as T)) {
+    throw new DataError(`${path}: harus salah satu dari ${allowed.join(', ')}`);
+  }
+  return v as T;
+}
+
+const pos = { min: 0.0001 };
+const nonNeg = { min: 0 };
+
+function validateEnemy(raw: unknown, path: string): EnemyDef {
+  const o = obj(raw, path);
+  const behavior = oneOf(o.behavior, ['chase', 'swarm', 'ranged'] as const, `${path}.behavior`);
+  const drops = arr(o.drops, `${path}.drops`).map((d, i) => {
+    const dd = obj(d, `${path}.drops[${i}]`);
+    return {
+      item: oneOf(dd.item, PICKUP_KINDS, `${path}.drops[${i}].item`),
+      chance: num(dd.chance, `${path}.drops[${i}].chance`, { min: 0, max: 1 }),
+    };
+  });
+  const total = drops.reduce((s, d) => s + d.chance, 0);
+  if (total > 1) throw new DataError(`${path}.drops: total peluang ${total} > 1`);
+  const def: EnemyDef = {
+    behavior,
+    hp: num(o.hp, `${path}.hp`, { min: 1, int: true }),
+    speed: num(o.speed, `${path}.speed`, nonNeg),
+    radius: num(o.radius, `${path}.radius`, pos),
+    score: num(o.score, `${path}.score`, { min: 0, int: true }),
+    contactDamage: num(o.contactDamage, `${path}.contactDamage`, { min: 0, int: true }),
+    drops,
+  };
+  if (behavior === 'ranged') {
+    const r = obj(o.ranged, `${path}.ranged`);
+    def.ranged = {
+      preferredDistance: num(r.preferredDistance, `${path}.ranged.preferredDistance`, pos),
+      fireIntervalMs: num(r.fireIntervalMs, `${path}.ranged.fireIntervalMs`, pos),
+      bulletSpeed: num(r.bulletSpeed, `${path}.ranged.bulletSpeed`, pos),
+      bulletRadius: num(r.bulletRadius, `${path}.ranged.bulletRadius`, pos),
+      bulletDamage: num(r.bulletDamage, `${path}.ranged.bulletDamage`, { min: 1, int: true }),
+      bulletLifetimeMs: num(r.bulletLifetimeMs, `${path}.ranged.bulletLifetimeMs`, pos),
+    };
+  }
+  return def;
+}
+
+export function validateGameplay(raw: unknown): GameplayData {
+  const o = obj(raw, 'gameplay');
+  const p = obj(o.player, 'player');
+  const d = obj(p.dash, 'player.dash');
+  const w = obj(o.weapon, 'weapon');
+  const e = obj(o.enemies, 'enemies');
+  const pk = obj(o.pickups, 'pickups');
+  const c = obj(o.combo, 'combo');
+  const s = obj(o.spawn, 'spawn');
+  const sc = obj(o.scoring, 'scoring');
+  const pl = obj(o.pools, 'pools');
+  const enemies = {} as Record<EnemyKind, EnemyDef>;
+  for (const k of ENEMY_KINDS) enemies[k] = validateEnemy(e[k], `enemies.${k}`);
+  for (const k of Object.keys(e)) {
+    if (!ENEMY_KINDS.includes(k as EnemyKind))
+      throw new DataError(`enemies.${k}: jenis musuh tidak dikenal`);
+  }
+  return {
+    player: {
+      speed: num(p.speed, 'player.speed', pos),
+      radius: num(p.radius, 'player.radius', pos),
+      maxHp: num(p.maxHp, 'player.maxHp', { min: 1, int: true }),
+      hitInvulnMs: num(p.hitInvulnMs, 'player.hitInvulnMs', nonNeg),
+      dash: {
+        speed: num(d.speed, 'player.dash.speed', pos),
+        durationMs: num(d.durationMs, 'player.dash.durationMs', pos),
+        cooldownMs: num(d.cooldownMs, 'player.dash.cooldownMs', nonNeg),
+        invulnMs: num(d.invulnMs, 'player.dash.invulnMs', nonNeg),
+      },
+    },
+    weapon: {
+      fireIntervalMs: num(w.fireIntervalMs, 'weapon.fireIntervalMs', pos),
+      bulletSpeed: num(w.bulletSpeed, 'weapon.bulletSpeed', pos),
+      bulletRange: num(w.bulletRange, 'weapon.bulletRange', pos),
+      bulletRadius: num(w.bulletRadius, 'weapon.bulletRadius', pos),
+      damage: num(w.damage, 'weapon.damage', { min: 1, int: true }),
+    },
+    enemies,
+    pickups: {
+      lifetimeMs: num(pk.lifetimeMs, 'pickups.lifetimeMs', pos),
+      radius: num(pk.radius, 'pickups.radius', pos),
+      magnetRadius: num(pk.magnetRadius, 'pickups.magnetRadius', nonNeg),
+      magnetSpeed: num(pk.magnetSpeed, 'pickups.magnetSpeed', nonNeg),
+    },
+    combo: {
+      windowMs: num(c.windowMs, 'combo.windowMs', pos),
+      killsPerStep: num(c.killsPerStep, 'combo.killsPerStep', { min: 1, int: true }),
+      maxMultiplier: num(c.maxMultiplier, 'combo.maxMultiplier', { min: 1, int: true }),
+    },
+    spawn: {
+      safeRadius: num(s.safeRadius, 'spawn.safeRadius', nonNeg),
+      telegraphMs: num(s.telegraphMs, 'spawn.telegraphMs', nonNeg),
+      edgeMargin: num(s.edgeMargin, 'spawn.edgeMargin', nonNeg),
+    },
+    scoring: {
+      noHitWaveBonus: num(sc.noHitWaveBonus, 'scoring.noHitWaveBonus', { min: 0, int: true }),
+    },
+    pools: {
+      playerBullets: num(pl.playerBullets, 'pools.playerBullets', { min: 1, int: true }),
+      enemyBullets: num(pl.enemyBullets, 'pools.enemyBullets', { min: 1, int: true }),
+      enemies: num(pl.enemies, 'pools.enemies', { min: 1, int: true }),
+      pickups: num(pl.pickups, 'pools.pickups', { min: 1, int: true }),
+    },
+  };
+}
+
+export function validateStages(raw: unknown): StagesData {
+  const o = obj(raw, 'stages');
+  const out: StagesData = {};
+  for (const [id, v] of Object.entries(o)) {
+    const path = `stages.${id}`;
+    const s = obj(v, path);
+    const r = obj(s.ranks, `${path}.ranks`);
+    const ranks = {
+      S: num(r.S, `${path}.ranks.S`, nonNeg),
+      A: num(r.A, `${path}.ranks.A`, nonNeg),
+      B: num(r.B, `${path}.ranks.B`, nonNeg),
+    };
+    if (!(ranks.S >= ranks.A && ranks.A >= ranks.B))
+      throw new DataError(`${path}.ranks: harus S >= A >= B`);
+    const waves = arr(s.waves, `${path}.waves`).map((wv, wi) => {
+      const wo = obj(wv, `${path}.waves[${wi}]`);
+      const spawns = arr(wo.spawns, `${path}.waves[${wi}].spawns`).map((g, gi) => {
+        const gp = `${path}.waves[${wi}].spawns[${gi}]`;
+        const go = obj(g, gp);
+        return {
+          enemy: oneOf(go.enemy, ENEMY_KINDS, `${gp}.enemy`),
+          count: num(go.count, `${gp}.count`, { min: 1, int: true }),
+          intervalMs: num(go.intervalMs, `${gp}.intervalMs`, nonNeg),
+          delayMs: num(go.delayMs, `${gp}.delayMs`, nonNeg),
+        };
+      });
+      if (spawns.length === 0) throw new DataError(`${path}.waves[${wi}].spawns: kosong`);
+      return {
+        maxDurationMs: num(wo.maxDurationMs, `${path}.waves[${wi}].maxDurationMs`, pos),
+        spawns,
+      };
+    });
+    if (waves.length === 0) throw new DataError(`${path}.waves: kosong`);
+    out[id] = {
+      name: typeof s.name === 'string' && s.name ? s.name : id,
+      seed: num(s.seed, `${path}.seed`, { int: true }),
+      ranks,
+      waveBreakMs: num(s.waveBreakMs, `${path}.waveBreakMs`, nonNeg),
+      advanceWhenRemainingFraction: num(
+        s.advanceWhenRemainingFraction,
+        `${path}.advanceWhenRemainingFraction`,
+        { min: 0, max: 1 },
+      ),
+      waves,
+    };
+  }
+  return out;
+}

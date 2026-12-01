@@ -1,5 +1,6 @@
 import * as Phaser from 'phaser';
-import { SceneKeys } from '../config/constants';
+import { Palette, SceneKeys } from '../config/constants';
+import { STAGE_ORDER, STAGES } from '../config/data';
 import type { Settings } from '../core/save/SaveData';
 import { services } from '../managers/services';
 import { addNote, addTitle, Button, buttonColumn } from '../ui/Button';
@@ -49,8 +50,6 @@ export class CharacterSelectScene extends Phaser.Scene {
   }
 }
 
-const WORLD1_STAGES = ['1-1', '1-2', '1-3'] as const;
-
 export class WorldMapScene extends Phaser.Scene {
   private characterId = 'neutrophil';
 
@@ -65,22 +64,34 @@ export class WorldMapScene extends Phaser.Scene {
   create(): void {
     addTitle(this, 'World 1 - Pembuluh Darah');
     const progress = services(this).save.current.progress;
-    WORLD1_STAGES.forEach((stageId, i) => {
-      const prev = WORLD1_STAGES[i - 1];
+    STAGE_ORDER.forEach((stageId, i) => {
+      const prev = STAGE_ORDER[i - 1];
       const open = i === 0 || (prev !== undefined && progress[prev]?.cleared === true);
-      const best = progress[stageId]?.bestScore;
-      const label = `${stageId}${open ? '' : ' (terkunci)'}${best ? `  skor ${best}` : ''}`;
+      const p = progress[stageId];
+      const y = 100 + i * 40;
       const b = new Button(
         this,
-        320,
-        110 + i * 32,
-        label,
+        200,
+        y,
+        open ? stageId : `${stageId} (terkunci)`,
         () => {
           if (open) this.scene.start(SceneKeys.Game, { stageId, characterId: this.characterId });
         },
-        { width: 200 },
+        { width: 130 },
       );
       if (!open) b.setAlpha(0.45);
+      const info = p?.bestRank
+        ? `rank ${p.bestRank} - skor ${p.bestScore}`
+        : p?.cleared
+          ? 'selesai'
+          : '';
+      this.add
+        .text(275, y, `${STAGES[stageId]!.name}\n${info}`, {
+          fontFamily: 'monospace',
+          fontSize: '9px',
+          color: open ? Palette.text : Palette.textDim,
+        })
+        .setOrigin(0, 0.5);
     });
     new Button(this, 320, 300, 'Kembali', () => this.scene.start(SceneKeys.CharacterSelect));
   }

@@ -1,3 +1,5 @@
+import type { Rank } from './save/SaveData';
+
 /**
  * Event bus bertipe tanpa dependensi Phaser (bisa diuji di Node).
  * Dipakai untuk komunikasi Game <-> HUD <-> overlay tanpa referensi langsung antar scene.
@@ -49,13 +51,21 @@ export interface RunResult {
   stageId: string;
   win: boolean;
   score: number;
+  rank: Rank | null;
+  bestCombo: number;
+  newBest: boolean;
 }
 
 /** Peta event game. Tambahkan event baru di sini agar tetap bertipe. */
 export type GameEvents = {
   'hud:hp': [hp: number, maxHp: number];
-  'hud:score': [score: number, combo: number];
+  'hud:shield': [active: boolean];
+  'hud:score': [score: number, combo: number, multiplier: number];
   'hud:wave': [wave: number, total: number];
+  /** Kesiapan dash 0..1 (1 = siap). */
+  'hud:dash': [ready: number];
+  /** Teks besar sementara di tengah layar (mis. "WAVE 2"). */
+  'hud:banner': [text: string];
   'game:pause': [];
   'game:resume': [];
   'game:over': [result: RunResult];

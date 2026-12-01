@@ -13,6 +13,19 @@ export interface SpikeReport {
   animations: SpikeAnimReport[];
 }
 
+/** Hook debug yang diimplementasikan scene Game (dipakai test e2e & playtest). */
+export interface GameDebug {
+  debugState(): Record<string, unknown>;
+  debugKillAll(): number;
+  debugSpawn(kind: string, count: number): number;
+  debugSetInvincible(v: boolean): void;
+  debugSkipWave(): void;
+  debugDamagePlayer(n: number): string;
+  debugSpawnPickup(kind: string): void;
+  debugTeleportPlayer(x: number, y: number): void;
+  endRun(win: boolean): void;
+}
+
 /**
  * Handle debug untuk test e2e (Playwright) & playtest oleh Claude Code.
  * Aktif di build dev, atau di build produksi bila URL memuat `?debug`.
@@ -25,6 +38,8 @@ export interface DebugApi {
   goto(sceneKey: string, data?: object): void;
   activeScenes(): string[];
   endRun(win: boolean): void;
+  /** Scene Game yang sedang aktif, atau null. */
+  play(): GameDebug | null;
 }
 
 declare global {
@@ -49,9 +64,11 @@ export function installDebugApi(game: Phaser.Game): void {
     },
     activeScenes: () => game.scene.getScenes(true).map((s) => s.scene.key),
     endRun(win) {
-      const g = game.scene.getScene('Game') as
-        (Phaser.Scene & { endRun?: (w: boolean) => void }) | null;
-      g?.endRun?.(win);
+      this.play()?.endRun(win);
+    },
+    play() {
+      const s = game.scene.getScene('Game');
+      return s && s.sys.isActive() ? (s as unknown as GameDebug) : null;
     },
   };
 }

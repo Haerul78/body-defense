@@ -1,0 +1,64 @@
+{
+  "player": {
+    "speed": 150,
+    "radius": 9,
+    "maxHp": 3,
+    "hitInvulnMs": 1000,
+    "dash": { "speed": 420, "durationMs": 150, "cooldownMs": 800, "invulnMs": 250 }
+  },
+  "weapon": {
+    "fireIntervalMs": 250,
+    "bulletSpeed": 360,
+    "bulletRange": 170,
+    "bulletRadius": 3,
+    "damage": 1
+  },
+  "enemies": {
+    "bacil": {
+      "behavior": "chase",
+      "hp": 2,
+      "speed": 45,
+      "radius": 8,
+      "score": 100,
+      "contactDamage": 1,
+      "drops": [
+        { "item": "sayur", "chance": 0.06 },
+        { "item": "barbel", "chance": 0.04 }
+      ]
+    },
+    "coccus": {
+      "behavior": "swarm",
+      "hp": 1,
+      "speed": 70,
+      "radius": 5,
+      "score": 50,
+      "contactDamage": 1,
+      "drops": [{ "item": "sayur", "chance": 0.03 }]
+    },
+    "influenza": {
+      "behavior": "ranged",
+      "hp": 3,
+      "speed": 38,
+      "radius": 9,
+      "score": 200,
+      "contactDamage": 1,
+      "drops": [
+        { "item": "sayur", "chance": 0.12 },
+        { "item": "barbel", "chance": 0.1 }
+      ],
+      "ranged": {
+        "preferredDistance": 120,
+        "fireIntervalMs": 2200,
+        "bulletSpeed": 110,
+        "bulletRadius": 3,
+        "bulletDamage": 1,
+        "bulletLifetimeMs": 3500
+      }
+    }
+  },
+  "pickups": { "lifetimeMs": 9000, "radius": 6, "magnetRadius": 40, "magnetSpeed": 160 },
+  "combo": { "windowMs": 2000, "killsPerStep": 3, "maxMultiplier": 5 },
+  "spawn": { "safeRadius": 90, "telegraphMs": 800, "edgeMargin": 14 },
+  "scoring": { "noHitWaveBonus": 500 },
+  "pools": { "playerBullets": 64, "enemyBullets": 96, "enemies": 200, "pickups": 24 }
+}

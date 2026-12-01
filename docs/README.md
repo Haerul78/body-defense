@@ -25,6 +25,7 @@ Keputusan tetap: **Phaser + TypeScript + Vite + Arcade Physics, 2D pixel art, we
 - [9. Technology Decision Record](09-technology-decision-record.md)
 - [ADDENDUM A — Revisi Phase 2 (atas tinjauan pengguna)](10-addendum-a.md)
 - [Laporan Phase A (Foundation)](11-phase-a-report.md)
+- [Laporan Phase B (Core Gameplay)](12-phase-b-report.md)
 
 
 ---

@@ -1,5 +1,6 @@
 import * as Phaser from 'phaser';
 import { Palette, SceneKeys } from '../config/constants';
+import { generatePlaceholderTextures } from '../gfx/placeholders';
 
 /**
  * Memuat asset global. Phase A belum punya asset final; asset per organ akan dimuat
@@ -29,6 +30,7 @@ export class PreloadScene extends Phaser.Scene {
   }
 
   create(): void {
+    generatePlaceholderTextures(this);
     this.scene.start(SceneKeys.Title);
   }
 }
