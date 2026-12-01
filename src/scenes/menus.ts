@@ -1,11 +1,14 @@
 import * as Phaser from 'phaser';
-import { Palette, SceneKeys } from '../config/constants';
+import { SceneKeys } from '../config/constants';
 import { STAGE_ORDER, STAGES } from '../config/data';
 import type { Settings } from '../core/save/SaveData';
 import { services } from '../managers/services';
-import { addNote, addTitle, Button, buttonColumn } from '../ui/Button';
+import { SPRITES } from '../assets/manifest';
+import { animKey } from '../managers/AnimationRegistry';
+import { addNote, addPanel, addTitle, Button, buttonColumn } from '../ui/Button';
+import { TextColor, textStyle } from '../ui/theme';
 
-/** Scene menu placeholder Phase A. Tampilan final (UI kit pixel art) dibuat di Phase F. */
+/** Scene menu. UI kit: Kenney Pixel UI (CC0) diwarnai ulang + font Press Start 2P (OFL). */
 
 export class TitleScene extends Phaser.Scene {
   constructor() {
@@ -13,8 +16,16 @@ export class TitleScene extends Phaser.Scene {
   }
 
   create(): void {
-    addTitle(this, 'BODY DEFENSE', 80);
-    addNote(this, 'Phase A - placeholder', 104);
+    addTitle(this, 'BODY DEFENSE', 64);
+    addNote(this, 'Pertahankan tubuh dari infeksi', 88);
+    // Dekorasi: musuh World 1 beranimasi idle.
+    [SPRITES.bacil, SPRITES.coccus, SPRITES.influenza].forEach((key, i) => {
+      this.add
+        .sprite(240 + i * 80, 122, key, '0')
+        .setScale(2)
+        .play({ key: animKey(key, 'idle'), delay: i * 120 });
+    });
+    addPanel(this, 320, 224, 184, import.meta.env.DEV ? 132 : 104);
     const items: [string, () => void][] = [
       ['Main', () => this.scene.start(SceneKeys.CharacterSelect)],
       ['Ensiklopedia', () => this.scene.start(SceneKeys.Codex)],
@@ -22,7 +33,7 @@ export class TitleScene extends Phaser.Scene {
     ];
     if (import.meta.env.DEV)
       items.push(['Asset Preview', () => this.scene.start(SceneKeys.AssetPreview)]);
-    buttonColumn(this, 160, items);
+    buttonColumn(this, 182, items);
   }
 }
 
@@ -44,7 +55,7 @@ export class CharacterSelectScene extends Phaser.Scene {
       const b = new Button(this, 320, 110 + i * 32, open ? label : `${label} (terkunci)`, () => {
         if (open) this.scene.start(SceneKeys.WorldMap, { characterId: id });
       });
-      if (!open) b.setAlpha(0.45);
+      if (!open) b.setEnabled(false);
     });
     new Button(this, 320, 300, 'Kembali', () => this.scene.start(SceneKeys.Title));
   }
@@ -79,18 +90,19 @@ export class WorldMapScene extends Phaser.Scene {
         },
         { width: 130 },
       );
-      if (!open) b.setAlpha(0.45);
+      if (!open) b.setEnabled(false);
       const info = p?.bestRank
         ? `rank ${p.bestRank} - skor ${p.bestScore}`
         : p?.cleared
           ? 'selesai'
           : '';
       this.add
-        .text(275, y, `${STAGES[stageId]!.name}\n${info}`, {
-          fontFamily: 'monospace',
-          fontSize: '9px',
-          color: open ? Palette.text : Palette.textDim,
-        })
+        .text(
+          275,
+          y,
+          `${STAGES[stageId]!.name}\n${info}`,
+          textStyle(8, open ? TextColor.body : TextColor.muted, { lineSpacing: 4 }),
+        )
         .setOrigin(0, 0.5);
     });
     new Button(this, 320, 300, 'Kembali', () => this.scene.start(SceneKeys.CharacterSelect));
@@ -169,9 +181,7 @@ export class SettingsScene extends Phaser.Scene {
     ];
     actions.forEach(([dec, inc], i) => {
       const y = 90 + i * 30;
-      rows.push(
-        this.add.text(200, y, '', { fontFamily: 'monospace', fontSize: '12px' }).setOrigin(0, 0.5),
-      );
+      rows.push(this.add.text(190, y, '', textStyle(8, TextColor.body)).setOrigin(0, 0.5));
       new Button(this, 420, y, '-', dec, { width: 24 });
       new Button(this, 452, y, '+', inc, { width: 24 });
     });

@@ -1,9 +1,10 @@
 import type * as Phaser from 'phaser';
-import type { EnemyKind, PickupKind } from '../core/data/schema';
+import { SPRITES } from '../assets/manifest';
+import type { PickupKind } from '../core/data/schema';
 
 /**
- * Tekstur placeholder Phase B (digambar saat runtime). Diganti atlas pixel art final di Phase C
- * tanpa mengubah kode entity — cukup ganti key di sini.
+ * Tekstur placeholder Phase B (digambar saat runtime) untuk asset yang belum diproduksi.
+ * Asset final menggantikan key di sini tanpa mengubah kode entity (musuh: sudah final).
  * Warna mengikuti kode faksi art direction §4.3.
  */
 export const TEX = {
@@ -12,10 +13,8 @@ export const TEX = {
   bullet: 'ph_bullet',
   enemyBullet: 'ph_enemy_bullet',
   telegraph: 'ph_telegraph',
-  enemy: { bacil: 'ph_bacil', coccus: 'ph_coccus', influenza: 'ph_influenza' } satisfies Record<
-    EnemyKind,
-    string
-  >,
+  /** Musuh sudah memakai sprite final (Phase C pilot). */
+  enemy: SPRITES,
   pickup: { sayur: 'ph_sayur', barbel: 'ph_barbel' } satisfies Record<PickupKind, string>,
 } as const;
 
@@ -51,26 +50,6 @@ export function generatePlaceholderTextures(scene: Phaser.Scene): void {
   });
   bake(TEX.telegraph, 24, 24, () => {
     g.lineStyle(2, 0xff6b6b).strokeCircle(12, 12, 10);
-  });
-  // Bakteri: hijau limau. Basil = kapsul.
-  bake(TEX.enemy.bacil, 20, 20, () => {
-    g.fillStyle(OUTLINE).fillRoundedRect(1, 4, 18, 12, 6);
-    g.fillStyle(0x91db69).fillRoundedRect(2, 5, 16, 10, 5);
-    g.fillStyle(0x1e6f50).fillCircle(13, 10, 2);
-  });
-  bake(TEX.enemy.coccus, 12, 12, () => {
-    g.fillStyle(OUTLINE).fillCircle(6, 6, 6);
-    g.fillStyle(0xcddf6c).fillCircle(6, 6, 5);
-  });
-  // Virus: magenta dengan duri.
-  bake(TEX.enemy.influenza, 22, 22, () => {
-    g.fillStyle(0xc32454);
-    for (let i = 0; i < 8; i++) {
-      const a = (i / 8) * Math.PI * 2;
-      g.fillCircle(11 + Math.cos(a) * 9, 11 + Math.sin(a) * 9, 2);
-    }
-    g.fillStyle(OUTLINE).fillCircle(11, 11, 8);
-    g.fillStyle(0xf04f78).fillCircle(11, 11, 7);
   });
   bake(TEX.pickup.sayur, 12, 12, () => {
     g.fillStyle(OUTLINE).fillRoundedRect(0, 0, 12, 12, 3);

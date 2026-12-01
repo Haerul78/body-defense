@@ -1,41 +1,61 @@
 {
   "assets": {
     "enemy_bacil": {
-      "status": "previewed",
+      "status": "integrated",
       "hash": "517cf16385161c0d",
       "qcAt": "2026-12-01T10:47:28.979Z",
       "errors": 0,
       "warnings": 0,
       "previewedAt": "2026-12-01T10:50:40.609Z",
-      "preview": "art-source/ui/preview/pilot-preview.png + AssetPreview in-engine"
+      "preview": "art-source/ui/preview/pilot-preview.png + AssetPreview in-engine",
+      "approvedAt": "2026-12-01T10:53:23.933Z",
+      "approvedBy": "pengguna (chat)",
+      "note": "Disetujui pengguna di chat 2026-12-01 setelah pratinjau pilot",
+      "integratedAt": "2026-12-01T10:53:24.063Z"
     },
     "enemy_coccus": {
-      "status": "previewed",
+      "status": "integrated",
       "hash": "f06323de8af9ff29",
       "qcAt": "2026-12-01T10:47:28.990Z",
       "errors": 0,
       "warnings": 0,
       "previewedAt": "2026-12-01T10:50:40.610Z",
-      "preview": "art-source/ui/preview/pilot-preview.png + AssetPreview in-engine"
+      "preview": "art-source/ui/preview/pilot-preview.png + AssetPreview in-engine",
+      "approvedAt": "2026-12-01T10:53:23.933Z",
+      "approvedBy": "pengguna (chat)",
+      "note": "Disetujui pengguna di chat 2026-12-01 setelah pratinjau pilot",
+      "integratedAt": "2026-12-01T10:53:24.063Z"
     },
     "enemy_influenza": {
-      "status": "previewed",
+      "status": "integrated",
       "hash": "4ed45867e0c69275",
       "qcAt": "2026-12-01T10:47:29.007Z",
       "errors": 0,
       "warnings": 0,
       "previewedAt": "2026-12-01T10:50:40.610Z",
-      "preview": "art-source/ui/preview/pilot-preview.png + AssetPreview in-engine"
+      "preview": "art-source/ui/preview/pilot-preview.png + AssetPreview in-engine",
+      "approvedAt": "2026-12-01T10:53:23.933Z",
+      "approvedBy": "pengguna (chat)",
+      "note": "Disetujui pengguna di chat 2026-12-01 setelah pratinjau pilot",
+      "integratedAt": "2026-12-01T10:53:24.063Z"
     },
     "ui_kit": {
-      "status": "previewed",
+      "status": "integrated",
       "previewedAt": "2026-12-01T10:50:40.610Z",
       "qc": "palet R64 OK (Q5)",
-      "preview": "art-source/ui/preview/pilot-preview.png"
+      "preview": "art-source/ui/preview/pilot-preview.png",
+      "approvedAt": "2026-12-01T10:53:23.933Z",
+      "approvedBy": "pengguna (chat)",
+      "note": "Disetujui pengguna di chat 2026-12-01 setelah pratinjau pilot",
+      "integratedAt": "2026-12-01T10:53:24.063Z"
     },
     "font_press_start_2p": {
-      "status": "previewed",
-      "previewedAt": "2026-12-01T10:50:40.610Z"
+      "status": "integrated",
+      "previewedAt": "2026-12-01T10:50:40.610Z",
+      "approvedAt": "2026-12-01T10:53:23.933Z",
+      "approvedBy": "pengguna (chat)",
+      "note": "Disetujui pengguna di chat 2026-12-01 setelah pratinjau pilot",
+      "integratedAt": "2026-12-01T10:53:24.063Z"
     }
   }
 }

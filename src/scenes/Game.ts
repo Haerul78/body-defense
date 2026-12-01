@@ -1,5 +1,5 @@
 import * as Phaser from 'phaser';
-import { Palette, SceneKeys } from '../config/constants';
+import { SceneKeys } from '../config/constants';
 import { GAMEPLAY, STAGES } from '../config/data';
 import {
   betterRank,
@@ -18,6 +18,8 @@ import { Bullet } from '../entities/Bullet';
 import { Enemy, type EnemyContext } from '../entities/Enemy';
 import { Pickup } from '../entities/Pickup';
 import { TEX } from '../gfx/placeholders';
+import { TextColor, textStyle } from '../ui/theme';
+import { animKey } from '../managers/AnimationRegistry';
 import { InputManager, type Action, type VirtualInput } from '../managers/InputManager';
 import { services } from '../managers/services';
 
@@ -58,6 +60,8 @@ export class GameScene extends Phaser.Scene implements GameDebug {
   private enemies!: Group;
   private pickups!: Group;
   private telegraphs!: Phaser.GameObjects.Group;
+  /** Sprite efek kematian ter-pool (musuh langsung kembali ke pool; animasinya diputar di sini). */
+  private deathFx!: Phaser.GameObjects.Group;
 
   private arena!: Rect;
   private aim = new Phaser.Math.Vector2(1, 0);
@@ -152,6 +156,12 @@ export class GameScene extends Phaser.Scene implements GameDebug {
       maxSize: g.pools.pickups,
     });
     this.telegraphs = this.add.group({ defaultKey: TEX.telegraph, maxSize: 64 });
+    this.deathFx = this.add.group({
+      classType: Phaser.GameObjects.Sprite,
+      defaultKey: TEX.enemy.bacil,
+      defaultFrame: '0',
+      maxSize: 48,
+    });
 
     this.physics.add.overlap(this.playerBullets, this.enemies, (b, e) =>
       this.onBulletHitsEnemy(b as Bullet, e as Enemy),
@@ -173,12 +183,8 @@ export class GameScene extends Phaser.Scene implements GameDebug {
       .text(
         width / 2,
         height - 4,
-        `${this.stageId} ${this.stage.name}  |  WASD  mouse  Space=dash  Esc`,
-        {
-          fontFamily: 'monospace',
-          fontSize: '8px',
-          color: Palette.textDim,
-        },
+        `${this.stageId} ${this.stage.name} | WASD mouse Space Esc`,
+        textStyle(8, TextColor.muted),
       )
       .setOrigin(0.5, 1)
       .setDepth(10);
@@ -296,9 +302,21 @@ export class GameScene extends Phaser.Scene implements GameDebug {
     this.defeatedKinds.add(e.kind);
     const drop = rollDrop(this.rng, e.def.drops);
     const { x, y } = e;
+    this.playDeathFx(e);
     e.kill();
     if (drop) this.spawnPickup(drop, x, y);
     this.emitScore();
+  }
+
+  private playDeathFx(e: Enemy): void {
+    const fx = this.deathFx.get(e.x, e.y) as Phaser.GameObjects.Sprite | null;
+    if (!fx) return;
+    const tex = TEX.enemy[e.kind];
+    fx.setTexture(tex, '0').setActive(true).setVisible(true).setDepth(2).setFlipX(e.flipX);
+    fx.play(animKey(tex, 'death'));
+    fx.once(Phaser.Animations.Events.ANIMATION_COMPLETE, () =>
+      fx.setActive(false).setVisible(false),
+    );
   }
 
   private enemyShoot(e: Enemy, dx: number, dy: number, now: number): void {

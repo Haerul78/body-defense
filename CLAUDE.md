@@ -25,6 +25,8 @@ Resolusi logis 640×360, `pixelArt: true`, `Scale.FIT`.
 | E2E + spike                   | `npm run test:e2e`                                          |
 | Cek tool CLI pipeline         | `npm run doctor` (`-- --json` untuk mesin)                  |
 | Konversi .pxo → JSON Aseprite | `npm run asset:export -- <file.pxo> --png <sheet.png>`      |
+| Buat sprite musuh prosedural  | `npm run asset:sprites` (lalu `npm run asset:qc -- --all`)  |
+| Setujui/integrasikan asset    | `node tools/assets/integrate.ts approve <id> \| integrate`  |
 
 ## Aturan kerja
 
@@ -35,7 +37,7 @@ Resolusi logis 640×360, `pixelArt: true`, `Scale.FIT`.
 - Animasi didaftarkan lewat `registerAsepriteAnimations` → key `<texture>_<tag>`.
 - Debug/test API: `window.__BD__` (dev, atau `?debug` di build produksi); saat bermain `window.__BD__.play()` memberi `debugState()`, `debugSpawn`, `debugSkipWave`, dll.
 - Jangan menambah dependency, membuat akun, memakai layanan AI berbayar, push, atau membuat repo GitHub tanpa persetujuan pengguna.
-- Asset hanya masuk `public/assets/` setelah status `approved` (siklus QC di addendum A.4).
+- Asset hanya masuk `public/assets/` setelah status `approved` (siklus QC di addendum A.4); persetujuan hanya dari pengguna di chat. Asset final terdaftar di `src/assets/manifest.ts`; kredit di `CREDITS.md`.
 
 ## Skill project
 

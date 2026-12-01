@@ -1,6 +1,8 @@
 import * as Phaser from 'phaser';
+import { FACES_MOVEMENT } from '../assets/manifest';
 import type { EnemyDef, EnemyKind } from '../core/data/schema';
 import { TEX } from '../gfx/placeholders';
+import { animKey } from '../managers/AnimationRegistry';
 
 export interface EnemyContext {
   now: number;
@@ -31,7 +33,9 @@ export class Enemy extends Phaser.Physics.Arcade.Sprite {
     this.def = def;
     this.hp = def.hp;
     this.phase = phase;
-    this.setTexture(TEX.enemy[kind]);
+    const tex = TEX.enemy[kind];
+    // Frame '0' dulu: tanpa frame, atlas memakai __BASE (seluruh sheet) sehingga ukuran body salah.
+    this.setTexture(tex, '0');
     this.enableBody(true, x, y, true, true);
     const body = this.body as Phaser.Physics.Arcade.Body;
     body.setCircle(def.radius, this.width / 2 - def.radius, this.height / 2 - def.radius);
@@ -40,6 +44,9 @@ export class Enemy extends Phaser.Physics.Arcade.Sprite {
     this.clearTint();
     this.setAlpha(1);
     this.setDepth(2);
+    this.setFlipX(false);
+    this.anims.chain(); // kosongkan antrean chain dari pemakaian pool sebelumnya
+    this.play(animKey(tex, 'spawn')).chain(animKey(tex, 'move'));
     this.nextShotAt =
       now + (def.ranged ? def.ranged.fireIntervalMs * (0.5 + phase / (Math.PI * 4)) : 0);
     return this;
@@ -95,9 +102,11 @@ export class Enemy extends Phaser.Physics.Arcade.Sprite {
       }
     }
     this.setVelocity(ux * speed, uy * speed);
+    if (FACES_MOVEMENT.has(this.kind) && Math.abs(ux) > 0.2) this.setFlipX(ux < 0);
   }
 
   kill(): void {
+    this.anims.stop();
     this.disableBody(true, true);
   }
 }

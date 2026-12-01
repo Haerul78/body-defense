@@ -1,8 +1,9 @@
 import * as Phaser from 'phaser';
-import { Palette, SceneKeys } from '../config/constants';
+import { SceneKeys } from '../config/constants';
 import type { RunResult } from '../core/EventBus';
 import { services } from '../managers/services';
-import { addNote, addTitle, Button } from '../ui/Button';
+import { addNote, addPanel, addTitle, Button } from '../ui/Button';
+import { TextColor, textStyle } from '../ui/theme';
 
 /** HUD berjalan paralel dengan Game dan hanya mendengar EventBus (§6.3). */
 export class HUDScene extends Phaser.Scene {
@@ -11,16 +12,14 @@ export class HUDScene extends Phaser.Scene {
   }
 
   create(): void {
-    const style = { fontFamily: 'monospace', fontSize: '10px', color: Palette.text };
+    const style = textStyle(8, TextColor.body);
     const hearts = this.add.graphics().setDepth(1);
     const score = this.add.text(620, 20, '', style).setOrigin(1, 0);
-    const comboText = this.add
-      .text(620, 33, '', { ...style, color: Palette.accent })
-      .setOrigin(1, 0);
+    const comboText = this.add.text(620, 32, '', textStyle(8, TextColor.accent)).setOrigin(1, 0);
     const wave = this.add.text(320, 20, '', style).setOrigin(0.5, 0);
     const dashBar = this.add.graphics();
     const banner = this.add
-      .text(320, 150, '', { fontFamily: 'monospace', fontSize: '18px', color: Palette.text })
+      .text(320, 150, '', textStyle(16, TextColor.body))
       .setOrigin(0.5)
       .setAlpha(0)
       .setDepth(5);
@@ -91,18 +90,19 @@ export class PauseScene extends Phaser.Scene {
   create(): void {
     const { width, height } = this.scale;
     this.add.rectangle(width / 2, height / 2, width, height, 0x000000, 0.6);
-    addTitle(this, 'Jeda', 110);
+    addPanel(this, 320, 182, 200, 150);
+    addTitle(this, 'JEDA', 128);
     const resume = (): void => {
       services(this).events.emit('game:resume');
       this.scene.resume(SceneKeys.Game);
       this.scene.stop();
     };
-    new Button(this, 320, 160, 'Lanjutkan', resume);
-    new Button(this, 320, 190, 'Ulangi', () => {
+    new Button(this, 320, 164, 'Lanjutkan', resume);
+    new Button(this, 320, 194, 'Ulangi', () => {
       this.scene.stop(SceneKeys.Game);
       this.scene.start(SceneKeys.Game, this.data_);
     });
-    new Button(this, 320, 220, 'Ke Peta', () => {
+    new Button(this, 320, 224, 'Ke Peta', () => {
       this.scene.stop(SceneKeys.Game);
       this.scene.start(SceneKeys.WorldMap, { characterId: this.data_.characterId });
     });
@@ -125,19 +125,23 @@ export class ResultScene extends Phaser.Scene {
 
   create(): void {
     const r = this.result;
-    addTitle(this, r.win ? 'Organ Pulih!' : 'Infeksi Menyebar...', 80);
-    addNote(this, `Stage ${r.stageId}  -  Skor ${r.score}`, 110);
+    addPanel(this, 320, 176, 360, 248);
+    addTitle(this, r.win ? 'ORGAN PULIH!' : 'INFEKSI MENYEBAR', 76).setColor(
+      r.win ? TextColor.accent : TextColor.danger,
+    );
+    addNote(this, `Stage ${r.stageId}   Skor ${r.score}`, 104);
     if (r.rank) {
       this.add
-        .text(320, 140, `RANK ${r.rank}`, {
-          fontFamily: 'monospace',
-          fontSize: '22px',
-          color: r.rank === 'S' ? '#fbff86' : Palette.accent,
-        })
+        .text(
+          320,
+          136,
+          `RANK ${r.rank}`,
+          textStyle(24, r.rank === 'S' ? TextColor.gold : TextColor.accent),
+        )
         .setOrigin(0.5);
     }
-    addNote(this, `Combo terbaik ${r.bestCombo}${r.newBest ? '   - REKOR BARU!' : ''}`, 166);
-    addNote(this, 'Fakta kesehatan tampil di sini (Phase F).', 184);
+    addNote(this, `Combo terbaik ${r.bestCombo}${r.newBest ? '  REKOR BARU!' : ''}`, 166);
+    addNote(this, 'Fakta kesehatan tampil di sini (Phase F)', 184);
     new Button(this, 320, 225, 'Ulangi', () =>
       this.scene.start(SceneKeys.Game, { stageId: r.stageId, characterId: this.characterId }),
     );

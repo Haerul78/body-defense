@@ -1,4 +1,5 @@
 import * as Phaser from 'phaser';
+import { FONT_FAMILY } from '../assets/manifest';
 import { Palette, SceneKeys } from '../config/constants';
 import { registerAsepriteAnimations } from '../managers/AnimationRegistry';
 import { setSpikeReport, type SpikeAnimReport } from '../debug';
@@ -42,7 +43,7 @@ const UI_KEYS = [
   'ui_button_disabled',
   'ui_panel',
 ];
-const FONT = 'PressStart2P';
+const FONT = FONT_FAMILY;
 
 /**
  * Pratinjau asset in-engine (preview tingkat 3, addendum A.4) memakai loader yang sama dengan game.

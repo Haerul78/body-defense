@@ -1,0 +1,19 @@
+# Kredit & lisensi pihak ketiga
+
+Sumber kebenaran: `docs/assets/ledger.json`. Berkas ini dirangkum dari ledger tersebut.
+
+## Kode
+
+- **Phaser 4.2.1** — Phaser Studio Inc., lisensi MIT.
+- Skill resmi Phaser (referensi pengembangan, tidak ikut build) — MIT, `docs/vendor/phaser-skills/`.
+
+## Grafis
+
+- **UI (tombol & panel)** — _Pixel UI Pack_ oleh Kenney Vleugels / [Kenney](https://www.kenney.nl), **CC0 1.0**; diwarnai ulang ke palet Resurrect 64.
+- **Palet Resurrect 64** — Kerrie Lake ([Lospec](https://lospec.com/palette-list/resurrect-64)).
+- **Sprite musuh (basil, kokus, virus influenza)** — karya orisinal project, dibuat prosedural oleh `tools/sprites/generate.ts`.
+
+## Font
+
+- **Press Start 2P** — Copyright 2012 The Press Start 2P Project Authors, **SIL Open Font License 1.1**.
+  Teks lisensi lengkap disertakan di `public/assets/fonts/PressStart2P-OFL.txt` (ikut terdistribusi bersama build).

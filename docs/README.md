@@ -27,6 +27,7 @@ Keputusan tetap: **Phaser + TypeScript + Vite + Arcade Physics, 2D pixel art, we
 - [Laporan Phase A (Foundation)](11-phase-a-report.md)
 - [Laporan Phase B (Core Gameplay)](12-phase-b-report.md)
 - [Riset generator sprite pixel gratis](13-free-sprite-tools.md)
+- [Laporan Phase C (pilot gratis)](14-phase-c-pilot-report.md)
 
 
 ---
