@@ -63,12 +63,14 @@ sekali (diuji dengan tembus 0 dan 1). Granula tetap hancur saat mengenai boss.
 
 ## Batch 2 — Audio (2026-12-02)
 
-Status: **dipratinjau, menunggu persetujuan pengguna.** Audio belum ada di `public/assets/`.
+Status: **disetujui pengguna di chat dan diintegrasikan** (`public/assets/audio/`, 58 file, identik dengan
+versi yang dipratinjau).
 
 ### Cara mendengar
-Jalankan `npm run dev`, buka `http://localhost:5173/?audio=preview`. Layar judul punya tombol
-**Dengar Audio** (tiap bunyi dan lagu satu per satu), dan audio juga berbunyi saat bermain. Browser baru
-mengeluarkan suara setelah klik pertama.
+Audio berbunyi di game biasa (`npm run dev` → `http://localhost:5173`) setelah klik pertama. Untuk menilai
+render baru yang belum disetujui, buka `?audio=preview`: audio dimuat dari `art-source/` dan layar judul
+menampilkan **Dengar Audio** (tiap bunyi dan lagu satu per satu). Setelah merender ulang
+(`npm run asset:audio`), minta persetujuan lagi sebelum `integrate`.
 
 ### Yang dibuat
 | Bagian | Isi | File |
@@ -94,15 +96,22 @@ Karena itu bagian yang berbunyi (tanpa keheningan di ujung) diulang sampai ≥ 3
 berguna untuk menyetarakan antar bunyi, tetapi bukan pengukuran LUFS baku untuk file sependek itu.
 
 ### Pemeriksaan
-- `npm run check` lulus; 98 unit test.
-- `npm run test:e2e`: 56/56 lulus (5 di antaranya audio: muat, pemicu, pergantian musik tanpa menumpuk,
-  volume 0, dan tanpa mode pratinjau tidak ada audio yang dimuat). FPS 150 musuh 58,0.
+- `npm run check` lulus; 98 unit test. Test yang merender tiga lagu diberi batas 30 detik (butuh 6,5 detik
+  saat mesin sibuk, melewati batas bawaan 5 detik).
+- e2e: 57 test. Test audio lulus 60/60 saat diulang 10×. Satu test audio sempat gagal karena balapan:
+  browser membuka kunci audio 30–155 ms setelah klik pertama; test sekarang menunggunya.
+- Build produksi (`vite preview`): 29 bunyi termuat, musik judul berbunyi, tanpa error. Unduhan penuh
+  3,68 MB (target < 10 MB); folder `dist` 6,5 MB karena berisi dua format.
+- **Run e2e penuh dengan audio aktif:**
+  - 56/57 (2,9 menit, FPS 58,5), satu-satunya kegagalan adalah balapan di atas;
+  - setelah test diperbaiki, mesin sedang sibuk: 49/57 lalu 53/57 (6,4–7,3 menit, FPS 48–54). Yang gagal
+    pemeriksaan waktu & FPS, daftarnya berganti. **Belum ada run penuh bersih dengan kode test terakhir.**
+- Apakah audio menurunkan FPS: diukur bergantian 4× di kondisi yang sama, audio aktif 54,3 vs mati 54,5
+  (rata-rata). Tidak terlihat pengaruhnya.
 
 ### Belum diuji / terbuka
-- **Kualitas bunyi belum dinilai.** Pemeriksaan otomatis tidak bisa menilai enak tidaknya didengar.
+- Ulangi satu run e2e penuh saat komputer tidak sibuk.
 - Belum diuji di Safari (jalur M4A) dan di perangkat dengan speaker kecil.
-- Setelah disetujui: `integrate.ts approve audio_sfx audio_music` → `integrate`, ubah `AUDIO_INTEGRATED`
-  menjadi `true`, dan catat di `CREDITS.md`.
 
 ## Sisa Phase F
 Ensiklopedia · Memori Imun · navigasi menu dengan keyboard & gamepad · bahasa

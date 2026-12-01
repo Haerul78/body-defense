@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { bootGame, clickButton, collectErrors, waitForScene } from './helpers';
 
-/** Phase F batch 2: pemicu SFX & musik. Memakai `?audio=preview` (audio dari art-source). */
+/** Phase F batch 2: pemuatan audio serta pemicu SFX & musik. */
 
 const PREVIEW = '/?audio=preview';
 
@@ -32,10 +32,15 @@ const playingMusic = (page: Page) =>
       .map((s) => s.key),
   );
 
+/** Browser membuka kunci audio beberapa puluh ms setelah klik pertama; bunyi sebelum itu hilang. */
+const audioUnlocked = (page: Page) =>
+  page.waitForFunction(() => !(window.__BD__!.game.sound as unknown as { locked: boolean }).locked);
+
 /** Klik pertama membuka kunci audio browser, sekaligus masuk ke stage lewat menu. */
 async function enterStageByClicking(page: Page): Promise<void> {
   await clickButton(page, 'Title', 'Main');
   await waitForScene(page, 'CharacterSelect');
+  await audioUnlocked(page);
   await clickButton(page, 'CharacterSelect', 'Neutrofil');
   await waitForScene(page, 'WorldMap');
   await clickButton(page, 'WorldMap', '1-1');
@@ -44,18 +49,32 @@ async function enterStageByClicking(page: Page): Promise<void> {
   await page.evaluate(() => window.__BD__!.play()!.debugSetInvincible(true));
 }
 
-test('tanpa mode pratinjau, audio yang belum disetujui tidak dimuat dan game tetap jalan', async ({
+/** URL file audio yang diminta browser selama halaman dimuat. */
+function audioRequests(page: Page): string[] {
+  const urls: string[] = [];
+  page.on('request', (r) => {
+    if (/\.(ogg|m4a)(\?|$)/.test(r.url())) urls.push(new URL(r.url()).pathname);
+  });
+  return urls;
+}
+
+test('game biasa memuat audio final, satu format per bunyi, bukan dari art-source', async ({
   page,
 }) => {
   const errors = collectErrors(page);
-  const requests: string[] = [];
-  page.on('request', (r) => /\.(ogg|m4a)(\?|$)/.test(r.url()) && requests.push(r.url()));
+  const requests = audioRequests(page);
   await bootGame(page);
-  await enterStageByClicking(page);
-  await page.waitForTimeout(500);
-  expect(requests).toEqual([]);
-  expect((await audio(page)).log).toEqual([]);
+  expect(requests).toHaveLength(29);
+  expect(requests.every((u) => u.startsWith('/assets/audio/') && u.endsWith('.ogg'))).toBe(true);
+  expect(await page.evaluate(() => window.__BD__!.game.cache.audio.getKeys().length)).toBe(29);
   expect(errors).toEqual([]);
+});
+
+test('mode pratinjau memuat audio dari art-source', async ({ page }) => {
+  const requests = audioRequests(page);
+  await bootGame(page, PREVIEW);
+  expect(requests).toHaveLength(29);
+  expect(requests.every((u) => u.startsWith('/art-source/audio/'))).toBe(true);
 });
 
 test('semua bunyi termuat dan bisa dibaca browser', async ({ page }) => {
@@ -63,6 +82,7 @@ test('semua bunyi termuat dan bisa dibaca browser', async ({ page }) => {
   await bootGame(page, PREVIEW);
   await clickButton(page, 'Title', 'Dengar Audio');
   await waitForScene(page, 'AssetPreview');
+  await audioUnlocked(page);
   const loaded = await page.evaluate(() => window.__BD__!.game.cache.audio.getKeys().length);
   expect(loaded).toBe(29);
   const before = (await audio(page)).log.length;
@@ -79,7 +99,7 @@ test('semua bunyi termuat dan bisa dibaca browser', async ({ page }) => {
 
 test('musik mengikuti layar, dan aksi di game membunyikan SFX-nya', async ({ page }) => {
   const errors = collectErrors(page);
-  await bootGame(page, PREVIEW);
+  await bootGame(page);
   expect((await audio(page)).music).toBe('music_title');
   await enterStageByClicking(page);
   expect((await audio(page)).music).toBe('music_world1');
@@ -116,7 +136,7 @@ test('musik mengikuti layar, dan aksi di game membunyikan SFX-nya', async ({ pag
 
 test('boss: musik berganti dan tiap serangan punya telegraf bunyi', async ({ page }) => {
   const errors = collectErrors(page);
-  await bootGame(page, PREVIEW);
+  await bootGame(page);
   await clickButton(page, 'Title', 'Tes Boss');
   await waitForScene(page, 'HUD');
   await page.waitForFunction(() => window.__BD__?.play() != null);
@@ -130,7 +150,7 @@ test('boss: musik berganti dan tiap serangan punya telegraf bunyi', async ({ pag
 });
 
 test('volume SFX 0: tidak ada SFX yang diputar', async ({ page }) => {
-  await bootGame(page, PREVIEW);
+  await bootGame(page);
   await page.evaluate(() => {
     const a = window.__BD__!.game.registry.get('audio') as {
       setVolumes(m: number, s: number): void;

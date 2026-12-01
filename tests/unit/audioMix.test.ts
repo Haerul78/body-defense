@@ -39,7 +39,8 @@ describe('generator', () => {
       expect(seconds, id).toBeLessThanOrEqual(180);
       expect(renderSong(id).length, id).toBe(Math.round(seconds * SR));
     }
-  });
+    // Merender ±200 detik audio: lewat dari batas bawaan 5 detik bila mesin sibuk.
+  }, 30_000);
 
   it('bar melodi yang tidak berjumlah 16 langkah ditolak', () => {
     expect(() => parseBar('C4:8 D4:4')).toThrow(/16 langkah/);

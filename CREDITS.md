@@ -16,6 +16,10 @@ Sumber kebenaran: `docs/assets/ledger.json`. Berkas ini dirangkum dari ledger te
 - **Tileset & peta pembuluh darah, sel darah merah** — karya orisinal project, dibuat oleh `tools/tiles/generate-tiles.ts`.
 - **Sprite boss Koloni Sepsis** — karya orisinal project, dibuat oleh `tools/sprites/generate-boss.ts`.
 
+## Audio
+
+- **Efek suara (26) dan musik (judul, World 1, boss)** — karya orisinal project: disintesis oleh kode di `tools/audio/` tanpa sampel, AI audio, atau asset pihak ketiga; di-encode dengan ffmpeg.
+
 ## Font
 
 - **Press Start 2P** — Copyright 2012 The Press Start 2P Project Authors, **SIL Open Font License 1.1**.

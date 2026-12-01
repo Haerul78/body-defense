@@ -11,7 +11,7 @@
       "approvedAt": "2026-12-01T10:53:23.933Z",
       "approvedBy": "pengguna (chat)",
       "note": "Disetujui pengguna di chat 2026-12-01 setelah pratinjau pilot",
-      "integratedAt": "2026-12-01T15:51:49.960Z"
+      "integratedAt": "2026-12-01T18:40:35.307Z"
     },
     "enemy_coccus": {
       "status": "integrated",
@@ -24,7 +24,7 @@
       "approvedAt": "2026-12-01T10:53:23.933Z",
       "approvedBy": "pengguna (chat)",
       "note": "Disetujui pengguna di chat 2026-12-01 setelah pratinjau pilot",
-      "integratedAt": "2026-12-01T15:51:49.960Z"
+      "integratedAt": "2026-12-01T18:40:35.307Z"
     },
     "enemy_influenza": {
       "status": "integrated",
@@ -37,7 +37,7 @@
       "approvedAt": "2026-12-01T10:53:23.933Z",
       "approvedBy": "pengguna (chat)",
       "note": "Disetujui pengguna di chat 2026-12-01 setelah pratinjau pilot",
-      "integratedAt": "2026-12-01T15:51:49.960Z"
+      "integratedAt": "2026-12-01T18:40:35.307Z"
     },
     "ui_kit": {
       "status": "integrated",
@@ -47,7 +47,7 @@
       "approvedAt": "2026-12-01T10:53:23.933Z",
       "approvedBy": "pengguna (chat)",
       "note": "Disetujui pengguna di chat 2026-12-01 setelah pratinjau pilot",
-      "integratedAt": "2026-12-01T15:51:49.960Z"
+      "integratedAt": "2026-12-01T18:40:35.307Z"
     },
     "font_press_start_2p": {
       "status": "integrated",
@@ -55,7 +55,7 @@
       "approvedAt": "2026-12-01T10:53:23.933Z",
       "approvedBy": "pengguna (chat)",
       "note": "Disetujui pengguna di chat 2026-12-01 setelah pratinjau pilot",
-      "integratedAt": "2026-12-01T15:51:49.960Z"
+      "integratedAt": "2026-12-01T18:40:35.307Z"
     },
     "char_neutrophil": {
       "status": "integrated",
@@ -68,7 +68,7 @@
       "approvedAt": "2026-12-01T14:53:41.395Z",
       "approvedBy": "pengguna (chat)",
       "note": "Disetujui pengguna di chat setelah pratinjau sandbox batch 2",
-      "integratedAt": "2026-12-01T15:51:49.960Z"
+      "integratedAt": "2026-12-01T18:40:35.307Z"
     },
     "char_neutrophil_eye": {
       "status": "integrated",
@@ -81,7 +81,7 @@
       "approvedAt": "2026-12-01T14:53:41.395Z",
       "approvedBy": "pengguna (chat)",
       "note": "Disetujui pengguna di chat setelah pratinjau sandbox batch 2",
-      "integratedAt": "2026-12-01T15:51:49.960Z"
+      "integratedAt": "2026-12-01T18:40:35.307Z"
     },
     "proj_player": {
       "status": "integrated",
@@ -94,7 +94,7 @@
       "approvedAt": "2026-12-01T14:53:41.395Z",
       "approvedBy": "pengguna (chat)",
       "note": "Disetujui pengguna di chat setelah pratinjau sandbox batch 2",
-      "integratedAt": "2026-12-01T15:51:49.960Z"
+      "integratedAt": "2026-12-01T18:40:35.307Z"
     },
     "proj_enemy": {
       "status": "integrated",
@@ -107,7 +107,7 @@
       "approvedAt": "2026-12-01T14:53:41.395Z",
       "approvedBy": "pengguna (chat)",
       "note": "Disetujui pengguna di chat setelah pratinjau sandbox batch 2",
-      "integratedAt": "2026-12-01T15:51:49.960Z"
+      "integratedAt": "2026-12-01T18:40:35.307Z"
     },
     "pickup_sayur": {
       "status": "integrated",
@@ -120,7 +120,7 @@
       "approvedAt": "2026-12-01T14:53:41.395Z",
       "approvedBy": "pengguna (chat)",
       "note": "Disetujui pengguna di chat setelah pratinjau sandbox batch 2",
-      "integratedAt": "2026-12-01T15:51:49.960Z"
+      "integratedAt": "2026-12-01T18:40:35.307Z"
     },
     "pickup_barbel": {
       "status": "integrated",
@@ -133,7 +133,7 @@
       "approvedAt": "2026-12-01T14:53:41.395Z",
       "approvedBy": "pengguna (chat)",
       "note": "Disetujui pengguna di chat setelah pratinjau sandbox batch 2",
-      "integratedAt": "2026-12-01T15:51:49.960Z"
+      "integratedAt": "2026-12-01T18:40:35.307Z"
     },
     "fx_telegraph": {
       "status": "integrated",
@@ -146,7 +146,7 @@
       "approvedAt": "2026-12-01T14:53:41.395Z",
       "approvedBy": "pengguna (chat)",
       "note": "Disetujui pengguna di chat setelah pratinjau sandbox batch 2",
-      "integratedAt": "2026-12-01T15:51:49.960Z"
+      "integratedAt": "2026-12-01T18:40:35.307Z"
     },
     "tiles_world1_vessel": {
       "status": "integrated",
@@ -159,7 +159,7 @@
       "approvedAt": "2026-12-01T15:10:49.181Z",
       "approvedBy": "pengguna (chat)",
       "note": "Disetujui pengguna di chat setelah pratinjau lantai (batch 3)",
-      "integratedAt": "2026-12-01T15:51:49.960Z"
+      "integratedAt": "2026-12-01T18:40:35.307Z"
     },
     "deco_rbc": {
       "status": "integrated",
@@ -172,7 +172,7 @@
       "approvedAt": "2026-12-01T15:10:49.181Z",
       "approvedBy": "pengguna (chat)",
       "note": "Disetujui pengguna di chat setelah pratinjau lantai (batch 3)",
-      "integratedAt": "2026-12-01T15:51:49.960Z"
+      "integratedAt": "2026-12-01T18:40:35.307Z"
     },
     "boss_sepsis": {
       "status": "integrated",
@@ -185,25 +185,33 @@
       "approvedAt": "2026-12-01T15:51:49.809Z",
       "approvedBy": "pengguna (chat)",
       "note": "Disetujui pengguna di chat setelah pratinjau boss (Phase E)",
-      "integratedAt": "2026-12-01T15:51:49.960Z"
+      "integratedAt": "2026-12-01T18:40:35.307Z"
     },
     "audio_sfx": {
-      "status": "previewed",
+      "status": "integrated",
       "hash": "aae9b99f324da0c5",
-      "qcAt": "2026-12-01T18:37:19.801Z",
+      "qcAt": "2026-12-01T18:40:25.444Z",
       "errors": 0,
       "warnings": 0,
       "previewedAt": "2026-12-02T02:00:00.000Z",
-      "preview": "?audio=preview -> Title \"Dengar Audio\" (AssetPreview mode audio)"
+      "preview": "?audio=preview -> Title \"Dengar Audio\" (AssetPreview mode audio)",
+      "approvedAt": "2026-12-01T18:40:35.177Z",
+      "approvedBy": "pengguna (chat)",
+      "note": "Disetujui pengguna di chat setelah pratinjau audio (Phase F batch 2)",
+      "integratedAt": "2026-12-01T18:40:35.307Z"
     },
     "audio_music": {
-      "status": "previewed",
+      "status": "integrated",
       "hash": "acd5147bac17b298",
-      "qcAt": "2026-12-01T18:37:26.533Z",
+      "qcAt": "2026-12-01T18:40:31.036Z",
       "errors": 0,
       "warnings": 3,
       "previewedAt": "2026-12-02T02:00:00.000Z",
-      "preview": "?audio=preview -> Title \"Dengar Audio\" (AssetPreview mode audio)"
+      "preview": "?audio=preview -> Title \"Dengar Audio\" (AssetPreview mode audio)",
+      "approvedAt": "2026-12-01T18:40:35.177Z",
+      "approvedBy": "pengguna (chat)",
+      "note": "Disetujui pengguna di chat setelah pratinjau audio (Phase F batch 2)",
+      "integratedAt": "2026-12-01T18:40:35.307Z"
     }
   }
 }
