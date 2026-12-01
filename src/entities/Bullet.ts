@@ -25,6 +25,7 @@ export class Bullet extends Phaser.Physics.Arcade.Sprite {
     const body = this.body as Phaser.Physics.Arcade.Body;
     body.setCircle(o.radius, this.width / 2 - o.radius, this.height / 2 - o.radius);
     body.setAllowGravity(false);
+    this.setDepth(2);
     this.speed = o.speed;
     this.damage = o.damage;
     this.travelled = 0;

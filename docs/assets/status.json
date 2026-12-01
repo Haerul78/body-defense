@@ -3,7 +3,7 @@
     "enemy_bacil": {
       "status": "integrated",
       "hash": "517cf16385161c0d",
-      "qcAt": "2026-12-01T14:59:03.623Z",
+      "qcAt": "2026-12-01T15:11:34.425Z",
       "errors": 0,
       "warnings": 0,
       "previewedAt": "2026-12-01T10:50:40.609Z",
@@ -11,12 +11,12 @@
       "approvedAt": "2026-12-01T10:53:23.933Z",
       "approvedBy": "pengguna (chat)",
       "note": "Disetujui pengguna di chat 2026-12-01 setelah pratinjau pilot",
-      "integratedAt": "2026-12-01T14:53:41.604Z"
+      "integratedAt": "2026-12-01T15:10:49.388Z"
     },
     "enemy_coccus": {
       "status": "integrated",
       "hash": "f06323de8af9ff29",
-      "qcAt": "2026-12-01T14:59:03.641Z",
+      "qcAt": "2026-12-01T15:11:34.447Z",
       "errors": 0,
       "warnings": 0,
       "previewedAt": "2026-12-01T10:50:40.610Z",
@@ -24,12 +24,12 @@
       "approvedAt": "2026-12-01T10:53:23.933Z",
       "approvedBy": "pengguna (chat)",
       "note": "Disetujui pengguna di chat 2026-12-01 setelah pratinjau pilot",
-      "integratedAt": "2026-12-01T14:53:41.604Z"
+      "integratedAt": "2026-12-01T15:10:49.388Z"
     },
     "enemy_influenza": {
       "status": "integrated",
       "hash": "4ed45867e0c69275",
-      "qcAt": "2026-12-01T14:59:03.663Z",
+      "qcAt": "2026-12-01T15:11:34.473Z",
       "errors": 0,
       "warnings": 0,
       "previewedAt": "2026-12-01T10:50:40.610Z",
@@ -37,7 +37,7 @@
       "approvedAt": "2026-12-01T10:53:23.933Z",
       "approvedBy": "pengguna (chat)",
       "note": "Disetujui pengguna di chat 2026-12-01 setelah pratinjau pilot",
-      "integratedAt": "2026-12-01T14:53:41.604Z"
+      "integratedAt": "2026-12-01T15:10:49.388Z"
     },
     "ui_kit": {
       "status": "integrated",
@@ -47,7 +47,7 @@
       "approvedAt": "2026-12-01T10:53:23.933Z",
       "approvedBy": "pengguna (chat)",
       "note": "Disetujui pengguna di chat 2026-12-01 setelah pratinjau pilot",
-      "integratedAt": "2026-12-01T14:53:41.604Z"
+      "integratedAt": "2026-12-01T15:10:49.388Z"
     },
     "font_press_start_2p": {
       "status": "integrated",
@@ -55,12 +55,12 @@
       "approvedAt": "2026-12-01T10:53:23.933Z",
       "approvedBy": "pengguna (chat)",
       "note": "Disetujui pengguna di chat 2026-12-01 setelah pratinjau pilot",
-      "integratedAt": "2026-12-01T14:53:41.604Z"
+      "integratedAt": "2026-12-01T15:10:49.388Z"
     },
     "char_neutrophil": {
       "status": "integrated",
       "hash": "fba2c102b37e7c1c",
-      "qcAt": "2026-12-01T14:59:03.581Z",
+      "qcAt": "2026-12-01T15:11:34.370Z",
       "errors": 0,
       "warnings": 0,
       "previewedAt": "2026-12-01T14:36:06.394Z",
@@ -68,12 +68,12 @@
       "approvedAt": "2026-12-01T14:53:41.395Z",
       "approvedBy": "pengguna (chat)",
       "note": "Disetujui pengguna di chat setelah pratinjau sandbox batch 2",
-      "integratedAt": "2026-12-01T14:53:41.604Z"
+      "integratedAt": "2026-12-01T15:10:49.388Z"
     },
     "char_neutrophil_eye": {
       "status": "integrated",
       "hash": "1485e334fd29cfbb",
-      "qcAt": "2026-12-01T14:59:03.596Z",
+      "qcAt": "2026-12-01T15:11:34.386Z",
       "errors": 0,
       "warnings": 0,
       "previewedAt": "2026-12-01T14:36:06.396Z",
@@ -81,12 +81,12 @@
       "approvedAt": "2026-12-01T14:53:41.395Z",
       "approvedBy": "pengguna (chat)",
       "note": "Disetujui pengguna di chat setelah pratinjau sandbox batch 2",
-      "integratedAt": "2026-12-01T14:53:41.604Z"
+      "integratedAt": "2026-12-01T15:10:49.388Z"
     },
     "proj_player": {
       "status": "integrated",
       "hash": "62d20f2c8d8d0087",
-      "qcAt": "2026-12-01T14:59:03.719Z",
+      "qcAt": "2026-12-01T15:11:34.537Z",
       "errors": 0,
       "warnings": 0,
       "previewedAt": "2026-12-01T14:36:06.396Z",
@@ -94,12 +94,12 @@
       "approvedAt": "2026-12-01T14:53:41.395Z",
       "approvedBy": "pengguna (chat)",
       "note": "Disetujui pengguna di chat setelah pratinjau sandbox batch 2",
-      "integratedAt": "2026-12-01T14:53:41.604Z"
+      "integratedAt": "2026-12-01T15:10:49.388Z"
     },
     "proj_enemy": {
       "status": "integrated",
       "hash": "8f495258105e1ecf",
-      "qcAt": "2026-12-01T14:59:03.709Z",
+      "qcAt": "2026-12-01T15:11:34.526Z",
       "errors": 0,
       "warnings": 0,
       "previewedAt": "2026-12-01T14:36:06.396Z",
@@ -107,12 +107,12 @@
       "approvedAt": "2026-12-01T14:53:41.395Z",
       "approvedBy": "pengguna (chat)",
       "note": "Disetujui pengguna di chat setelah pratinjau sandbox batch 2",
-      "integratedAt": "2026-12-01T14:53:41.604Z"
+      "integratedAt": "2026-12-01T15:10:49.388Z"
     },
     "pickup_sayur": {
       "status": "integrated",
       "hash": "2ed0abcdddbf07b7",
-      "qcAt": "2026-12-01T14:59:03.700Z",
+      "qcAt": "2026-12-01T15:11:34.516Z",
       "errors": 0,
       "warnings": 0,
       "previewedAt": "2026-12-01T14:36:06.396Z",
@@ -120,12 +120,12 @@
       "approvedAt": "2026-12-01T14:53:41.395Z",
       "approvedBy": "pengguna (chat)",
       "note": "Disetujui pengguna di chat setelah pratinjau sandbox batch 2",
-      "integratedAt": "2026-12-01T14:53:41.604Z"
+      "integratedAt": "2026-12-01T15:10:49.388Z"
     },
     "pickup_barbel": {
       "status": "integrated",
       "hash": "f412086de5592027",
-      "qcAt": "2026-12-01T14:59:03.688Z",
+      "qcAt": "2026-12-01T15:11:34.503Z",
       "errors": 0,
       "warnings": 0,
       "previewedAt": "2026-12-01T14:36:06.396Z",
@@ -133,12 +133,12 @@
       "approvedAt": "2026-12-01T14:53:41.395Z",
       "approvedBy": "pengguna (chat)",
       "note": "Disetujui pengguna di chat setelah pratinjau sandbox batch 2",
-      "integratedAt": "2026-12-01T14:53:41.604Z"
+      "integratedAt": "2026-12-01T15:10:49.388Z"
     },
     "fx_telegraph": {
       "status": "integrated",
       "hash": "7bf696cd6c154d3b",
-      "qcAt": "2026-12-01T14:59:03.677Z",
+      "qcAt": "2026-12-01T15:11:34.488Z",
       "errors": 0,
       "warnings": 0,
       "previewedAt": "2026-12-01T14:36:06.396Z",
@@ -146,25 +146,33 @@
       "approvedAt": "2026-12-01T14:53:41.395Z",
       "approvedBy": "pengguna (chat)",
       "note": "Disetujui pengguna di chat setelah pratinjau sandbox batch 2",
-      "integratedAt": "2026-12-01T14:53:41.604Z"
+      "integratedAt": "2026-12-01T15:10:49.388Z"
     },
     "tiles_world1_vessel": {
-      "status": "previewed",
+      "status": "integrated",
       "hash": "8d761ddff5fca949",
-      "qcAt": "2026-12-01T15:02:10.977Z",
+      "qcAt": "2026-12-01T15:11:35.085Z",
       "errors": 0,
       "warnings": 0,
       "previewedAt": "2026-12-01T15:03:20.923Z",
-      "preview": "art-source/preview/floor-preview.png + AssetPreview mode floor"
+      "preview": "art-source/preview/floor-preview.png + AssetPreview mode floor",
+      "approvedAt": "2026-12-01T15:10:49.181Z",
+      "approvedBy": "pengguna (chat)",
+      "note": "Disetujui pengguna di chat setelah pratinjau lantai (batch 3)",
+      "integratedAt": "2026-12-01T15:10:49.388Z"
     },
     "deco_rbc": {
-      "status": "previewed",
+      "status": "integrated",
       "hash": "36ef7ee60511f891",
-      "qcAt": "2026-12-01T15:02:11.250Z",
+      "qcAt": "2026-12-01T15:11:34.399Z",
       "errors": 0,
       "warnings": 0,
       "previewedAt": "2026-12-01T15:03:20.924Z",
-      "preview": "art-source/preview/floor-preview.png + AssetPreview mode floor"
+      "preview": "art-source/preview/floor-preview.png + AssetPreview mode floor",
+      "approvedAt": "2026-12-01T15:10:49.181Z",
+      "approvedBy": "pengguna (chat)",
+      "note": "Disetujui pengguna di chat setelah pratinjau lantai (batch 3)",
+      "integratedAt": "2026-12-01T15:10:49.388Z"
     }
   }
 }

@@ -1,5 +1,5 @@
 import * as Phaser from 'phaser';
-import { PICKUPS, PLAYER, PROJECTILES, SPRITES, TELEGRAPH } from '../assets/manifest';
+import { PICKUPS, PLAYER, PROJECTILES, SPRITES, TELEGRAPH, VESSEL_ARENA } from '../assets/manifest';
 import { SceneKeys } from '../config/constants';
 import { GAMEPLAY, STAGES } from '../config/data';
 import {
@@ -23,6 +23,7 @@ import { TextColor, textStyle } from '../ui/theme';
 import { animKey } from '../managers/AnimationRegistry';
 import { InputManager, type Action, type VirtualInput } from '../managers/InputManager';
 import { services } from '../managers/services';
+import { createVesselArena } from '../world/vesselArena';
 
 export interface GameSceneData {
   stageId?: string;
@@ -33,6 +34,8 @@ export interface GameSceneData {
 
 const ARENA_MARGIN = 16;
 const END_DELAY_MS = 900;
+/** Petunjuk kontrol di bawah layar memudar agar tidak menimpa dinding sepanjang permainan. */
+const HINT_VISIBLE_MS = 6000;
 
 type Group = Phaser.Physics.Arcade.Group;
 
@@ -122,9 +125,7 @@ export class GameScene extends Phaser.Scene implements GameDebug {
       height: height - ARENA_MARGIN * 2,
     };
     this.cameras.main.setBackgroundColor(0x2a0d14);
-    this.add
-      .rectangle(width / 2, height / 2, this.arena.width, this.arena.height, 0x3d1220)
-      .setStrokeStyle(2, 0x7a2a3a);
+    createVesselArena(this, VESSEL_ARENA);
     this.physics.world.setBounds(this.arena.x, this.arena.y, this.arena.width, this.arena.height);
 
     this.health = new Health(g.player.maxHp, g.player.hitInvulnMs);
@@ -201,15 +202,17 @@ export class GameScene extends Phaser.Scene implements GameDebug {
 
     this.inputs = new InputManager(this);
 
-    this.add
+    const hint = this.add
       .text(
         width / 2,
         height - 4,
         `${this.stageId} ${this.stage.name} | WASD mouse Space Esc`,
-        textStyle(8, TextColor.muted),
+        textStyle(8, TextColor.body),
       )
       .setOrigin(0.5, 1)
+      .setStroke('#2e222f', 3)
       .setDepth(10);
+    this.tweens.add({ targets: hint, alpha: 0, delay: HINT_VISIBLE_MS, duration: 600 });
 
     this.scene.launch(SceneKeys.HUD);
     this.time.delayedCall(0, () => this.pushHud());

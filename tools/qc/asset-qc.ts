@@ -47,7 +47,7 @@ interface Check {
   detail: string;
 }
 
-const ORGAN_BG = '3d1220';
+const ORGAN_BG = '45293f'; // warna dasar lantai World 1 (tileset tiles_world1_vessel)
 
 function luminance(hex: string): number {
   const [r, g, b] = hexToRgb(hex).map((c) => {
@@ -376,13 +376,7 @@ function qcAsset(id: string): { checks: Check[]; hash: string } {
     const body = n ? lum / n : 0;
     const bg = luminance(ORGAN_BG);
     const ratio = (Math.max(body, bg) + 0.05) / (Math.min(body, bg) + 0.05);
-    add(
-      'Q13',
-      'Kontras vs latar pembuluh darah',
-      ratio >= 3,
-      'WARN',
-      `rasio ${ratio.toFixed(2)}:1`,
-    );
+    add('Q13', 'Kontras vs lantai World 1', ratio >= 3, 'WARN', `rasio ${ratio.toFixed(2)}:1`);
   } else {
     add('Q8', 'Pivot & jitter idle', false, 'ERROR', 'tag idle tidak ada');
   }

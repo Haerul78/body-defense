@@ -3,7 +3,7 @@
 Top-down twin-stick shooter pixel art bertema sistem imun — remake web dari tugas besar PBO (Java Swing).
 Stack: Phaser 4.2.1 · TypeScript 6.0 · Vite 8 · Arcade Physics.
 
-Status: **Phase C (pilot gratis)** — World 1 bisa dimainkan; musuh, pemain, peluru, item, dan UI sudah memakai pixel art final; lantai arena masih polos. Lihat [docs/14-phase-c-pilot-report.md](docs/14-phase-c-pilot-report.md).
+Status: **Phase C (pilot gratis)** — World 1 bisa dimainkan; musuh, pemain, peluru, item, lantai pembuluh darah, dan UI sudah memakai pixel art final. Lihat [docs/14-phase-c-pilot-report.md](docs/14-phase-c-pilot-report.md).
 
 ## Menjalankan
 

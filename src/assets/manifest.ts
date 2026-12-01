@@ -24,6 +24,13 @@ export const PICKUPS = {
 
 export const TELEGRAPH = 'fx_telegraph';
 
+/** Arena World 1: peta Tiled, tileset, dan sel darah merah dekoratif. */
+export const VESSEL_ARENA = {
+  map: 'map_world1_vessel',
+  tiles: 'tiles_world1_vessel',
+  rbc: 'deco_rbc',
+} as const;
+
 /** Tag animasi yang diputar berulang; tag lain diputar sekali. */
 export const LOOP_TAGS: readonly string[] = ['idle', 'move', 'fly', 'pulse'];
 
@@ -52,12 +59,15 @@ export const ALL_SHEETS: readonly string[] = [
   ...Object.values(PROJECTILES),
   ...Object.values(PICKUPS),
   TELEGRAPH,
+  VESSEL_ARENA.rbc,
 ];
 
 export function loadCoreAssets(load: Phaser.Loader.LoaderPlugin): void {
   for (const key of ALL_SHEETS) {
     load.aseprite(key, `assets/sprites/${key}.png`, `assets/sprites/${key}.json`);
   }
+  load.image(VESSEL_ARENA.tiles, `assets/tiles/${VESSEL_ARENA.tiles}.png`);
+  load.tilemapTiledJSON(VESSEL_ARENA.map, `assets/tiles/${VESSEL_ARENA.tiles}.tmj`);
   for (const key of Object.values(UI)) load.image(key, `assets/ui/${key}.png`);
   load.font(FONT_FAMILY, 'assets/fonts/PressStart2P-Regular.ttf', 'truetype');
 }

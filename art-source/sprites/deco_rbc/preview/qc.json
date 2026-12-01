@@ -82,7 +82,7 @@
     },
     {
       "gate": "Q13",
-      "name": "Kontras vs latar pembuluh darah",
+      "name": "Kontras vs lantai World 1",
       "level": "SKIP",
       "detail": "Hiasan latar tanpa tabrakan: sengaja tanpa outline dan berkontras rendah (dicek terbalik oleh tileset-qc T9); siluet berubah karena berguling."
     },

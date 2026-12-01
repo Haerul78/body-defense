@@ -152,3 +152,71 @@ test('peta Tiled World 1 termuat di Phaser tanpa error (acceptance A.4)', async 
   expect(layers).toEqual(['floor@0', 'walls@0', 'wall_bottom@8']);
   expect(errors).toEqual([]);
 });
+
+/** Ringkasan objek latar di scene Game. */
+const arenaInfo = (page: Page) =>
+  page.evaluate(() => {
+    const scene = window.__BD__!.game.scene.getScene('Game')!;
+    type Obj = {
+      type: string;
+      active: boolean;
+      depth: number;
+      x: number;
+      y: number;
+      texture?: { key: string };
+      layer?: { name: string };
+    };
+    const list = scene.children.list as unknown as Obj[];
+    const of = (key: string) => list.filter((c) => c.texture?.key === key);
+    return {
+      layers: list.filter((c) => c.type === 'TilemapLayer').map((c) => `${c.layer!.name}@${c.y}`),
+      layerDepth: Math.max(...list.filter((c) => c.type === 'TilemapLayer').map((c) => c.depth)),
+      rbcX: of('deco_rbc').map((c) => c.x),
+      rbcDepth: Math.max(...of('deco_rbc').map((c) => c.depth)),
+      bulletDepths: of('proj_player')
+        .filter((c) => c.active)
+        .map((c) => c.depth),
+      updateListeners: scene.events.listenerCount('update'),
+    };
+  });
+
+test('lantai di scene Game: tilemap, urutan gambar, hanyut berhenti saat pause', async ({
+  page,
+}) => {
+  const errors = collectErrors(page);
+  await start(page);
+  await input(page, { fire: true });
+  await expect.poll(async () => (await arenaInfo(page)).bulletDepths.length).toBeGreaterThan(0);
+  const a = await arenaInfo(page);
+  expect(a.layers).toEqual(['floor@0', 'walls@0', 'wall_bottom@8']);
+  expect(a.rbcX.length).toBe(14);
+  // Peluru harus di atas dinding dan hiasan.
+  for (const d of a.bulletDepths) expect(d).toBeGreaterThan(Math.max(a.layerDepth, a.rbcDepth));
+
+  await page.waitForTimeout(300);
+  expect((await arenaInfo(page)).rbcX).not.toEqual(a.rbcX);
+
+  await page.keyboard.press('Escape');
+  await waitForScene(page, 'Pause');
+  const paused = (await arenaInfo(page)).rbcX;
+  await page.waitForTimeout(400);
+  expect((await arenaInfo(page)).rbcX).toEqual(paused);
+  expect(errors).toEqual([]);
+});
+
+test('mengulang stage berkali-kali tidak menumpuk listener latar', async ({ page }) => {
+  const errors = collectErrors(page);
+  await start(page);
+  const first = (await arenaInfo(page)).updateListeners;
+  for (let i = 0; i < 4; i++) {
+    await page.evaluate(() => window.__BD__!.goto('Title'));
+    await waitForScene(page, 'Title');
+    await page.evaluate(() => window.__BD__!.goto('Game', { stageId: '1-1' }));
+    await waitForScene(page, 'HUD');
+  }
+  await page.waitForTimeout(200);
+  const after = await arenaInfo(page);
+  expect(after.updateListeners).toBe(first);
+  expect(after.rbcX.length).toBe(14);
+  expect(errors).toEqual([]);
+});

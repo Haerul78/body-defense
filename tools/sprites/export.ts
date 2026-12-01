@@ -16,7 +16,7 @@ export interface ExportFrame {
 }
 
 const CHECKER = ['3e3546', '2e222f'];
-const ORGAN_BG = '3d1220'; // latar arena pembuluh darah
+const ORGAN_BG = '45293f'; // warna dasar lantai World 1
 
 export function exportSprite(
   id: string,

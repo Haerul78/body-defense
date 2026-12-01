@@ -58,7 +58,7 @@ Pratinjau: `AssetPreview` mode `sandbox` (`PILOT_PROPS`), gambar `art-source/pre
 
 Sisa visual placeholder: lantai arena masih persegi polos.
 
-## Batch 3: lantai pembuluh darah (status: previewed, menunggu persetujuan)
+## Batch 3: lantai pembuluh darah (status: integrated, disetujui pengguna)
 | Item | Isi |
 |---|---|
 | `tiles_world1_vessel` | 16 tile 16x16 (4 lantai, 2 varian per sisi dinding, 4 sudut) + peta Tiled 40x23, 3 layer. Dinding bawah memakai `offsety` 8 px agar tepat di batas arena (y 344) tanpa mengubah gameplay |
@@ -69,3 +69,13 @@ Sisa visual placeholder: lantai arena masih persegi polos.
 | Catatan | Aturan autotile tidak dibuat: bentuk arena tetap (persegi), tata letak dihasilkan generator |
 
 Pratinjau: `art-source/preview/floor-preview.png`. e2e memverifikasi peta Tiled termuat tanpa error.
+
+### Integrasi batch 3
+- Scene Game memakai `createVesselArena` (fungsi yang sama dengan pratinjau); persegi polos dihapus. Batas fisika arena tidak berubah.
+- Perbaikan: peluru tidak punya depth sehingga akan tergambar di bawah sel darah merah → `Bullet.fire` memberi depth 2 (dicek e2e).
+- Petunjuk kontrol di bawah layar memudar setelah 6 detik.
+- QC aktor kini dibandingkan dengan warna lantai yang dipakai game (`45293f`): semua ≥ 3:1 (terendah `fx_telegraph` 3,12:1).
+- Verifikasi: 61 unit test, 25 e2e (termasuk urutan gambar, hanyut berhenti saat pause, tidak ada listener menumpuk setelah stage diulang), 0 error konsol. FPS 150 musuh diukur sendirian 3×: 57,7 / 57,7 / 57,7 (sebelum lantai: 58,3 / 57,5 / 58,2; target 📐 ≥ 58 sedikit belum tercapai, ditinjau di Phase G).
+- Cuplikan: `art-source/preview/ingame-floor.png`.
+
+Semua visual gameplay World 1 kini pixel art final; tidak ada lagi placeholder gambar.
