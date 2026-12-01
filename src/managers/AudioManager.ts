@@ -1,76 +1,125 @@
-import type * as Phaser from 'phaser';
+import * as Phaser from 'phaser';
+import {
+  MUSIC_VOLUME,
+  SFX,
+  SfxThrottle,
+  type MusicKey,
+  type SfxKey,
+  type SfxMix,
+} from '../core/audioMix';
 
-export interface SfxOptions {
-  /** Batas instance bersamaan untuk key yang sama (mencegah "tembok suara"). */
-  maxInstances?: number;
-  /** Variasi pitch acak dalam cent (±). */
-  detuneRange?: number;
-  /** Stereo pan -1..1 (tidak berpengaruh di iOS Safari). */
-  pan?: number;
+const LOG_LIMIT = 200;
+const FADE_MS = 600;
+
+type Sound = Phaser.Sound.WebAudioSound;
+
+interface Fade {
+  sound: Sound;
+  from: number;
+  to: number;
+  elapsed: number;
+  duration: number;
 }
 
 /**
  * Pembungkus Phaser Sound Manager: bus musik/SFX, batas instance, crossfade musik.
- * Aman dipanggil walau asset audio belum ada (key tidak dikenal diabaikan dengan warning sekali).
+ * Aman dipanggil walau asset audio tidak dimuat (belum disetujui / belum diintegrasikan).
+ * Crossfade memakai event `step` game, bukan tween scene, agar tidak terputus saat scene
+ * berganti atau dijeda.
  */
 export class AudioManager {
   private musicVolume = 0.7;
   private sfxVolume = 0.8;
-  private music: Phaser.Sound.BaseSound | null = null;
-  private warned = new Set<string>();
+  private music: Sound | null = null;
+  /** Musik yang diminta; diputar setelah audio dibuka oleh input pertama (aturan browser). */
+  private wanted: MusicKey | null = null;
+  private fades: Fade[] = [];
+  private readonly throttle = new SfxThrottle();
+  /** Bunyi yang benar-benar diputar (debug & test). */
+  readonly log: string[] = [];
 
-  constructor(private readonly game: Phaser.Game) {}
+  constructor(private readonly game: Phaser.Game) {
+    game.events.on(Phaser.Core.Events.STEP, (_time: number, delta: number) => this.step(delta));
+    game.sound.once(Phaser.Sound.Events.UNLOCKED, () => this.startMusic(FADE_MS));
+  }
+
+  /** Musik yang sedang diminta, atau null. */
+  get currentMusic(): MusicKey | null {
+    return this.wanted;
+  }
 
   setVolumes(music: number, sfx: number): void {
     this.musicVolume = music;
     this.sfxVolume = sfx;
-    if (this.music && 'setVolume' in this.music) {
-      (this.music as Phaser.Sound.WebAudioSound).setVolume(music);
-    }
+    const target = this.musicTarget();
+    const fade = this.fades.find((f) => f.sound === this.music);
+    if (fade) fade.to = target;
+    else this.music?.setVolume(target);
   }
 
-  private exists(key: string): boolean {
-    if (this.game.cache.audio.exists(key)) return true;
-    if (!this.warned.has(key)) {
-      this.warned.add(key);
-      console.warn(`[audio] key belum dimuat: ${key}`);
-    }
-    return false;
-  }
-
-  playSfx(key: string, opts: SfxOptions = {}): void {
-    if (this.sfxVolume <= 0 || !this.exists(key)) return;
+  playSfx(key: SfxKey, pan = 0): void {
+    if (this.sfxVolume <= 0 || this.game.sound.locked || !this.game.cache.audio.exists(key)) return;
+    const mix: SfxMix = SFX[key];
+    if (!this.throttle.tryPlay(key, performance.now(), mix.minGapMs)) return;
     const playing = this.game.sound.getAll(key).filter((s) => s.isPlaying).length;
-    if (playing >= (opts.maxInstances ?? 4)) return;
-    const range = opts.detuneRange ?? 50;
+    if (playing >= (mix.maxInstances ?? 4)) return;
+    const detune = mix.detune ?? 0;
     this.game.sound.play(key, {
-      volume: this.sfxVolume,
-      detune: (Math.random() * 2 - 1) * range,
-      pan: opts.pan ?? 0,
+      volume: this.sfxVolume * mix.volume,
+      detune: (Math.random() * 2 - 1) * detune,
+      pan,
+    });
+    this.record(key);
+  }
+
+  playMusic(key: MusicKey, fadeMs = FADE_MS): void {
+    if (this.wanted === key) return;
+    this.fadeOutCurrent(fadeMs);
+    this.wanted = key;
+    this.startMusic(fadeMs);
+  }
+
+  stopMusic(fadeMs = FADE_MS): void {
+    this.wanted = null;
+    this.fadeOutCurrent(fadeMs);
+  }
+
+  private musicTarget(): number {
+    return this.musicVolume * MUSIC_VOLUME;
+  }
+
+  private startMusic(fadeMs: number): void {
+    const key = this.wanted;
+    if (!key || this.music || this.game.sound.locked || !this.game.cache.audio.exists(key)) return;
+    const next = this.game.sound.add(key, { loop: true, volume: 0 }) as Sound;
+    next.play();
+    this.music = next;
+    this.fades.push({ sound: next, from: 0, to: this.musicTarget(), elapsed: 0, duration: fadeMs });
+    this.record(key);
+  }
+
+  private fadeOutCurrent(fadeMs: number): void {
+    const old = this.music;
+    if (!old) return;
+    this.music = null;
+    this.fades = this.fades.filter((f) => f.sound !== old);
+    this.fades.push({ sound: old, from: old.volume, to: 0, elapsed: 0, duration: fadeMs });
+  }
+
+  private step(delta: number): void {
+    if (this.fades.length === 0) return;
+    this.fades = this.fades.filter((f) => {
+      f.elapsed += delta;
+      const k = f.duration <= 0 ? 1 : Math.min(1, f.elapsed / f.duration);
+      f.sound.setVolume(f.from + (f.to - f.from) * k);
+      if (k < 1) return true;
+      if (f.sound !== this.music) f.sound.destroy();
+      return false;
     });
   }
 
-  playMusic(scene: Phaser.Scene, key: string, fadeMs = 600): void {
-    if (!this.exists(key)) return;
-    if (this.music?.key === key && this.music.isPlaying) return;
-    const old = this.music;
-    if (old) {
-      scene.tweens.add({
-        targets: old,
-        volume: 0,
-        duration: fadeMs,
-        onComplete: () => old.destroy(),
-      });
-    }
-    const next = this.game.sound.add(key, { loop: true, volume: 0 });
-    next.play();
-    scene.tweens.add({ targets: next, volume: this.musicVolume, duration: fadeMs });
-    this.music = next;
-  }
-
-  stopMusic(): void {
-    this.music?.stop();
-    this.music?.destroy();
-    this.music = null;
+  private record(key: string): void {
+    this.log.push(key);
+    if (this.log.length > LOG_LIMIT) this.log.shift();
   }
 }

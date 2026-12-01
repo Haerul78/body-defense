@@ -1,4 +1,5 @@
 import * as Phaser from 'phaser';
+import { audioPreview } from '../assets/audioAssets';
 import { SceneKeys } from '../config/constants';
 import { STAGE_ORDER, STAGES } from '../config/data';
 import type { Settings } from '../core/save/SaveData';
@@ -17,6 +18,7 @@ export class TitleScene extends Phaser.Scene {
   }
 
   create(): void {
+    services(this).audio.playMusic('music_title');
     addTitle(this, 'BODY DEFENSE', 64);
     addNote(this, 'Pertahankan tubuh dari infeksi', 88);
     // Dekorasi: musuh World 1 beranimasi idle.
@@ -34,7 +36,11 @@ export class TitleScene extends Phaser.Scene {
       ['Pengaturan', () => this.scene.start(SceneKeys.Settings)],
     ];
     if (dev) {
-      items.push(['Asset Preview', () => this.scene.start(SceneKeys.AssetPreview)]);
+      items.push(
+        audioPreview()
+          ? ['Dengar Audio', () => this.scene.start(SceneKeys.AssetPreview, { audio: true })]
+          : ['Asset Preview', () => this.scene.start(SceneKeys.AssetPreview)],
+      );
       // Pintasan playtest: langsung ke boss stage 1-3 tanpa membuka kunci.
       items.push([
         'Tes Boss',
@@ -51,6 +57,7 @@ export class CharacterSelectScene extends Phaser.Scene {
   }
 
   create(): void {
+    services(this).audio.playMusic('music_title');
     addTitle(this, 'Pilih Sel Imun');
     const unlocked = services(this).save.current.unlockedCharacters;
     const chars: [id: string, label: string][] = [
@@ -81,6 +88,7 @@ export class WorldMapScene extends Phaser.Scene {
   }
 
   create(): void {
+    services(this).audio.playMusic('music_title');
     addTitle(this, 'World 1 - Pembuluh Darah');
     const progress = services(this).save.current.progress;
     STAGE_ORDER.forEach((stageId, i) => {
@@ -125,6 +133,7 @@ export class CodexScene extends Phaser.Scene {
   }
 
   create(): void {
+    services(this).audio.playMusic('music_title');
     addTitle(this, 'Ensiklopedia Patogen');
     const count = services(this).save.current.codex.length;
     addNote(
@@ -142,6 +151,7 @@ export class SettingsScene extends Phaser.Scene {
   }
 
   create(): void {
+    services(this).audio.playMusic('music_title');
     addTitle(this, 'Pengaturan');
     const svc = services(this);
     const rows: Phaser.GameObjects.Text[] = [];

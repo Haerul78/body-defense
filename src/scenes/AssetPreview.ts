@@ -8,7 +8,9 @@ import {
   TELEGRAPH,
   VESSEL_ARENA,
 } from '../assets/manifest';
+import { MUSIC_KEYS, SFX, type SfxKey } from '../core/audioMix';
 import { eyeFrame } from '../core/playerAnim';
+import { services } from '../managers/services';
 import { TextColor, textStyle } from '../ui/theme';
 import { createVesselArena } from '../world/vesselArena';
 import { Palette, SceneKeys } from '../config/constants';
@@ -36,6 +38,8 @@ export interface PreviewData {
   floor?: boolean;
   /** Boss di atas arena final, memutar tiap animasi bergantian. */
   boss?: boolean;
+  /** Papan tombol untuk mendengar SFX & musik (butuh `?audio=preview`). */
+  audio?: boolean;
 }
 
 export const SPIKE_BLOB: PreviewAsset = {
@@ -99,6 +103,7 @@ export class AssetPreviewScene extends Phaser.Scene {
   private sandbox = false;
   private floor = false;
   private bossMode = false;
+  private audioBoard = false;
 
   constructor() {
     super(SceneKeys.AssetPreview);
@@ -110,7 +115,8 @@ export class AssetPreviewScene extends Phaser.Scene {
     this.sandbox = data.sandbox === true;
     this.floor = data.floor === true;
     this.bossMode = data.boss === true;
-    if (this.floor || this.bossMode) this.assets = [];
+    this.audioBoard = data.audio === true;
+    if (this.floor || this.bossMode || this.audioBoard) this.assets = [];
   }
 
   preload(): void {
@@ -139,6 +145,12 @@ export class AssetPreviewScene extends Phaser.Scene {
   }
 
   create(): void {
+    // Mode audio tidak butuh sprite; layar lain tidak membawa musik menu.
+    if (this.audioBoard) {
+      this.buildAudioBoard();
+      return;
+    }
+    services(this).audio.stopMusic();
     if (this.bossMode) {
       this.buildBossDemo();
       return;
@@ -480,5 +492,33 @@ export class AssetPreviewScene extends Phaser.Scene {
         lineSpacing: 4,
       })
       .setOrigin(0.5);
+  }
+
+  private buildAudioBoard(): void {
+    const { audio } = services(this);
+    addTitle(this, 'Dengar Audio', 22);
+    audio.stopMusic();
+    const keys = Object.keys(SFX) as SfxKey[];
+    const missing = [...keys, ...MUSIC_KEYS].filter((k) => !this.cache.audio.exists(k));
+    if (missing.length > 0) {
+      addNote(this, 'Audio belum dimuat.\nBuka server dev dengan ?audio=preview', 170);
+    }
+    keys.forEach((key, i) => {
+      const x = 86 + (i % 4) * 156;
+      const y = 52 + Math.floor(i / 4) * 27;
+      new Button(this, x, y, key.replace('sfx_', ''), () => audio.playSfx(key), {
+        width: 150,
+        silent: true,
+      });
+    });
+    addNote(this, 'Musik diputar berulang. Klik lagu lain untuk berpindah.', 248);
+    MUSIC_KEYS.forEach((key, i) => {
+      new Button(this, 86 + i * 156, 270, key.replace('music_', ''), () => audio.playMusic(key), {
+        width: 150,
+        silent: true,
+      });
+    });
+    new Button(this, 554, 270, 'Stop', () => audio.stopMusic(), { width: 150, silent: true });
+    new Button(this, 320, 320, 'Kembali', () => this.scene.start(SceneKeys.Title));
   }
 }

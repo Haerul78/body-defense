@@ -25,6 +25,7 @@
     "playtest:bot": "playwright test -c playwright.playtest.config.ts",
     "asset:sprites": "node tools/sprites/generate.ts && node tools/sprites/generate-props.ts && node tools/sprites/generate-boss.ts",
     "asset:qc": "node tools/qc/asset-qc.ts",
+    "asset:audio": "node tools/audio/build.ts && node tools/qc/audio-qc.ts",
     "asset:ui": "node tools/ui/build-ui.ts",
     "asset:tiles": "node tools/tiles/generate-tiles.ts",
     "asset:qc:tiles": "node tools/qc/tileset-qc.ts"

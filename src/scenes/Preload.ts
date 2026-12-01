@@ -1,4 +1,5 @@
 import * as Phaser from 'phaser';
+import { loadAudio } from '../assets/audioAssets';
 import { ALL_SHEETS, loadCoreAssets, LOOP_TAGS } from '../assets/manifest';
 import { Palette, SceneKeys } from '../config/constants';
 import { registerAsepriteAnimations } from '../managers/AnimationRegistry';
@@ -28,6 +29,7 @@ export class PreloadScene extends Phaser.Scene {
     });
     this.cameras.main.setBackgroundColor(Palette.background);
     loadCoreAssets(this.load);
+    loadAudio(this.load);
   }
 
   create(): void {

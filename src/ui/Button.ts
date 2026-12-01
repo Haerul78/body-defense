@@ -1,10 +1,13 @@
 import * as Phaser from 'phaser';
 import { NINE_SLICE, UI } from '../assets/manifest';
+import { services } from '../managers/services';
 import { addPanel, TextColor, textStyle } from './theme';
 
 export interface ButtonOptions {
   width?: number;
   height?: number;
+  /** Tanpa bunyi klik (aksinya sudah membunyikan sesuatu sendiri). */
+  silent?: boolean;
 }
 
 /**
@@ -50,6 +53,7 @@ export class Button extends Phaser.GameObjects.Container {
         if (!this.enabled || !this.pressed) return;
         this.pressed = false;
         this.setLook(UI.buttonHover, -1);
+        if (!opts.silent) services(scene).audio.playSfx('sfx_ui_click');
         onClick();
       });
     scene.add.existing(this);

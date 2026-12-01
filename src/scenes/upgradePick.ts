@@ -57,6 +57,7 @@ export class UpgradePickScene extends Phaser.Scene {
         .setOrigin(0.5);
       const button = new Button(this, x, 234, `Pilih ${i + 1}`, () => this.choose(i), {
         width: CARD_W - 40,
+        silent: true,
       });
       button.on('pointerover', () => this.setFocus(i));
       return button;

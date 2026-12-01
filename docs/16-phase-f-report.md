@@ -61,6 +61,49 @@ sekali (diuji dengan tembus 0 dan 1). Granula tetap hancur saat mengenai boss.
 - Keseimbangan upgrade belum diuji pemain manusia. Boss lebih cepat kalah dengan upgrade; penilaian boss
   "sudah cukup bagus" perlu dicek lagi lewat permainan 1-3 penuh bila dicoba lewat **Tes Boss**.
 
+## Batch 2 — Audio (2026-12-02)
+
+Status: **dipratinjau, menunggu persetujuan pengguna.** Audio belum ada di `public/assets/`.
+
+### Cara mendengar
+Jalankan `npm run dev`, buka `http://localhost:5173/?audio=preview`. Layar judul punya tombol
+**Dengar Audio** (tiap bunyi dan lagu satu per satu), dan audio juga berbunyi saat bermain. Browser baru
+mengeluarkan suara setelah klik pertama.
+
+### Yang dibuat
+| Bagian | Isi | File |
+|---|---|---|
+| SFX | 26 bunyi: pemain, musuh, boss, wave, upgrade, UI, menang/kalah | `tools/audio/sfx.ts` |
+| Musik | 3 loop: judul (64 s), World 1 (68,6 s), boss (68,6 s) | `tools/audio/music.ts` |
+| Synth & encode | Sintesis chiptune sendiri; OGG + M4A lewat ffmpeg; render ulang identik | `tools/audio/` |
+| QC | QA1/QA2 pada file hasil encode | `tools/qc/audio-qc.ts` (`npm run asset:audio`) |
+| Campuran | Volume per bunyi, jarak minimum, pan kiri-kanan | `src/core/audioMix.ts` |
+| Pemutar | Crossfade musik, menunggu klik pertama, mengikuti volume di Pengaturan | `src/managers/AudioManager.ts` |
+
+Tiga serangan boss (cincin, dash, panggil) punya bunyi peringatan yang berbeda. Semua karya orisinal:
+tanpa sampel, AI audio, atau asset pihak ketiga. Tidak ada dependency baru.
+
+### Hasil QC
+- `audio_sfx`: 262 pemeriksaan, 0 ERROR, 0 WARN.
+- `audio_music`: 44 pemeriksaan, 0 ERROR, 3 WARN: M4A lebih panjang 17–20 ms karena bantalan encoder AAC,
+  sehingga loop-nya bisa berjeda singkat di browser yang memakai M4A. OGG tepat per sampel.
+- Ukuran unduhan (satu format): SFX ±0,25 MB + musik ±1,9 MB.
+
+**Cara mengukur kekerasan SFX.** Standar LUFS butuh minimal 0,4 detik, sedangkan banyak SFX lebih pendek.
+Karena itu bagian yang berbunyi (tanpa keheningan di ujung) diulang sampai ≥ 3 detik lalu diukur. Angkanya
+berguna untuk menyetarakan antar bunyi, tetapi bukan pengukuran LUFS baku untuk file sependek itu.
+
+### Pemeriksaan
+- `npm run check` lulus; 98 unit test.
+- `npm run test:e2e`: 56/56 lulus (5 di antaranya audio: muat, pemicu, pergantian musik tanpa menumpuk,
+  volume 0, dan tanpa mode pratinjau tidak ada audio yang dimuat). FPS 150 musuh 58,0.
+
+### Belum diuji / terbuka
+- **Kualitas bunyi belum dinilai.** Pemeriksaan otomatis tidak bisa menilai enak tidaknya didengar.
+- Belum diuji di Safari (jalur M4A) dan di perangkat dengan speaker kecil.
+- Setelah disetujui: `integrate.ts approve audio_sfx audio_music` → `integrate`, ubah `AUDIO_INTEGRATED`
+  menjadi `true`, dan catat di `CREDITS.md`.
+
 ## Sisa Phase F
-Audio (SFX & musik) · Ensiklopedia · Memori Imun · navigasi menu dengan keyboard & gamepad · bahasa
+Ensiklopedia · Memori Imun · navigasi menu dengan keyboard & gamepad · bahasa
 (id/en) · poles Title dan menu. Power-up sementara (GDD §3.10) belum masuk batch mana pun.

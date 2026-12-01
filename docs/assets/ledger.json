@@ -170,6 +170,26 @@
       "tool": "tools/sprites/generate-boss.ts (kode project)",
       "license": "Karya orisinal project (tanpa AI, tanpa asset pihak ketiga)",
       "createdAt": "2026-12-01"
+    },
+    {
+      "id": "audio_sfx",
+      "files": [
+        "art-source/audio/audio_sfx/export/"
+      ],
+      "method": "sintesis prosedural",
+      "tool": "tools/audio/sfx.ts + tools/audio/synth.ts (kode project); encode dengan ffmpeg",
+      "license": "Karya orisinal project (tanpa sampel, tanpa AI audio, tanpa asset pihak ketiga)",
+      "createdAt": "2026-12-02"
+    },
+    {
+      "id": "audio_music",
+      "files": [
+        "art-source/audio/audio_music/export/"
+      ],
+      "method": "komposisi sebagai data + sintesis prosedural",
+      "tool": "tools/audio/music.ts + tools/audio/synth.ts (kode project); encode dengan ffmpeg",
+      "license": "Karya orisinal project (tanpa sampel, tanpa AI audio, tanpa asset pihak ketiga)",
+      "createdAt": "2026-12-02"
     }
   ]
 }

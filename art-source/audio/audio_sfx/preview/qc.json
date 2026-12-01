@@ -1,0 +1,1840 @@
+{
+  "id": "audio_sfx",
+  "hash": "aae9b99f324da0c5",
+  "checks": [
+    {
+      "file": "sfx_shoot.ogg",
+      "gate": "QA1",
+      "name": "Kekerasan -16 LUFS ±1",
+      "level": "PASS",
+      "detail": "-15.8 LUFS"
+    },
+    {
+      "file": "sfx_shoot.ogg",
+      "gate": "QA1",
+      "name": "True peak <= -1 dBTP",
+      "level": "PASS",
+      "detail": "-4.4 dBTP"
+    },
+    {
+      "file": "sfx_shoot.ogg",
+      "gate": "QA1",
+      "name": "Tanpa clipping",
+      "level": "PASS",
+      "detail": "0 sampel"
+    },
+    {
+      "file": "sfx_shoot.ogg",
+      "gate": "QA1",
+      "name": "Hening awal <= 20 ms",
+      "level": "PASS",
+      "detail": "0.0 ms"
+    },
+    {
+      "file": "sfx_shoot.ogg",
+      "gate": "Q14",
+      "name": "Nama & ukuran file",
+      "level": "PASS",
+      "detail": "4.1 KB (budget 60 KB)"
+    },
+    {
+      "file": "sfx_shoot.m4a",
+      "gate": "QA1",
+      "name": "Kekerasan -16 LUFS ±1",
+      "level": "PASS",
+      "detail": "-15.7 LUFS"
+    },
+    {
+      "file": "sfx_shoot.m4a",
+      "gate": "QA1",
+      "name": "True peak <= -1 dBTP",
+      "level": "PASS",
+      "detail": "-4.1 dBTP"
+    },
+    {
+      "file": "sfx_shoot.m4a",
+      "gate": "QA1",
+      "name": "Tanpa clipping",
+      "level": "PASS",
+      "detail": "0 sampel"
+    },
+    {
+      "file": "sfx_shoot.m4a",
+      "gate": "QA1",
+      "name": "Hening awal <= 20 ms",
+      "level": "PASS",
+      "detail": "0.0 ms"
+    },
+    {
+      "file": "sfx_shoot.m4a",
+      "gate": "Q14",
+      "name": "Nama & ukuran file",
+      "level": "PASS",
+      "detail": "2.1 KB (budget 60 KB)"
+    },
+    {
+      "file": "sfx_dash.ogg",
+      "gate": "QA1",
+      "name": "Kekerasan -16 LUFS ±1",
+      "level": "PASS",
+      "detail": "-16 LUFS"
+    },
+    {
+      "file": "sfx_dash.ogg",
+      "gate": "QA1",
+      "name": "True peak <= -1 dBTP",
+      "level": "PASS",
+      "detail": "-3.1 dBTP"
+    },
+    {
+      "file": "sfx_dash.ogg",
+      "gate": "QA1",
+      "name": "Tanpa clipping",
+      "level": "PASS",
+      "detail": "0 sampel"
+    },
+    {
+      "file": "sfx_dash.ogg",
+      "gate": "QA1",
+      "name": "Hening awal <= 20 ms",
+      "level": "PASS",
+      "detail": "0.2 ms"
+    },
+    {
+      "file": "sfx_dash.ogg",
+      "gate": "Q14",
+      "name": "Nama & ukuran file",
+      "level": "PASS",
+      "detail": "4.9 KB (budget 60 KB)"
+    },
+    {
+      "file": "sfx_dash.m4a",
+      "gate": "QA1",
+      "name": "Kekerasan -16 LUFS ±1",
+      "level": "PASS",
+      "detail": "-16.5 LUFS"
+    },
+    {
+      "file": "sfx_dash.m4a",
+      "gate": "QA1",
+      "name": "True peak <= -1 dBTP",
+      "level": "PASS",
+      "detail": "-3.4 dBTP"
+    },
+    {
+      "file": "sfx_dash.m4a",
+      "gate": "QA1",
+      "name": "Tanpa clipping",
+      "level": "PASS",
+      "detail": "0 sampel"
+    },
+    {
+      "file": "sfx_dash.m4a",
+      "gate": "QA1",
+      "name": "Hening awal <= 20 ms",
+      "level": "PASS",
+      "detail": "0.0 ms"
+    },
+    {
+      "file": "sfx_dash.m4a",
+      "gate": "Q14",
+      "name": "Nama & ukuran file",
+      "level": "PASS",
+      "detail": "3.3 KB (budget 60 KB)"
+    },
+    {
+      "file": "sfx_player_hurt.ogg",
+      "gate": "QA1",
+      "name": "Kekerasan -16 LUFS ±1",
+      "level": "PASS",
+      "detail": "-16.1 LUFS"
+    },
+    {
+      "file": "sfx_player_hurt.ogg",
+      "gate": "QA1",
+      "name": "True peak <= -1 dBTP",
+      "level": "PASS",
+      "detail": "-6 dBTP"
+    },
+    {
+      "file": "sfx_player_hurt.ogg",
+      "gate": "QA1",
+      "name": "Tanpa clipping",
+      "level": "PASS",
+      "detail": "0 sampel"
+    },
+    {
+      "file": "sfx_player_hurt.ogg",
+      "gate": "QA1",
+      "name": "Hening awal <= 20 ms",
+      "level": "PASS",
+      "detail": "0.1 ms"
+    },
+    {
+      "file": "sfx_player_hurt.ogg",
+      "gate": "Q14",
+      "name": "Nama & ukuran file",
+      "level": "PASS",
+      "detail": "5.8 KB (budget 60 KB)"
+    },
+    {
+      "file": "sfx_player_hurt.m4a",
+      "gate": "QA1",
+      "name": "Kekerasan -16 LUFS ±1",
+      "level": "PASS",
+      "detail": "-16.2 LUFS"
+    },
+    {
+      "file": "sfx_player_hurt.m4a",
+      "gate": "QA1",
+      "name": "True peak <= -1 dBTP",
+      "level": "PASS",
+      "detail": "-2.6 dBTP"
+    },
+    {
+      "file": "sfx_player_hurt.m4a",
+      "gate": "QA1",
+      "name": "Tanpa clipping",
+      "level": "PASS",
+      "detail": "0 sampel"
+    },
+    {
+      "file": "sfx_player_hurt.m4a",
+      "gate": "QA1",
+      "name": "Hening awal <= 20 ms",
+      "level": "PASS",
+      "detail": "0.0 ms"
+    },
+    {
+      "file": "sfx_player_hurt.m4a",
+      "gate": "Q14",
+      "name": "Nama & ukuran file",
+      "level": "PASS",
+      "detail": "4.6 KB (budget 60 KB)"
+    },
+    {
+      "file": "sfx_shield_break.ogg",
+      "gate": "QA1",
+      "name": "Kekerasan -16 LUFS ±1",
+      "level": "PASS",
+      "detail": "-15.7 LUFS"
+    },
+    {
+      "file": "sfx_shield_break.ogg",
+      "gate": "QA1",
+      "name": "True peak <= -1 dBTP",
+      "level": "PASS",
+      "detail": "-3.5 dBTP"
+    },
+    {
+      "file": "sfx_shield_break.ogg",
+      "gate": "QA1",
+      "name": "Tanpa clipping",
+      "level": "PASS",
+      "detail": "0 sampel"
+    },
+    {
+      "file": "sfx_shield_break.ogg",
+      "gate": "QA1",
+      "name": "Hening awal <= 20 ms",
+      "level": "PASS",
+      "detail": "0.0 ms"
+    },
+    {
+      "file": "sfx_shield_break.ogg",
+      "gate": "Q14",
+      "name": "Nama & ukuran file",
+      "level": "PASS",
+      "detail": "5.5 KB (budget 60 KB)"
+    },
+    {
+      "file": "sfx_shield_break.m4a",
+      "gate": "QA1",
+      "name": "Kekerasan -16 LUFS ±1",
+      "level": "PASS",
+      "detail": "-15.8 LUFS"
+    },
+    {
+      "file": "sfx_shield_break.m4a",
+      "gate": "QA1",
+      "name": "True peak <= -1 dBTP",
+      "level": "PASS",
+      "detail": "-3.3 dBTP"
+    },
+    {
+      "file": "sfx_shield_break.m4a",
+      "gate": "QA1",
+      "name": "Tanpa clipping",
+      "level": "PASS",
+      "detail": "0 sampel"
+    },
+    {
+      "file": "sfx_shield_break.m4a",
+      "gate": "QA1",
+      "name": "Hening awal <= 20 ms",
+      "level": "PASS",
+      "detail": "0.0 ms"
+    },
+    {
+      "file": "sfx_shield_break.m4a",
+      "gate": "Q14",
+      "name": "Nama & ukuran file",
+      "level": "PASS",
+      "detail": "3.9 KB (budget 60 KB)"
+    },
+    {
+      "file": "sfx_pickup_heal.ogg",
+      "gate": "QA1",
+      "name": "Kekerasan -16 LUFS ±1",
+      "level": "PASS",
+      "detail": "-15.9 LUFS"
+    },
+    {
+      "file": "sfx_pickup_heal.ogg",
+      "gate": "QA1",
+      "name": "True peak <= -1 dBTP",
+      "level": "PASS",
+      "detail": "-4.5 dBTP"
+    },
+    {
+      "file": "sfx_pickup_heal.ogg",
+      "gate": "QA1",
+      "name": "Tanpa clipping",
+      "level": "PASS",
+      "detail": "0 sampel"
+    },
+    {
+      "file": "sfx_pickup_heal.ogg",
+      "gate": "QA1",
+      "name": "Hening awal <= 20 ms",
+      "level": "PASS",
+      "detail": "0.0 ms"
+    },
+    {
+      "file": "sfx_pickup_heal.ogg",
+      "gate": "Q14",
+      "name": "Nama & ukuran file",
+      "level": "PASS",
+      "detail": "5.7 KB (budget 60 KB)"
+    },
+    {
+      "file": "sfx_pickup_heal.m4a",
+      "gate": "QA1",
+      "name": "Kekerasan -16 LUFS ±1",
+      "level": "PASS",
+      "detail": "-15.9 LUFS"
+    },
+    {
+      "file": "sfx_pickup_heal.m4a",
+      "gate": "QA1",
+      "name": "True peak <= -1 dBTP",
+      "level": "PASS",
+      "detail": "-4.4 dBTP"
+    },
+    {
+      "file": "sfx_pickup_heal.m4a",
+      "gate": "QA1",
+      "name": "Tanpa clipping",
+      "level": "PASS",
+      "detail": "0 sampel"
+    },
+    {
+      "file": "sfx_pickup_heal.m4a",
+      "gate": "QA1",
+      "name": "Hening awal <= 20 ms",
+      "level": "PASS",
+      "detail": "0.0 ms"
+    },
+    {
+      "file": "sfx_pickup_heal.m4a",
+      "gate": "Q14",
+      "name": "Nama & ukuran file",
+      "level": "PASS",
+      "detail": "5.3 KB (budget 60 KB)"
+    },
+    {
+      "file": "sfx_pickup_shield.ogg",
+      "gate": "QA1",
+      "name": "Kekerasan -16 LUFS ±1",
+      "level": "PASS",
+      "detail": "-15.7 LUFS"
+    },
+    {
+      "file": "sfx_pickup_shield.ogg",
+      "gate": "QA1",
+      "name": "True peak <= -1 dBTP",
+      "level": "PASS",
+      "detail": "-3.2 dBTP"
+    },
+    {
+      "file": "sfx_pickup_shield.ogg",
+      "gate": "QA1",
+      "name": "Tanpa clipping",
+      "level": "PASS",
+      "detail": "0 sampel"
+    },
+    {
+      "file": "sfx_pickup_shield.ogg",
+      "gate": "QA1",
+      "name": "Hening awal <= 20 ms",
+      "level": "PASS",
+      "detail": "0.0 ms"
+    },
+    {
+      "file": "sfx_pickup_shield.ogg",
+      "gate": "Q14",
+      "name": "Nama & ukuran file",
+      "level": "PASS",
+      "detail": "6.4 KB (budget 60 KB)"
+    },
+    {
+      "file": "sfx_pickup_shield.m4a",
+      "gate": "QA1",
+      "name": "Kekerasan -16 LUFS ±1",
+      "level": "PASS",
+      "detail": "-15.8 LUFS"
+    },
+    {
+      "file": "sfx_pickup_shield.m4a",
+      "gate": "QA1",
+      "name": "True peak <= -1 dBTP",
+      "level": "PASS",
+      "detail": "-3.2 dBTP"
+    },
+    {
+      "file": "sfx_pickup_shield.m4a",
+      "gate": "QA1",
+      "name": "Tanpa clipping",
+      "level": "PASS",
+      "detail": "0 sampel"
+    },
+    {
+      "file": "sfx_pickup_shield.m4a",
+      "gate": "QA1",
+      "name": "Hening awal <= 20 ms",
+      "level": "PASS",
+      "detail": "0.0 ms"
+    },
+    {
+      "file": "sfx_pickup_shield.m4a",
+      "gate": "Q14",
+      "name": "Nama & ukuran file",
+      "level": "PASS",
+      "detail": "5.0 KB (budget 60 KB)"
+    },
+    {
+      "file": "sfx_hit.ogg",
+      "gate": "QA1",
+      "name": "Kekerasan -16 LUFS ±1",
+      "level": "PASS",
+      "detail": "-15.8 LUFS"
+    },
+    {
+      "file": "sfx_hit.ogg",
+      "gate": "QA1",
+      "name": "True peak <= -1 dBTP",
+      "level": "PASS",
+      "detail": "-4.7 dBTP"
+    },
+    {
+      "file": "sfx_hit.ogg",
+      "gate": "QA1",
+      "name": "Tanpa clipping",
+      "level": "PASS",
+      "detail": "0 sampel"
+    },
+    {
+      "file": "sfx_hit.ogg",
+      "gate": "QA1",
+      "name": "Hening awal <= 20 ms",
+      "level": "PASS",
+      "detail": "0.0 ms"
+    },
+    {
+      "file": "sfx_hit.ogg",
+      "gate": "Q14",
+      "name": "Nama & ukuran file",
+      "level": "PASS",
+      "detail": "3.8 KB (budget 60 KB)"
+    },
+    {
+      "file": "sfx_hit.m4a",
+      "gate": "QA1",
+      "name": "Kekerasan -16 LUFS ±1",
+      "level": "PASS",
+      "detail": "-16.3 LUFS"
+    },
+    {
+      "file": "sfx_hit.m4a",
+      "gate": "QA1",
+      "name": "True peak <= -1 dBTP",
+      "level": "PASS",
+      "detail": "-4.6 dBTP"
+    },
+    {
+      "file": "sfx_hit.m4a",
+      "gate": "QA1",
+      "name": "Tanpa clipping",
+      "level": "PASS",
+      "detail": "0 sampel"
+    },
+    {
+      "file": "sfx_hit.m4a",
+      "gate": "QA1",
+      "name": "Hening awal <= 20 ms",
+      "level": "PASS",
+      "detail": "0.1 ms"
+    },
+    {
+      "file": "sfx_hit.m4a",
+      "gate": "Q14",
+      "name": "Nama & ukuran file",
+      "level": "PASS",
+      "detail": "1.8 KB (budget 60 KB)"
+    },
+    {
+      "file": "sfx_die_bacil.ogg",
+      "gate": "QA1",
+      "name": "Kekerasan -16 LUFS ±1",
+      "level": "PASS",
+      "detail": "-15.9 LUFS"
+    },
+    {
+      "file": "sfx_die_bacil.ogg",
+      "gate": "QA1",
+      "name": "True peak <= -1 dBTP",
+      "level": "PASS",
+      "detail": "-4.2 dBTP"
+    },
+    {
+      "file": "sfx_die_bacil.ogg",
+      "gate": "QA1",
+      "name": "Tanpa clipping",
+      "level": "PASS",
+      "detail": "0 sampel"
+    },
+    {
+      "file": "sfx_die_bacil.ogg",
+      "gate": "QA1",
+      "name": "Hening awal <= 20 ms",
+      "level": "PASS",
+      "detail": "0.1 ms"
+    },
+    {
+      "file": "sfx_die_bacil.ogg",
+      "gate": "Q14",
+      "name": "Nama & ukuran file",
+      "level": "PASS",
+      "detail": "4.5 KB (budget 60 KB)"
+    },
+    {
+      "file": "sfx_die_bacil.m4a",
+      "gate": "QA1",
+      "name": "Kekerasan -16 LUFS ±1",
+      "level": "PASS",
+      "detail": "-16.1 LUFS"
+    },
+    {
+      "file": "sfx_die_bacil.m4a",
+      "gate": "QA1",
+      "name": "True peak <= -1 dBTP",
+      "level": "PASS",
+      "detail": "-3.1 dBTP"
+    },
+    {
+      "file": "sfx_die_bacil.m4a",
+      "gate": "QA1",
+      "name": "Tanpa clipping",
+      "level": "PASS",
+      "detail": "0 sampel"
+    },
+    {
+      "file": "sfx_die_bacil.m4a",
+      "gate": "QA1",
+      "name": "Hening awal <= 20 ms",
+      "level": "PASS",
+      "detail": "0.1 ms"
+    },
+    {
+      "file": "sfx_die_bacil.m4a",
+      "gate": "Q14",
+      "name": "Nama & ukuran file",
+      "level": "PASS",
+      "detail": "3.3 KB (budget 60 KB)"
+    },
+    {
+      "file": "sfx_die_coccus.ogg",
+      "gate": "QA1",
+      "name": "Kekerasan -16 LUFS ±1",
+      "level": "PASS",
+      "detail": "-16.1 LUFS"
+    },
+    {
+      "file": "sfx_die_coccus.ogg",
+      "gate": "QA1",
+      "name": "True peak <= -1 dBTP",
+      "level": "PASS",
+      "detail": "-6 dBTP"
+    },
+    {
+      "file": "sfx_die_coccus.ogg",
+      "gate": "QA1",
+      "name": "Tanpa clipping",
+      "level": "PASS",
+      "detail": "0 sampel"
+    },
+    {
+      "file": "sfx_die_coccus.ogg",
+      "gate": "QA1",
+      "name": "Hening awal <= 20 ms",
+      "level": "PASS",
+      "detail": "0.0 ms"
+    },
+    {
+      "file": "sfx_die_coccus.ogg",
+      "gate": "Q14",
+      "name": "Nama & ukuran file",
+      "level": "PASS",
+      "detail": "4.2 KB (budget 60 KB)"
+    },
+    {
+      "file": "sfx_die_coccus.m4a",
+      "gate": "QA1",
+      "name": "Kekerasan -16 LUFS ±1",
+      "level": "PASS",
+      "detail": "-16.1 LUFS"
+    },
+    {
+      "file": "sfx_die_coccus.m4a",
+      "gate": "QA1",
+      "name": "True peak <= -1 dBTP",
+      "level": "PASS",
+      "detail": "-4.7 dBTP"
+    },
+    {
+      "file": "sfx_die_coccus.m4a",
+      "gate": "QA1",
+      "name": "Tanpa clipping",
+      "level": "PASS",
+      "detail": "0 sampel"
+    },
+    {
+      "file": "sfx_die_coccus.m4a",
+      "gate": "QA1",
+      "name": "Hening awal <= 20 ms",
+      "level": "PASS",
+      "detail": "0.1 ms"
+    },
+    {
+      "file": "sfx_die_coccus.m4a",
+      "gate": "Q14",
+      "name": "Nama & ukuran file",
+      "level": "PASS",
+      "detail": "2.4 KB (budget 60 KB)"
+    },
+    {
+      "file": "sfx_die_influenza.ogg",
+      "gate": "QA1",
+      "name": "Kekerasan -16 LUFS ±1",
+      "level": "PASS",
+      "detail": "-16.1 LUFS"
+    },
+    {
+      "file": "sfx_die_influenza.ogg",
+      "gate": "QA1",
+      "name": "True peak <= -1 dBTP",
+      "level": "PASS",
+      "detail": "-3.5 dBTP"
+    },
+    {
+      "file": "sfx_die_influenza.ogg",
+      "gate": "QA1",
+      "name": "Tanpa clipping",
+      "level": "PASS",
+      "detail": "0 sampel"
+    },
+    {
+      "file": "sfx_die_influenza.ogg",
+      "gate": "QA1",
+      "name": "Hening awal <= 20 ms",
+      "level": "PASS",
+      "detail": "0.0 ms"
+    },
+    {
+      "file": "sfx_die_influenza.ogg",
+      "gate": "Q14",
+      "name": "Nama & ukuran file",
+      "level": "PASS",
+      "detail": "5.6 KB (budget 60 KB)"
+    },
+    {
+      "file": "sfx_die_influenza.m4a",
+      "gate": "QA1",
+      "name": "Kekerasan -16 LUFS ±1",
+      "level": "PASS",
+      "detail": "-15.8 LUFS"
+    },
+    {
+      "file": "sfx_die_influenza.m4a",
+      "gate": "QA1",
+      "name": "True peak <= -1 dBTP",
+      "level": "PASS",
+      "detail": "-2.5 dBTP"
+    },
+    {
+      "file": "sfx_die_influenza.m4a",
+      "gate": "QA1",
+      "name": "Tanpa clipping",
+      "level": "PASS",
+      "detail": "0 sampel"
+    },
+    {
+      "file": "sfx_die_influenza.m4a",
+      "gate": "QA1",
+      "name": "Hening awal <= 20 ms",
+      "level": "PASS",
+      "detail": "0.0 ms"
+    },
+    {
+      "file": "sfx_die_influenza.m4a",
+      "gate": "Q14",
+      "name": "Nama & ukuran file",
+      "level": "PASS",
+      "detail": "4.3 KB (budget 60 KB)"
+    },
+    {
+      "file": "sfx_enemy_shoot.ogg",
+      "gate": "QA1",
+      "name": "Kekerasan -16 LUFS ±1",
+      "level": "PASS",
+      "detail": "-16 LUFS"
+    },
+    {
+      "file": "sfx_enemy_shoot.ogg",
+      "gate": "QA1",
+      "name": "True peak <= -1 dBTP",
+      "level": "PASS",
+      "detail": "-5 dBTP"
+    },
+    {
+      "file": "sfx_enemy_shoot.ogg",
+      "gate": "QA1",
+      "name": "Tanpa clipping",
+      "level": "PASS",
+      "detail": "0 sampel"
+    },
+    {
+      "file": "sfx_enemy_shoot.ogg",
+      "gate": "QA1",
+      "name": "Hening awal <= 20 ms",
+      "level": "PASS",
+      "detail": "0.0 ms"
+    },
+    {
+      "file": "sfx_enemy_shoot.ogg",
+      "gate": "Q14",
+      "name": "Nama & ukuran file",
+      "level": "PASS",
+      "detail": "4.3 KB (budget 60 KB)"
+    },
+    {
+      "file": "sfx_enemy_shoot.m4a",
+      "gate": "QA1",
+      "name": "Kekerasan -16 LUFS ±1",
+      "level": "PASS",
+      "detail": "-15.8 LUFS"
+    },
+    {
+      "file": "sfx_enemy_shoot.m4a",
+      "gate": "QA1",
+      "name": "True peak <= -1 dBTP",
+      "level": "PASS",
+      "detail": "-4.2 dBTP"
+    },
+    {
+      "file": "sfx_enemy_shoot.m4a",
+      "gate": "QA1",
+      "name": "Tanpa clipping",
+      "level": "PASS",
+      "detail": "0 sampel"
+    },
+    {
+      "file": "sfx_enemy_shoot.m4a",
+      "gate": "QA1",
+      "name": "Hening awal <= 20 ms",
+      "level": "PASS",
+      "detail": "0.0 ms"
+    },
+    {
+      "file": "sfx_enemy_shoot.m4a",
+      "gate": "Q14",
+      "name": "Nama & ukuran file",
+      "level": "PASS",
+      "detail": "2.5 KB (budget 60 KB)"
+    },
+    {
+      "file": "sfx_boss_tele_ring.ogg",
+      "gate": "QA1",
+      "name": "Kekerasan -16 LUFS ±1",
+      "level": "PASS",
+      "detail": "-15.9 LUFS"
+    },
+    {
+      "file": "sfx_boss_tele_ring.ogg",
+      "gate": "QA1",
+      "name": "True peak <= -1 dBTP",
+      "level": "PASS",
+      "detail": "-8.5 dBTP"
+    },
+    {
+      "file": "sfx_boss_tele_ring.ogg",
+      "gate": "QA1",
+      "name": "Tanpa clipping",
+      "level": "PASS",
+      "detail": "0 sampel"
+    },
+    {
+      "file": "sfx_boss_tele_ring.ogg",
+      "gate": "QA1",
+      "name": "Hening awal <= 20 ms",
+      "level": "PASS",
+      "detail": "0.6 ms"
+    },
+    {
+      "file": "sfx_boss_tele_ring.ogg",
+      "gate": "Q14",
+      "name": "Nama & ukuran file",
+      "level": "PASS",
+      "detail": "8.1 KB (budget 60 KB)"
+    },
+    {
+      "file": "sfx_boss_tele_ring.m4a",
+      "gate": "QA1",
+      "name": "Kekerasan -16 LUFS ±1",
+      "level": "PASS",
+      "detail": "-16.1 LUFS"
+    },
+    {
+      "file": "sfx_boss_tele_ring.m4a",
+      "gate": "QA1",
+      "name": "True peak <= -1 dBTP",
+      "level": "PASS",
+      "detail": "-5.8 dBTP"
+    },
+    {
+      "file": "sfx_boss_tele_ring.m4a",
+      "gate": "QA1",
+      "name": "Tanpa clipping",
+      "level": "PASS",
+      "detail": "0 sampel"
+    },
+    {
+      "file": "sfx_boss_tele_ring.m4a",
+      "gate": "QA1",
+      "name": "Hening awal <= 20 ms",
+      "level": "PASS",
+      "detail": "0.6 ms"
+    },
+    {
+      "file": "sfx_boss_tele_ring.m4a",
+      "gate": "Q14",
+      "name": "Nama & ukuran file",
+      "level": "PASS",
+      "detail": "7.3 KB (budget 60 KB)"
+    },
+    {
+      "file": "sfx_boss_tele_dash.ogg",
+      "gate": "QA1",
+      "name": "Kekerasan -16 LUFS ±1",
+      "level": "PASS",
+      "detail": "-15.7 LUFS"
+    },
+    {
+      "file": "sfx_boss_tele_dash.ogg",
+      "gate": "QA1",
+      "name": "True peak <= -1 dBTP",
+      "level": "PASS",
+      "detail": "-10.1 dBTP"
+    },
+    {
+      "file": "sfx_boss_tele_dash.ogg",
+      "gate": "QA1",
+      "name": "Tanpa clipping",
+      "level": "PASS",
+      "detail": "0 sampel"
+    },
+    {
+      "file": "sfx_boss_tele_dash.ogg",
+      "gate": "QA1",
+      "name": "Hening awal <= 20 ms",
+      "level": "PASS",
+      "detail": "0.1 ms"
+    },
+    {
+      "file": "sfx_boss_tele_dash.ogg",
+      "gate": "Q14",
+      "name": "Nama & ukuran file",
+      "level": "PASS",
+      "detail": "7.9 KB (budget 60 KB)"
+    },
+    {
+      "file": "sfx_boss_tele_dash.m4a",
+      "gate": "QA1",
+      "name": "Kekerasan -16 LUFS ±1",
+      "level": "PASS",
+      "detail": "-15.8 LUFS"
+    },
+    {
+      "file": "sfx_boss_tele_dash.m4a",
+      "gate": "QA1",
+      "name": "True peak <= -1 dBTP",
+      "level": "PASS",
+      "detail": "-7.2 dBTP"
+    },
+    {
+      "file": "sfx_boss_tele_dash.m4a",
+      "gate": "QA1",
+      "name": "Tanpa clipping",
+      "level": "PASS",
+      "detail": "0 sampel"
+    },
+    {
+      "file": "sfx_boss_tele_dash.m4a",
+      "gate": "QA1",
+      "name": "Hening awal <= 20 ms",
+      "level": "PASS",
+      "detail": "0.0 ms"
+    },
+    {
+      "file": "sfx_boss_tele_dash.m4a",
+      "gate": "Q14",
+      "name": "Nama & ukuran file",
+      "level": "PASS",
+      "detail": "9.4 KB (budget 60 KB)"
+    },
+    {
+      "file": "sfx_boss_tele_summon.ogg",
+      "gate": "QA1",
+      "name": "Kekerasan -16 LUFS ±1",
+      "level": "PASS",
+      "detail": "-15.9 LUFS"
+    },
+    {
+      "file": "sfx_boss_tele_summon.ogg",
+      "gate": "QA1",
+      "name": "True peak <= -1 dBTP",
+      "level": "PASS",
+      "detail": "-7.8 dBTP"
+    },
+    {
+      "file": "sfx_boss_tele_summon.ogg",
+      "gate": "QA1",
+      "name": "Tanpa clipping",
+      "level": "PASS",
+      "detail": "0 sampel"
+    },
+    {
+      "file": "sfx_boss_tele_summon.ogg",
+      "gate": "QA1",
+      "name": "Hening awal <= 20 ms",
+      "level": "PASS",
+      "detail": "0.5 ms"
+    },
+    {
+      "file": "sfx_boss_tele_summon.ogg",
+      "gate": "Q14",
+      "name": "Nama & ukuran file",
+      "level": "PASS",
+      "detail": "4.3 KB (budget 60 KB)"
+    },
+    {
+      "file": "sfx_boss_tele_summon.m4a",
+      "gate": "QA1",
+      "name": "Kekerasan -16 LUFS ±1",
+      "level": "PASS",
+      "detail": "-15.7 LUFS"
+    },
+    {
+      "file": "sfx_boss_tele_summon.m4a",
+      "gate": "QA1",
+      "name": "True peak <= -1 dBTP",
+      "level": "PASS",
+      "detail": "-5 dBTP"
+    },
+    {
+      "file": "sfx_boss_tele_summon.m4a",
+      "gate": "QA1",
+      "name": "Tanpa clipping",
+      "level": "PASS",
+      "detail": "0 sampel"
+    },
+    {
+      "file": "sfx_boss_tele_summon.m4a",
+      "gate": "QA1",
+      "name": "Hening awal <= 20 ms",
+      "level": "PASS",
+      "detail": "0.5 ms"
+    },
+    {
+      "file": "sfx_boss_tele_summon.m4a",
+      "gate": "Q14",
+      "name": "Nama & ukuran file",
+      "level": "PASS",
+      "detail": "7.5 KB (budget 60 KB)"
+    },
+    {
+      "file": "sfx_boss_ring.ogg",
+      "gate": "QA1",
+      "name": "Kekerasan -16 LUFS ±1",
+      "level": "PASS",
+      "detail": "-16.1 LUFS"
+    },
+    {
+      "file": "sfx_boss_ring.ogg",
+      "gate": "QA1",
+      "name": "True peak <= -1 dBTP",
+      "level": "PASS",
+      "detail": "-2.3 dBTP"
+    },
+    {
+      "file": "sfx_boss_ring.ogg",
+      "gate": "QA1",
+      "name": "Tanpa clipping",
+      "level": "PASS",
+      "detail": "0 sampel"
+    },
+    {
+      "file": "sfx_boss_ring.ogg",
+      "gate": "QA1",
+      "name": "Hening awal <= 20 ms",
+      "level": "PASS",
+      "detail": "0.0 ms"
+    },
+    {
+      "file": "sfx_boss_ring.ogg",
+      "gate": "Q14",
+      "name": "Nama & ukuran file",
+      "level": "PASS",
+      "detail": "5.9 KB (budget 60 KB)"
+    },
+    {
+      "file": "sfx_boss_ring.m4a",
+      "gate": "QA1",
+      "name": "Kekerasan -16 LUFS ±1",
+      "level": "PASS",
+      "detail": "-16.1 LUFS"
+    },
+    {
+      "file": "sfx_boss_ring.m4a",
+      "gate": "QA1",
+      "name": "True peak <= -1 dBTP",
+      "level": "PASS",
+      "detail": "-2.3 dBTP"
+    },
+    {
+      "file": "sfx_boss_ring.m4a",
+      "gate": "QA1",
+      "name": "Tanpa clipping",
+      "level": "PASS",
+      "detail": "0 sampel"
+    },
+    {
+      "file": "sfx_boss_ring.m4a",
+      "gate": "QA1",
+      "name": "Hening awal <= 20 ms",
+      "level": "PASS",
+      "detail": "0.0 ms"
+    },
+    {
+      "file": "sfx_boss_ring.m4a",
+      "gate": "Q14",
+      "name": "Nama & ukuran file",
+      "level": "PASS",
+      "detail": "5.2 KB (budget 60 KB)"
+    },
+    {
+      "file": "sfx_boss_dash.ogg",
+      "gate": "QA1",
+      "name": "Kekerasan -16 LUFS ±1",
+      "level": "PASS",
+      "detail": "-16.1 LUFS"
+    },
+    {
+      "file": "sfx_boss_dash.ogg",
+      "gate": "QA1",
+      "name": "True peak <= -1 dBTP",
+      "level": "PASS",
+      "detail": "-2.7 dBTP"
+    },
+    {
+      "file": "sfx_boss_dash.ogg",
+      "gate": "QA1",
+      "name": "Tanpa clipping",
+      "level": "PASS",
+      "detail": "0 sampel"
+    },
+    {
+      "file": "sfx_boss_dash.ogg",
+      "gate": "QA1",
+      "name": "Hening awal <= 20 ms",
+      "level": "PASS",
+      "detail": "0.1 ms"
+    },
+    {
+      "file": "sfx_boss_dash.ogg",
+      "gate": "Q14",
+      "name": "Nama & ukuran file",
+      "level": "PASS",
+      "detail": "6.9 KB (budget 60 KB)"
+    },
+    {
+      "file": "sfx_boss_dash.m4a",
+      "gate": "QA1",
+      "name": "Kekerasan -16 LUFS ±1",
+      "level": "PASS",
+      "detail": "-16.1 LUFS"
+    },
+    {
+      "file": "sfx_boss_dash.m4a",
+      "gate": "QA1",
+      "name": "True peak <= -1 dBTP",
+      "level": "PASS",
+      "detail": "-3.2 dBTP"
+    },
+    {
+      "file": "sfx_boss_dash.m4a",
+      "gate": "QA1",
+      "name": "Tanpa clipping",
+      "level": "PASS",
+      "detail": "0 sampel"
+    },
+    {
+      "file": "sfx_boss_dash.m4a",
+      "gate": "QA1",
+      "name": "Hening awal <= 20 ms",
+      "level": "PASS",
+      "detail": "0.1 ms"
+    },
+    {
+      "file": "sfx_boss_dash.m4a",
+      "gate": "Q14",
+      "name": "Nama & ukuran file",
+      "level": "PASS",
+      "detail": "6.2 KB (budget 60 KB)"
+    },
+    {
+      "file": "sfx_boss_hit.ogg",
+      "gate": "QA1",
+      "name": "Kekerasan -16 LUFS ±1",
+      "level": "PASS",
+      "detail": "-16.2 LUFS"
+    },
+    {
+      "file": "sfx_boss_hit.ogg",
+      "gate": "QA1",
+      "name": "True peak <= -1 dBTP",
+      "level": "PASS",
+      "detail": "-6.7 dBTP"
+    },
+    {
+      "file": "sfx_boss_hit.ogg",
+      "gate": "QA1",
+      "name": "Tanpa clipping",
+      "level": "PASS",
+      "detail": "0 sampel"
+    },
+    {
+      "file": "sfx_boss_hit.ogg",
+      "gate": "QA1",
+      "name": "Hening awal <= 20 ms",
+      "level": "PASS",
+      "detail": "0.0 ms"
+    },
+    {
+      "file": "sfx_boss_hit.ogg",
+      "gate": "Q14",
+      "name": "Nama & ukuran file",
+      "level": "PASS",
+      "detail": "4.1 KB (budget 60 KB)"
+    },
+    {
+      "file": "sfx_boss_hit.m4a",
+      "gate": "QA1",
+      "name": "Kekerasan -16 LUFS ±1",
+      "level": "PASS",
+      "detail": "-16.3 LUFS"
+    },
+    {
+      "file": "sfx_boss_hit.m4a",
+      "gate": "QA1",
+      "name": "True peak <= -1 dBTP",
+      "level": "PASS",
+      "detail": "-5.2 dBTP"
+    },
+    {
+      "file": "sfx_boss_hit.m4a",
+      "gate": "QA1",
+      "name": "Tanpa clipping",
+      "level": "PASS",
+      "detail": "0 sampel"
+    },
+    {
+      "file": "sfx_boss_hit.m4a",
+      "gate": "QA1",
+      "name": "Hening awal <= 20 ms",
+      "level": "PASS",
+      "detail": "0.0 ms"
+    },
+    {
+      "file": "sfx_boss_hit.m4a",
+      "gate": "Q14",
+      "name": "Nama & ukuran file",
+      "level": "PASS",
+      "detail": "2.0 KB (budget 60 KB)"
+    },
+    {
+      "file": "sfx_boss_phase.ogg",
+      "gate": "QA1",
+      "name": "Kekerasan -16 LUFS ±1",
+      "level": "PASS",
+      "detail": "-15.9 LUFS"
+    },
+    {
+      "file": "sfx_boss_phase.ogg",
+      "gate": "QA1",
+      "name": "True peak <= -1 dBTP",
+      "level": "PASS",
+      "detail": "-3.9 dBTP"
+    },
+    {
+      "file": "sfx_boss_phase.ogg",
+      "gate": "QA1",
+      "name": "Tanpa clipping",
+      "level": "PASS",
+      "detail": "0 sampel"
+    },
+    {
+      "file": "sfx_boss_phase.ogg",
+      "gate": "QA1",
+      "name": "Hening awal <= 20 ms",
+      "level": "PASS",
+      "detail": "0.4 ms"
+    },
+    {
+      "file": "sfx_boss_phase.ogg",
+      "gate": "Q14",
+      "name": "Nama & ukuran file",
+      "level": "PASS",
+      "detail": "11.8 KB (budget 60 KB)"
+    },
+    {
+      "file": "sfx_boss_phase.m4a",
+      "gate": "QA1",
+      "name": "Kekerasan -16 LUFS ±1",
+      "level": "PASS",
+      "detail": "-16 LUFS"
+    },
+    {
+      "file": "sfx_boss_phase.m4a",
+      "gate": "QA1",
+      "name": "True peak <= -1 dBTP",
+      "level": "PASS",
+      "detail": "-4.8 dBTP"
+    },
+    {
+      "file": "sfx_boss_phase.m4a",
+      "gate": "QA1",
+      "name": "Tanpa clipping",
+      "level": "PASS",
+      "detail": "0 sampel"
+    },
+    {
+      "file": "sfx_boss_phase.m4a",
+      "gate": "QA1",
+      "name": "Hening awal <= 20 ms",
+      "level": "PASS",
+      "detail": "0.4 ms"
+    },
+    {
+      "file": "sfx_boss_phase.m4a",
+      "gate": "Q14",
+      "name": "Nama & ukuran file",
+      "level": "PASS",
+      "detail": "10.8 KB (budget 60 KB)"
+    },
+    {
+      "file": "sfx_boss_death.ogg",
+      "gate": "QA1",
+      "name": "Kekerasan -16 LUFS ±1",
+      "level": "PASS",
+      "detail": "-16.1 LUFS"
+    },
+    {
+      "file": "sfx_boss_death.ogg",
+      "gate": "QA1",
+      "name": "True peak <= -1 dBTP",
+      "level": "PASS",
+      "detail": "-1.9 dBTP"
+    },
+    {
+      "file": "sfx_boss_death.ogg",
+      "gate": "QA1",
+      "name": "Tanpa clipping",
+      "level": "PASS",
+      "detail": "0 sampel"
+    },
+    {
+      "file": "sfx_boss_death.ogg",
+      "gate": "QA1",
+      "name": "Hening awal <= 20 ms",
+      "level": "PASS",
+      "detail": "0.1 ms"
+    },
+    {
+      "file": "sfx_boss_death.ogg",
+      "gate": "Q14",
+      "name": "Nama & ukuran file",
+      "level": "PASS",
+      "detail": "13.5 KB (budget 60 KB)"
+    },
+    {
+      "file": "sfx_boss_death.m4a",
+      "gate": "QA1",
+      "name": "Kekerasan -16 LUFS ±1",
+      "level": "PASS",
+      "detail": "-16.2 LUFS"
+    },
+    {
+      "file": "sfx_boss_death.m4a",
+      "gate": "QA1",
+      "name": "True peak <= -1 dBTP",
+      "level": "PASS",
+      "detail": "-1.2 dBTP"
+    },
+    {
+      "file": "sfx_boss_death.m4a",
+      "gate": "QA1",
+      "name": "Tanpa clipping",
+      "level": "PASS",
+      "detail": "0 sampel"
+    },
+    {
+      "file": "sfx_boss_death.m4a",
+      "gate": "QA1",
+      "name": "Hening awal <= 20 ms",
+      "level": "PASS",
+      "detail": "0.0 ms"
+    },
+    {
+      "file": "sfx_boss_death.m4a",
+      "gate": "Q14",
+      "name": "Nama & ukuran file",
+      "level": "PASS",
+      "detail": "16.1 KB (budget 60 KB)"
+    },
+    {
+      "file": "sfx_wave_start.ogg",
+      "gate": "QA1",
+      "name": "Kekerasan -16 LUFS ±1",
+      "level": "PASS",
+      "detail": "-16 LUFS"
+    },
+    {
+      "file": "sfx_wave_start.ogg",
+      "gate": "QA1",
+      "name": "True peak <= -1 dBTP",
+      "level": "PASS",
+      "detail": "-3.3 dBTP"
+    },
+    {
+      "file": "sfx_wave_start.ogg",
+      "gate": "QA1",
+      "name": "Tanpa clipping",
+      "level": "PASS",
+      "detail": "0 sampel"
+    },
+    {
+      "file": "sfx_wave_start.ogg",
+      "gate": "QA1",
+      "name": "Hening awal <= 20 ms",
+      "level": "PASS",
+      "detail": "0.0 ms"
+    },
+    {
+      "file": "sfx_wave_start.ogg",
+      "gate": "Q14",
+      "name": "Nama & ukuran file",
+      "level": "PASS",
+      "detail": "7.5 KB (budget 60 KB)"
+    },
+    {
+      "file": "sfx_wave_start.m4a",
+      "gate": "QA1",
+      "name": "Kekerasan -16 LUFS ±1",
+      "level": "PASS",
+      "detail": "-16.2 LUFS"
+    },
+    {
+      "file": "sfx_wave_start.m4a",
+      "gate": "QA1",
+      "name": "True peak <= -1 dBTP",
+      "level": "PASS",
+      "detail": "-3.3 dBTP"
+    },
+    {
+      "file": "sfx_wave_start.m4a",
+      "gate": "QA1",
+      "name": "Tanpa clipping",
+      "level": "PASS",
+      "detail": "0 sampel"
+    },
+    {
+      "file": "sfx_wave_start.m4a",
+      "gate": "QA1",
+      "name": "Hening awal <= 20 ms",
+      "level": "PASS",
+      "detail": "0.0 ms"
+    },
+    {
+      "file": "sfx_wave_start.m4a",
+      "gate": "Q14",
+      "name": "Nama & ukuran file",
+      "level": "PASS",
+      "detail": "6.3 KB (budget 60 KB)"
+    },
+    {
+      "file": "sfx_current_warning.ogg",
+      "gate": "QA1",
+      "name": "Kekerasan -16 LUFS ±1",
+      "level": "PASS",
+      "detail": "-15.7 LUFS"
+    },
+    {
+      "file": "sfx_current_warning.ogg",
+      "gate": "QA1",
+      "name": "True peak <= -1 dBTP",
+      "level": "PASS",
+      "detail": "-3.3 dBTP"
+    },
+    {
+      "file": "sfx_current_warning.ogg",
+      "gate": "QA1",
+      "name": "Tanpa clipping",
+      "level": "PASS",
+      "detail": "0 sampel"
+    },
+    {
+      "file": "sfx_current_warning.ogg",
+      "gate": "QA1",
+      "name": "Hening awal <= 20 ms",
+      "level": "PASS",
+      "detail": "0.0 ms"
+    },
+    {
+      "file": "sfx_current_warning.ogg",
+      "gate": "Q14",
+      "name": "Nama & ukuran file",
+      "level": "PASS",
+      "detail": "9.8 KB (budget 60 KB)"
+    },
+    {
+      "file": "sfx_current_warning.m4a",
+      "gate": "QA1",
+      "name": "Kekerasan -16 LUFS ±1",
+      "level": "PASS",
+      "detail": "-15.7 LUFS"
+    },
+    {
+      "file": "sfx_current_warning.m4a",
+      "gate": "QA1",
+      "name": "True peak <= -1 dBTP",
+      "level": "PASS",
+      "detail": "-2.5 dBTP"
+    },
+    {
+      "file": "sfx_current_warning.m4a",
+      "gate": "QA1",
+      "name": "Tanpa clipping",
+      "level": "PASS",
+      "detail": "0 sampel"
+    },
+    {
+      "file": "sfx_current_warning.m4a",
+      "gate": "QA1",
+      "name": "Hening awal <= 20 ms",
+      "level": "PASS",
+      "detail": "0.1 ms"
+    },
+    {
+      "file": "sfx_current_warning.m4a",
+      "gate": "Q14",
+      "name": "Nama & ukuran file",
+      "level": "PASS",
+      "detail": "10.1 KB (budget 60 KB)"
+    },
+    {
+      "file": "sfx_upgrade_open.ogg",
+      "gate": "QA1",
+      "name": "Kekerasan -16 LUFS ±1",
+      "level": "PASS",
+      "detail": "-15.8 LUFS"
+    },
+    {
+      "file": "sfx_upgrade_open.ogg",
+      "gate": "QA1",
+      "name": "True peak <= -1 dBTP",
+      "level": "PASS",
+      "detail": "-4.4 dBTP"
+    },
+    {
+      "file": "sfx_upgrade_open.ogg",
+      "gate": "QA1",
+      "name": "Tanpa clipping",
+      "level": "PASS",
+      "detail": "0 sampel"
+    },
+    {
+      "file": "sfx_upgrade_open.ogg",
+      "gate": "QA1",
+      "name": "Hening awal <= 20 ms",
+      "level": "PASS",
+      "detail": "0.0 ms"
+    },
+    {
+      "file": "sfx_upgrade_open.ogg",
+      "gate": "Q14",
+      "name": "Nama & ukuran file",
+      "level": "PASS",
+      "detail": "6.5 KB (budget 60 KB)"
+    },
+    {
+      "file": "sfx_upgrade_open.m4a",
+      "gate": "QA1",
+      "name": "Kekerasan -16 LUFS ±1",
+      "level": "PASS",
+      "detail": "-15.9 LUFS"
+    },
+    {
+      "file": "sfx_upgrade_open.m4a",
+      "gate": "QA1",
+      "name": "True peak <= -1 dBTP",
+      "level": "PASS",
+      "detail": "-4.3 dBTP"
+    },
+    {
+      "file": "sfx_upgrade_open.m4a",
+      "gate": "QA1",
+      "name": "Tanpa clipping",
+      "level": "PASS",
+      "detail": "0 sampel"
+    },
+    {
+      "file": "sfx_upgrade_open.m4a",
+      "gate": "QA1",
+      "name": "Hening awal <= 20 ms",
+      "level": "PASS",
+      "detail": "0.0 ms"
+    },
+    {
+      "file": "sfx_upgrade_open.m4a",
+      "gate": "Q14",
+      "name": "Nama & ukuran file",
+      "level": "PASS",
+      "detail": "6.4 KB (budget 60 KB)"
+    },
+    {
+      "file": "sfx_upgrade_pick.ogg",
+      "gate": "QA1",
+      "name": "Kekerasan -16 LUFS ±1",
+      "level": "PASS",
+      "detail": "-15.8 LUFS"
+    },
+    {
+      "file": "sfx_upgrade_pick.ogg",
+      "gate": "QA1",
+      "name": "True peak <= -1 dBTP",
+      "level": "PASS",
+      "detail": "-4.1 dBTP"
+    },
+    {
+      "file": "sfx_upgrade_pick.ogg",
+      "gate": "QA1",
+      "name": "Tanpa clipping",
+      "level": "PASS",
+      "detail": "0 sampel"
+    },
+    {
+      "file": "sfx_upgrade_pick.ogg",
+      "gate": "QA1",
+      "name": "Hening awal <= 20 ms",
+      "level": "PASS",
+      "detail": "0.0 ms"
+    },
+    {
+      "file": "sfx_upgrade_pick.ogg",
+      "gate": "Q14",
+      "name": "Nama & ukuran file",
+      "level": "PASS",
+      "detail": "5.9 KB (budget 60 KB)"
+    },
+    {
+      "file": "sfx_upgrade_pick.m4a",
+      "gate": "QA1",
+      "name": "Kekerasan -16 LUFS ±1",
+      "level": "PASS",
+      "detail": "-15.9 LUFS"
+    },
+    {
+      "file": "sfx_upgrade_pick.m4a",
+      "gate": "QA1",
+      "name": "True peak <= -1 dBTP",
+      "level": "PASS",
+      "detail": "-3.7 dBTP"
+    },
+    {
+      "file": "sfx_upgrade_pick.m4a",
+      "gate": "QA1",
+      "name": "Tanpa clipping",
+      "level": "PASS",
+      "detail": "0 sampel"
+    },
+    {
+      "file": "sfx_upgrade_pick.m4a",
+      "gate": "QA1",
+      "name": "Hening awal <= 20 ms",
+      "level": "PASS",
+      "detail": "0.0 ms"
+    },
+    {
+      "file": "sfx_upgrade_pick.m4a",
+      "gate": "Q14",
+      "name": "Nama & ukuran file",
+      "level": "PASS",
+      "detail": "4.7 KB (budget 60 KB)"
+    },
+    {
+      "file": "sfx_ui_click.ogg",
+      "gate": "QA1",
+      "name": "Kekerasan -16 LUFS ±1",
+      "level": "PASS",
+      "detail": "-16 LUFS"
+    },
+    {
+      "file": "sfx_ui_click.ogg",
+      "gate": "QA1",
+      "name": "True peak <= -1 dBTP",
+      "level": "PASS",
+      "detail": "-10.3 dBTP"
+    },
+    {
+      "file": "sfx_ui_click.ogg",
+      "gate": "QA1",
+      "name": "Tanpa clipping",
+      "level": "PASS",
+      "detail": "0 sampel"
+    },
+    {
+      "file": "sfx_ui_click.ogg",
+      "gate": "QA1",
+      "name": "Hening awal <= 20 ms",
+      "level": "PASS",
+      "detail": "0.0 ms"
+    },
+    {
+      "file": "sfx_ui_click.ogg",
+      "gate": "Q14",
+      "name": "Nama & ukuran file",
+      "level": "PASS",
+      "detail": "4.0 KB (budget 60 KB)"
+    },
+    {
+      "file": "sfx_ui_click.m4a",
+      "gate": "QA1",
+      "name": "Kekerasan -16 LUFS ±1",
+      "level": "PASS",
+      "detail": "-15.9 LUFS"
+    },
+    {
+      "file": "sfx_ui_click.m4a",
+      "gate": "QA1",
+      "name": "True peak <= -1 dBTP",
+      "level": "PASS",
+      "detail": "-9.5 dBTP"
+    },
+    {
+      "file": "sfx_ui_click.m4a",
+      "gate": "QA1",
+      "name": "Tanpa clipping",
+      "level": "PASS",
+      "detail": "0 sampel"
+    },
+    {
+      "file": "sfx_ui_click.m4a",
+      "gate": "QA1",
+      "name": "Hening awal <= 20 ms",
+      "level": "PASS",
+      "detail": "0.0 ms"
+    },
+    {
+      "file": "sfx_ui_click.m4a",
+      "gate": "Q14",
+      "name": "Nama & ukuran file",
+      "level": "PASS",
+      "detail": "1.8 KB (budget 60 KB)"
+    },
+    {
+      "file": "sfx_win.ogg",
+      "gate": "QA1",
+      "name": "Kekerasan -16 LUFS ±1",
+      "level": "PASS",
+      "detail": "-16.1 LUFS"
+    },
+    {
+      "file": "sfx_win.ogg",
+      "gate": "QA1",
+      "name": "True peak <= -1 dBTP",
+      "level": "PASS",
+      "detail": "-2.8 dBTP"
+    },
+    {
+      "file": "sfx_win.ogg",
+      "gate": "QA1",
+      "name": "Tanpa clipping",
+      "level": "PASS",
+      "detail": "0 sampel"
+    },
+    {
+      "file": "sfx_win.ogg",
+      "gate": "QA1",
+      "name": "Hening awal <= 20 ms",
+      "level": "PASS",
+      "detail": "0.1 ms"
+    },
+    {
+      "file": "sfx_win.ogg",
+      "gate": "Q14",
+      "name": "Nama & ukuran file",
+      "level": "PASS",
+      "detail": "16.7 KB (budget 60 KB)"
+    },
+    {
+      "file": "sfx_win.m4a",
+      "gate": "QA1",
+      "name": "Kekerasan -16 LUFS ±1",
+      "level": "PASS",
+      "detail": "-16.1 LUFS"
+    },
+    {
+      "file": "sfx_win.m4a",
+      "gate": "QA1",
+      "name": "True peak <= -1 dBTP",
+      "level": "PASS",
+      "detail": "-2.8 dBTP"
+    },
+    {
+      "file": "sfx_win.m4a",
+      "gate": "QA1",
+      "name": "Tanpa clipping",
+      "level": "PASS",
+      "detail": "0 sampel"
+    },
+    {
+      "file": "sfx_win.m4a",
+      "gate": "QA1",
+      "name": "Hening awal <= 20 ms",
+      "level": "PASS",
+      "detail": "0.0 ms"
+    },
+    {
+      "file": "sfx_win.m4a",
+      "gate": "Q14",
+      "name": "Nama & ukuran file",
+      "level": "PASS",
+      "detail": "19.9 KB (budget 60 KB)"
+    },
+    {
+      "file": "sfx_lose.ogg",
+      "gate": "QA1",
+      "name": "Kekerasan -16 LUFS ±1",
+      "level": "PASS",
+      "detail": "-16.1 LUFS"
+    },
+    {
+      "file": "sfx_lose.ogg",
+      "gate": "QA1",
+      "name": "True peak <= -1 dBTP",
+      "level": "PASS",
+      "detail": "-2.9 dBTP"
+    },
+    {
+      "file": "sfx_lose.ogg",
+      "gate": "QA1",
+      "name": "Tanpa clipping",
+      "level": "PASS",
+      "detail": "0 sampel"
+    },
+    {
+      "file": "sfx_lose.ogg",
+      "gate": "QA1",
+      "name": "Hening awal <= 20 ms",
+      "level": "PASS",
+      "detail": "0.0 ms"
+    },
+    {
+      "file": "sfx_lose.ogg",
+      "gate": "Q14",
+      "name": "Nama & ukuran file",
+      "level": "PASS",
+      "detail": "14.3 KB (budget 60 KB)"
+    },
+    {
+      "file": "sfx_lose.m4a",
+      "gate": "QA1",
+      "name": "Kekerasan -16 LUFS ±1",
+      "level": "PASS",
+      "detail": "-16.1 LUFS"
+    },
+    {
+      "file": "sfx_lose.m4a",
+      "gate": "QA1",
+      "name": "True peak <= -1 dBTP",
+      "level": "PASS",
+      "detail": "-2.9 dBTP"
+    },
+    {
+      "file": "sfx_lose.m4a",
+      "gate": "QA1",
+      "name": "Tanpa clipping",
+      "level": "PASS",
+      "detail": "0 sampel"
+    },
+    {
+      "file": "sfx_lose.m4a",
+      "gate": "QA1",
+      "name": "Hening awal <= 20 ms",
+      "level": "PASS",
+      "detail": "0.0 ms"
+    },
+    {
+      "file": "sfx_lose.m4a",
+      "gate": "Q14",
+      "name": "Nama & ukuran file",
+      "level": "PASS",
+      "detail": "17.3 KB (budget 60 KB)"
+    },
+    {
+      "file": "audio_sfx",
+      "gate": "Q14",
+      "name": "Tidak ada file di luar daftar",
+      "level": "PASS",
+      "detail": "-"
+    },
+    {
+      "file": "audio_sfx",
+      "gate": "Q15",
+      "name": "Tercatat di ledger lisensi",
+      "level": "PASS",
+      "detail": "docs/assets/ledger.json"
+    }
+  ]
+}

@@ -186,6 +186,24 @@
       "approvedBy": "pengguna (chat)",
       "note": "Disetujui pengguna di chat setelah pratinjau boss (Phase E)",
       "integratedAt": "2026-12-01T15:51:49.960Z"
+    },
+    "audio_sfx": {
+      "status": "previewed",
+      "hash": "aae9b99f324da0c5",
+      "qcAt": "2026-12-01T18:37:19.801Z",
+      "errors": 0,
+      "warnings": 0,
+      "previewedAt": "2026-12-02T02:00:00.000Z",
+      "preview": "?audio=preview -> Title \"Dengar Audio\" (AssetPreview mode audio)"
+    },
+    "audio_music": {
+      "status": "previewed",
+      "hash": "acd5147bac17b298",
+      "qcAt": "2026-12-01T18:37:26.533Z",
+      "errors": 0,
+      "warnings": 3,
+      "previewedAt": "2026-12-02T02:00:00.000Z",
+      "preview": "?audio=preview -> Title \"Dengar Audio\" (AssetPreview mode audio)"
     }
   }
 }

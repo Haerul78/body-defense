@@ -9,6 +9,7 @@ import {
   VESSEL_ARENA,
 } from '../assets/manifest';
 import { SceneKeys } from '../config/constants';
+import { panFor, type SfxKey } from '../core/audioMix';
 import { blinkAlpha } from '../core/blink';
 import { BossBrain, type BossEvent } from '../core/boss';
 import { currentAt, type CurrentState } from '../core/current';
@@ -288,6 +289,7 @@ export class GameScene extends Phaser.Scene implements GameDebug {
     const offUpgrade = services(this).events.on('upgrade:chosen', (id) => this.applyUpgrade(id));
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, offUpgrade);
 
+    services(this).audio.playMusic('music_world1');
     this.scene.launch(SceneKeys.HUD);
     this.time.delayedCall(0, () => this.pushHud());
     if (this.startAtBoss && this.stage.boss) {
@@ -328,6 +330,7 @@ export class GameScene extends Phaser.Scene implements GameDebug {
       this.dashUntil = now + g.player.dash.durationMs;
       this.dashReadyAt = now + this.stats.dashCooldownMs;
       this.health.grantInvulnerability(now, g.player.dash.invulnMs);
+      this.sfx('sfx_dash');
     }
     if (now < this.dashUntil) {
       body.setVelocity(this.dashDir.x * g.player.dash.speed, this.dashDir.y * g.player.dash.speed);
@@ -347,6 +350,7 @@ export class GameScene extends Phaser.Scene implements GameDebug {
       this.nextFireAt = now + this.stats.fireIntervalMs;
       this.attackAnimUntil = now + PLAYER_ANIM_MS.attack;
       this.fireVolley();
+      this.sfx('sfx_shoot');
     }
 
     this.updatePlayerLook(now, mv.lengthSq() > 0);
@@ -428,8 +432,9 @@ export class GameScene extends Phaser.Scene implements GameDebug {
     const dmg = b.damage;
     b.afterHit();
     if (e.hit(dmg, this.now, services(this).save.current.settings.reduceFlashes)) {
+      this.sfx(`sfx_die_${e.kind}`, e.x);
       this.onEnemyKilled(e);
-    }
+    } else this.sfx('sfx_hit', e.x);
   }
 
   private fireVolley(): void {
@@ -478,6 +483,7 @@ export class GameScene extends Phaser.Scene implements GameDebug {
 
   private enemyShoot(e: Enemy, dx: number, dy: number): void {
     const r = e.def.ranged!;
+    this.sfx('sfx_enemy_shoot', e.x);
     const b = this.enemyBullets.get(e.x, e.y) as Bullet | null;
     b?.fire(e.x, e.y, dx, dy, {
       speed: r.bulletSpeed,
@@ -494,10 +500,12 @@ export class GameScene extends Phaser.Scene implements GameDebug {
     const svc = services(this);
     this.director.notePlayerDamaged();
     if (result === 'shielded') {
+      this.sfx('sfx_shield_break');
       svc.events.emit('hud:shield', false);
       return result;
     }
     this.damageTaken++;
+    this.sfx('sfx_player_hurt');
     this.hitAnimUntil = this.now + PLAYER_ANIM_MS.hit;
     this.combo.breakCombo();
     this.emitScore();
@@ -515,6 +523,7 @@ export class GameScene extends Phaser.Scene implements GameDebug {
   private collect(p: Pickup): void {
     if (!p.active || this.ended) return;
     const svc = services(this);
+    this.sfx(p.kind === 'sayur' ? 'sfx_pickup_heal' : 'sfx_pickup_shield');
     if (p.kind === 'sayur') {
       this.health.heal(1);
       svc.events.emit('hud:hp', this.health.hp, this.health.maxHp);
@@ -536,6 +545,7 @@ export class GameScene extends Phaser.Scene implements GameDebug {
     if (next.phase === 'warning' && this.current.phase !== 'warning') {
       const arrows = def.direction === 1 ? '>>>' : '<<<';
       services(this).events.emit('hud:banner', `${arrows} ARUS DERAS ${arrows}`);
+      this.sfx('sfx_current_warning');
     }
     this.current = next;
     this.arenaView.setFlow(next.vx);
@@ -556,6 +566,7 @@ export class GameScene extends Phaser.Scene implements GameDebug {
     const x = this.player.x < this.scale.width / 2 ? 500 : 140;
     this.boss.appear(x, this.scale.height / 2, def.radius);
     this.boss.playAnim('spawn');
+    services(this).audio.playMusic('music_boss');
     const events = services(this).events;
     events.emit('hud:wave', -1, this.director.totalWaves);
     events.emit('hud:banner', def.name.toUpperCase());
@@ -590,10 +601,13 @@ export class GameScene extends Phaser.Scene implements GameDebug {
   private onBossEvent(ev: BossEvent, b: BossBrain): void {
     if (ev.type === 'step') {
       const s = ev.step;
+      if (s.type === 'telegraph') this.sfx(`sfx_boss_tele_${s.attack}`, this.boss.x);
+      if (s.type === 'attack' && s.attack === 'dash') this.sfx('sfx_boss_dash', this.boss.x);
       this.boss.playAnim(s.type === 'chase' ? 'move' : s.type === 'rest' ? 'idle' : s.type);
       return;
     }
     if (ev.type === 'ring') {
+      this.sfx('sfx_boss_ring', this.boss.x);
       const def = b.def.bullet;
       for (let i = 0; i < ev.count; i++) {
         const a = ev.offset + (i / ev.count) * Math.PI * 2;
@@ -662,6 +676,7 @@ export class GameScene extends Phaser.Scene implements GameDebug {
     if (result === 'ignored') return result;
     this.boss.flash(this.now, services(this).save.current.settings.reduceFlashes);
     this.emitBossHud();
+    if (result === 'hit') this.sfx('sfx_boss_hit', this.boss.x);
     if (result === 'phase') this.onBossPhase(b);
     if (result === 'dead') this.onBossKilled(b);
     return result;
@@ -670,6 +685,7 @@ export class GameScene extends Phaser.Scene implements GameDebug {
   private onBossPhase(b: BossBrain): void {
     this.boss.setVelocity(0, 0);
     this.boss.playAnim('transition');
+    this.sfx('sfx_boss_phase', this.boss.x);
     this.bossFx.clear();
     this.clearEnemyBullets();
     const svc = services(this);
@@ -694,6 +710,7 @@ export class GameScene extends Phaser.Scene implements GameDebug {
     this.boss.setVelocity(0, 0);
     (this.boss.body as Phaser.Physics.Arcade.Body).enable = false;
     this.boss.playAnim('death');
+    this.sfx('sfx_boss_death', this.boss.x);
     this.tweens.add({ targets: this.boss, alpha: 0, delay: 900, duration: 500 });
     this.endRun(true);
   }
@@ -743,6 +760,7 @@ export class GameScene extends Phaser.Scene implements GameDebug {
       case 'waveStart':
         events.emit('hud:wave', ev.wave, ev.total);
         events.emit('hud:banner', `WAVE ${ev.wave}/${ev.total}`);
+        this.sfx('sfx_wave_start');
         break;
       case 'waveCleared':
         // Antar-wave, juga sebelum boss; tidak setelah wave terakhir yang menutup stage.
@@ -778,6 +796,7 @@ export class GameScene extends Phaser.Scene implements GameDebug {
   private openUpgradePick(): boolean {
     const offered = this.upgrades.offer(this.upgradeRng, GAMEPLAY.upgrades.choices);
     if (offered.length === 0) return false;
+    this.sfx('sfx_upgrade_open');
     this.scene.launch(SceneKeys.UpgradePick, {
       options: offered.map((d) => ({
         id: d.id,
@@ -802,6 +821,7 @@ export class GameScene extends Phaser.Scene implements GameDebug {
     }
     const name = GAMEPLAY.upgrades.list.find((d) => d.id === id)!.name;
     events.emit('hud:banner', name.toUpperCase());
+    this.sfx('sfx_upgrade_pick');
   }
 
   endRun(win: boolean): void {
@@ -816,6 +836,11 @@ export class GameScene extends Phaser.Scene implements GameDebug {
       this.eye.setVisible(false);
     }
     const svc = services(this);
+    svc.audio.stopMusic(400);
+    // Kemenangan atas boss: jingle menunggu bunyi hancurnya boss.
+    const jingle = win ? 'sfx_win' : 'sfx_lose';
+    if (win && this.brain) this.time.delayedCall(900, () => this.sfx(jingle));
+    else this.sfx(jingle);
     const score = this.combo.score;
     const rank = win ? rankFor(score, this.stage.ranks) : null;
     const prev = svc.save.current.progress[this.stageId];
@@ -864,6 +889,11 @@ export class GameScene extends Phaser.Scene implements GameDebug {
     ev.emit('hud:wave', 0, this.director.totalWaves);
     ev.emit('hud:dash', 1);
     this.emitScore();
+  }
+
+  /** Memutar SFX; bila posisi X diberikan, suaranya digeser ke sisi kejadian. */
+  private sfx(key: SfxKey, x?: number): void {
+    services(this).audio.playSfx(key, x === undefined ? 0 : panFor(x, this.scale.width));
   }
 
   // ---------- Debug API (window.__BD__.play()) ----------

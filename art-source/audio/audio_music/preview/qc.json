@@ -1,0 +1,314 @@
+{
+  "id": "audio_music",
+  "hash": "acd5147bac17b298",
+  "checks": [
+    {
+      "file": "music_title.ogg",
+      "gate": "QA2",
+      "name": "Kekerasan -16 LUFS ±1",
+      "level": "PASS",
+      "detail": "-16.1 LUFS"
+    },
+    {
+      "file": "music_title.ogg",
+      "gate": "QA2",
+      "name": "True peak <= -1 dBTP",
+      "level": "PASS",
+      "detail": "-2.3 dBTP"
+    },
+    {
+      "file": "music_title.ogg",
+      "gate": "QA2",
+      "name": "Tanpa clipping",
+      "level": "PASS",
+      "detail": "0 sampel"
+    },
+    {
+      "file": "music_title.ogg",
+      "gate": "QA2",
+      "name": "Panjang 60-180 s",
+      "level": "PASS",
+      "detail": "64.00 s"
+    },
+    {
+      "file": "music_title.ogg",
+      "gate": "QA2",
+      "name": "Panjang loop tepat",
+      "level": "PASS",
+      "detail": "selisih 0 sampel"
+    },
+    {
+      "file": "music_title.ogg",
+      "gate": "QA2",
+      "name": "Sambungan loop tanpa klik",
+      "level": "PASS",
+      "detail": "lompatan 0.0001 (biasa <= 0.0544)"
+    },
+    {
+      "file": "music_title.ogg",
+      "gate": "Q14",
+      "name": "Nama & ukuran file",
+      "level": "PASS",
+      "detail": "558.2 KB (budget 1024 KB)"
+    },
+    {
+      "file": "music_title.m4a",
+      "gate": "QA2",
+      "name": "Kekerasan -16 LUFS ±1",
+      "level": "PASS",
+      "detail": "-16.1 LUFS"
+    },
+    {
+      "file": "music_title.m4a",
+      "gate": "QA2",
+      "name": "True peak <= -1 dBTP",
+      "level": "PASS",
+      "detail": "-2.5 dBTP"
+    },
+    {
+      "file": "music_title.m4a",
+      "gate": "QA2",
+      "name": "Tanpa clipping",
+      "level": "PASS",
+      "detail": "0 sampel"
+    },
+    {
+      "file": "music_title.m4a",
+      "gate": "QA2",
+      "name": "Panjang 60-180 s",
+      "level": "PASS",
+      "detail": "64.02 s"
+    },
+    {
+      "file": "music_title.m4a",
+      "gate": "QA2",
+      "name": "Panjang loop tepat",
+      "level": "WARN",
+      "detail": "selisih 768 sampel"
+    },
+    {
+      "file": "music_title.m4a",
+      "gate": "QA2",
+      "name": "Sambungan loop tanpa klik",
+      "level": "PASS",
+      "detail": "lompatan 0.0064 (biasa <= 0.0550)"
+    },
+    {
+      "file": "music_title.m4a",
+      "gate": "Q14",
+      "name": "Nama & ukuran file",
+      "level": "PASS",
+      "detail": "788.2 KB (budget 1024 KB)"
+    },
+    {
+      "file": "music_world1.ogg",
+      "gate": "QA2",
+      "name": "Kekerasan -16 LUFS ±1",
+      "level": "PASS",
+      "detail": "-16.2 LUFS"
+    },
+    {
+      "file": "music_world1.ogg",
+      "gate": "QA2",
+      "name": "True peak <= -1 dBTP",
+      "level": "PASS",
+      "detail": "-2.1 dBTP"
+    },
+    {
+      "file": "music_world1.ogg",
+      "gate": "QA2",
+      "name": "Tanpa clipping",
+      "level": "PASS",
+      "detail": "0 sampel"
+    },
+    {
+      "file": "music_world1.ogg",
+      "gate": "QA2",
+      "name": "Panjang 60-180 s",
+      "level": "PASS",
+      "detail": "68.57 s"
+    },
+    {
+      "file": "music_world1.ogg",
+      "gate": "QA2",
+      "name": "Panjang loop tepat",
+      "level": "PASS",
+      "detail": "selisih 0 sampel"
+    },
+    {
+      "file": "music_world1.ogg",
+      "gate": "QA2",
+      "name": "Sambungan loop tanpa klik",
+      "level": "PASS",
+      "detail": "lompatan 0.0067 (biasa <= 0.1490)"
+    },
+    {
+      "file": "music_world1.ogg",
+      "gate": "Q14",
+      "name": "Nama & ukuran file",
+      "level": "PASS",
+      "detail": "652.4 KB (budget 1024 KB)"
+    },
+    {
+      "file": "music_world1.m4a",
+      "gate": "QA2",
+      "name": "Kekerasan -16 LUFS ±1",
+      "level": "PASS",
+      "detail": "-16.2 LUFS"
+    },
+    {
+      "file": "music_world1.m4a",
+      "gate": "QA2",
+      "name": "True peak <= -1 dBTP",
+      "level": "PASS",
+      "detail": "-1.9 dBTP"
+    },
+    {
+      "file": "music_world1.m4a",
+      "gate": "QA2",
+      "name": "Tanpa clipping",
+      "level": "PASS",
+      "detail": "0 sampel"
+    },
+    {
+      "file": "music_world1.m4a",
+      "gate": "QA2",
+      "name": "Panjang 60-180 s",
+      "level": "PASS",
+      "detail": "68.59 s"
+    },
+    {
+      "file": "music_world1.m4a",
+      "gate": "QA2",
+      "name": "Panjang loop tepat",
+      "level": "WARN",
+      "detail": "selisih 896 sampel"
+    },
+    {
+      "file": "music_world1.m4a",
+      "gate": "QA2",
+      "name": "Sambungan loop tanpa klik",
+      "level": "PASS",
+      "detail": "lompatan 0.0174 (biasa <= 0.1596)"
+    },
+    {
+      "file": "music_world1.m4a",
+      "gate": "Q14",
+      "name": "Nama & ukuran file",
+      "level": "PASS",
+      "detail": "844.7 KB (budget 1024 KB)"
+    },
+    {
+      "file": "music_boss.ogg",
+      "gate": "QA2",
+      "name": "Kekerasan -16 LUFS ±1",
+      "level": "PASS",
+      "detail": "-16.1 LUFS"
+    },
+    {
+      "file": "music_boss.ogg",
+      "gate": "QA2",
+      "name": "True peak <= -1 dBTP",
+      "level": "PASS",
+      "detail": "-1.9 dBTP"
+    },
+    {
+      "file": "music_boss.ogg",
+      "gate": "QA2",
+      "name": "Tanpa clipping",
+      "level": "PASS",
+      "detail": "0 sampel"
+    },
+    {
+      "file": "music_boss.ogg",
+      "gate": "QA2",
+      "name": "Panjang 60-180 s",
+      "level": "PASS",
+      "detail": "68.57 s"
+    },
+    {
+      "file": "music_boss.ogg",
+      "gate": "QA2",
+      "name": "Panjang loop tepat",
+      "level": "PASS",
+      "detail": "selisih 0 sampel"
+    },
+    {
+      "file": "music_boss.ogg",
+      "gate": "QA2",
+      "name": "Sambungan loop tanpa klik",
+      "level": "PASS",
+      "detail": "lompatan 0.0022 (biasa <= 0.1324)"
+    },
+    {
+      "file": "music_boss.ogg",
+      "gate": "Q14",
+      "name": "Nama & ukuran file",
+      "level": "PASS",
+      "detail": "648.0 KB (budget 1024 KB)"
+    },
+    {
+      "file": "music_boss.m4a",
+      "gate": "QA2",
+      "name": "Kekerasan -16 LUFS ±1",
+      "level": "PASS",
+      "detail": "-16.2 LUFS"
+    },
+    {
+      "file": "music_boss.m4a",
+      "gate": "QA2",
+      "name": "True peak <= -1 dBTP",
+      "level": "PASS",
+      "detail": "-2.3 dBTP"
+    },
+    {
+      "file": "music_boss.m4a",
+      "gate": "QA2",
+      "name": "Tanpa clipping",
+      "level": "PASS",
+      "detail": "0 sampel"
+    },
+    {
+      "file": "music_boss.m4a",
+      "gate": "QA2",
+      "name": "Panjang 60-180 s",
+      "level": "PASS",
+      "detail": "68.59 s"
+    },
+    {
+      "file": "music_boss.m4a",
+      "gate": "QA2",
+      "name": "Panjang loop tepat",
+      "level": "WARN",
+      "detail": "selisih 896 sampel"
+    },
+    {
+      "file": "music_boss.m4a",
+      "gate": "QA2",
+      "name": "Sambungan loop tanpa klik",
+      "level": "PASS",
+      "detail": "lompatan 0.0788 (biasa <= 0.1490)"
+    },
+    {
+      "file": "music_boss.m4a",
+      "gate": "Q14",
+      "name": "Nama & ukuran file",
+      "level": "PASS",
+      "detail": "860.2 KB (budget 1024 KB)"
+    },
+    {
+      "file": "audio_music",
+      "gate": "Q14",
+      "name": "Tidak ada file di luar daftar",
+      "level": "PASS",
+      "detail": "-"
+    },
+    {
+      "file": "audio_music",
+      "gate": "Q15",
+      "name": "Tercatat di ledger lisensi",
+      "level": "PASS",
+      "detail": "docs/assets/ledger.json"
+    }
+  ]
+}
