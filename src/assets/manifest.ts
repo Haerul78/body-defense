@@ -15,19 +15,11 @@ export const SPRITES = {
 
 export const PLAYER = { body: 'char_neutrophil', eye: 'char_neutrophil_eye' } as const;
 
-/**
- * Sprite tiap sel imun. Makrofag belum punya sprite sendiri (menunggu persetujuan pengguna):
- * sementara memakai badan Neutrofil yang diwarnai (`CHARACTER_STANDIN_TINT`). Sel T belum bisa dimainkan.
- */
+/** Sprite tiap sel imun. Mata memakai satu sheet bersama; Sel T belum bisa dimainkan (memakai Neutrofil). */
 export const CHARACTER_SPRITES: Record<CharacterId, { body: string; eye: string }> = {
   neutrophil: PLAYER,
-  macrophage: PLAYER,
+  macrophage: { body: 'char_macrophage', eye: PLAYER.eye },
   tcell: PLAYER,
-};
-
-/** Warna badan pengganti (0xRRGGBB); sel yang tidak terdaftar memakai warna aslinya. */
-export const CHARACTER_STANDIN_TINT: Partial<Record<CharacterId, number>> = {
-  macrophage: 0xfca790,
 };
 
 export const PROJECTILES = { player: 'proj_player', enemy: 'proj_enemy' } as const;
@@ -78,7 +70,7 @@ export const NINE_SLICE = {
 /** Semua sheet format Aseprite yang dimuat saat Preload. */
 export const ALL_SHEETS: readonly string[] = [
   ...Object.values(SPRITES),
-  ...Object.values(PLAYER),
+  ...new Set(Object.values(CHARACTER_SPRITES).flatMap((c) => [c.body, c.eye])),
   ...Object.values(PROJECTILES),
   ...Object.values(PICKUPS),
   TELEGRAPH,

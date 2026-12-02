@@ -2,7 +2,6 @@ import * as Phaser from 'phaser';
 import {
   BOSS_SHEETS,
   CHARACTER_SPRITES,
-  CHARACTER_STANDIN_TINT,
   PICKUPS,
   PROJECTILES,
   SPRITES,
@@ -235,8 +234,6 @@ export class GameScene extends Phaser.Scene implements GameDebug {
 
     const look = CHARACTER_SPRITES[this.character.id];
     this.player = this.physics.add.sprite(width / 2, height / 2, look.body, '0').setDepth(3);
-    const standIn = CHARACTER_STANDIN_TINT[this.character.id];
-    if (standIn !== undefined) this.player.setTint(standIn);
     const pb = this.player.body as Phaser.Physics.Arcade.Body;
     const radius = this.character.radius;
     pb.setCircle(radius, this.player.width / 2 - radius, this.player.height / 2 - radius);

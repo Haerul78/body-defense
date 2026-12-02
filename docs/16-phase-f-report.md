@@ -440,12 +440,14 @@ stage — Memori Imun tetap untuk peningkatan permanen.)
 
 Sel yang belum tersedia atau id asing yang dikirim ke Game jatuh ke Neutrofil (tidak merusak game).
 
-### Sprite: menunggu persetujuan
+### Sprite: disetujui dan terpasang
 Sprite Makrofag baru (32×32, 26 frame, 7 tag sama dengan Neutrofil): sel persik besar dengan inti berlekuk dan
 vakuola, dibuat prosedural (`generate-props.ts`; animasi Neutrofil diekstrak ke fungsi bersama dan hasil Neutrofil
-terbukti identik). QC otomatis 0 error, 0 peringatan; status `previewed`. Pratinjau:
-`art-source/preview/macrophage-floor.png` dan `macrophage-sheet.png`. **Belum di `public/assets/`**: sementara
-Makrofag memakai badan Neutrofil berwarna persik (`CHARACTER_STANDIN_TINT`). Mata memakai sheet mata Neutrofil.
+terbukti identik). QC otomatis 0 error, 0 peringatan. **Disetujui pengguna di chat** (2026-12-02) setelah
+pratinjau `macrophage-floor.png` dan `macrophage-sheet.png`, lalu diintegrasikan ke `public/assets/sprites/`.
+Badan pengganti berwarna (`CHARACTER_STANDIN_TINT`) dihapus; `CHARACTER_SPRITES` menunjuk sheet Makrofag (di game
+dan pratinjau Pilih Sel). Mata memakai sheet mata Neutrofil. Test baru memastikan Makrofag memakai sprite sendiri,
+tanpa tint (mutasi: kembali ke sprite Neutrofil → tertangkap).
 
 ### Tidak termasuk
 - **Kemampuan aktif** (Fagositosis untuk Makrofag, NET Trap untuk Neutrofil): tombol `ability` ada tetapi belum
@@ -458,7 +460,7 @@ Makrofag memakai badan Neutrofil berwarna persik (`CHARACTER_STANDIN_TINT`). Mat
   stage lain/kalah tidak, tidak mengumumkan ulang, save lama dibuka diam-diam, memilih lewat keyboard + 4 hati dan
   stat, Neutrofil tidak berubah, sel tak tersedia jatuh ke Neutrofil, satu tembakan nyata (3 granula, jarak pendek
   vs 1 granula, jarak jauh), "Ulangi" mempertahankan sel, bahasa Inggris.
-- **e2e penuh: 126/126 lulus** (113 + 13 baru).
+- **e2e penuh: 126/126 lulus** (113 + 14 baru, termasuk test sprite final).
 - Mutasi sengaja (semua tertangkap): unlock tidak disimpan; syarat "stage mana pun"; stat sel tidak dipakai; bonus
   hati diabaikan; unlock save lama dihapus; sel tak tersedia boleh dimainkan; jarak tembak global.
 - Bot dengan Makrofag: [laporan QA](qa/2026-12-02-bot-playtest-makrofag.md) — skor setara Neutrofil (−2,2%…+2,4%),

@@ -288,3 +288,43 @@ test('bahasa Inggris: petunjuk membuka, pengumuman, dan pratinjau Makrofag', asy
     .poll(async () => await texts(page, 'CharacterSelect'))
     .toEqual(expect.arrayContaining(['Close-range tank', '3-way spray, short range']));
 });
+
+test('Makrofag memakai sprite finalnya sendiri (bukan Neutrofil berwarna), di game dan pratinjau', async ({
+  page,
+}) => {
+  await bootGame(page);
+  await patchSave(page, { unlockedCharacters: ['neutrophil', 'macrophage'] });
+  await startGame(page, '1-1', 'macrophage');
+  const inGame = await page.evaluate(() => {
+    const scene = window.__BD__!.game.scene.getScene('Game')!;
+    const body = scene.children.list.find(
+      (c) => (c as { texture?: { key: string } }).texture?.key === 'char_macrophage',
+    ) as unknown as { isTinted: boolean; width: number } | undefined;
+    return body ? { tinted: body.isTinted, width: body.width } : null;
+  });
+  expect(inGame).toEqual({ tinted: false, width: 32 });
+  const neutrophilBody = await page.evaluate(() =>
+    window
+      .__BD__!.game.scene.getScene('Game')!
+      .children.list.some(
+        (c) => (c as { texture?: { key: string } }).texture?.key === 'char_neutrophil',
+      ),
+  );
+  expect(neutrophilBody).toBe(false);
+
+  await page.evaluate(() => window.__BD__!.goto('CharacterSelect'));
+  await waitForScene(page, 'CharacterSelect');
+  await page.waitForTimeout(300);
+  await page.keyboard.press('ArrowDown');
+  await expect.poll(() => focusedButton(page, 'CharacterSelect')).toBe('btn:Makrofag');
+  await expect
+    .poll(() =>
+      page.evaluate(() =>
+        window.__BD__!.game.scene.getScene('CharacterSelect')!.children.list.some((c) => {
+          const o = c as unknown as { texture?: { key: string }; visible?: boolean };
+          return o.texture?.key === 'char_macrophage' && o.visible === true;
+        }),
+      ),
+    )
+    .toBe(true);
+});
