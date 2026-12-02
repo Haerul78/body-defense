@@ -17,24 +17,13 @@ export const PLAYER = { body: 'char_neutrophil', eye: 'char_neutrophil_eye' } as
 
 export const PROJECTILES = { player: 'proj_player', enemy: 'proj_enemy' } as const;
 
-/**
- * Sprite tiap item. Tiga power-up sementara belum punya sprite sendiri (menunggu persetujuan
- * pengguna): sementara memakai siluet sayur/barbel yang diwarnai (`PICKUP_STANDIN_TINT`).
- */
 export const PICKUPS = {
   sayur: 'pickup_sayur',
   barbel: 'pickup_barbel',
-  vitaminC: 'pickup_sayur',
-  antibody: 'pickup_barbel',
-  fever: 'pickup_sayur',
+  vitaminC: 'pickup_vitamin_c',
+  antibody: 'pickup_antibody',
+  fever: 'pickup_fever',
 } as const satisfies Record<PickupKind, string>;
-
-/** Warna siluet pengganti (0xRRGGBB); jenis yang tidak terdaftar memakai warna aslinya. */
-export const PICKUP_STANDIN_TINT: Partial<Record<PickupKind, number>> = {
-  vitaminC: 0xfb6b1d,
-  antibody: 0xa884f3,
-  fever: 0xe83b3b,
-};
 
 export const TELEGRAPH = 'fx_telegraph';
 
@@ -76,7 +65,7 @@ export const ALL_SHEETS: readonly string[] = [
   ...Object.values(SPRITES),
   ...Object.values(PLAYER),
   ...Object.values(PROJECTILES),
-  ...new Set(Object.values(PICKUPS)),
+  ...Object.values(PICKUPS),
   TELEGRAPH,
   VESSEL_ARENA.rbc,
   ...Object.values(BOSS_SHEETS),

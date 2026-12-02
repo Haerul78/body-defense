@@ -1,5 +1,5 @@
 import * as Phaser from 'phaser';
-import { PICKUP_STANDIN_TINT, PICKUPS } from '../assets/manifest';
+import { PICKUPS } from '../assets/manifest';
 import { blinkAlpha } from '../core/blink';
 import type { PickupKind } from '../core/data/schema';
 import { animKey } from '../managers/AnimationRegistry';
@@ -22,10 +22,6 @@ export class Pickup extends Phaser.Physics.Arcade.Sprite {
     this.kind = kind;
     // Frame '0' dulu agar ukuran body tidak diambil dari seluruh sheet.
     this.setTexture(PICKUPS[kind], '0');
-    // Sprite ter-pool dipakai ulang: selalu atur ulang warna, jangan mewarisi jenis sebelumnya.
-    const standIn = PICKUP_STANDIN_TINT[kind];
-    if (standIn === undefined) this.clearTint().setTintMode(Phaser.TintModes.MULTIPLY);
-    else this.setTint(standIn).setTintMode(Phaser.TintModes.FILL);
     this.enableBody(true, x, y, true, true);
     const body = this.body as Phaser.Physics.Arcade.Body;
     body.setCircle(radius, this.width / 2 - radius, this.height / 2 - radius);

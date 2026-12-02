@@ -368,13 +368,12 @@ GDD §3.10: tiga power-up yang aktif 8 detik (sayur dan barbel sudah ada sebagai
 - Kode: `core/powerups.ts` (murni: `PowerUps`, `nearestWithin`, `steerToward`, `auraHits`, `PulseClock`),
   skema `PowerUpsData`, `Game.ts` (`updateHoming`, `updateFever`, `collect`), HUD di `overlays.ts`.
 
-### Sprite: menunggu persetujuan
+### Sprite: disetujui dan terpasang
 Tiga sprite item baru (14×14, 4 frame, bob + kilau): **jeruk** (Vitamin C), **Y ungu** (Antibodi), **api**
 (Demam), dibuat prosedural (`tools/sprites/generate-props.ts`), warna dari Resurrect 64. QC otomatis: 0 error,
-0 peringatan; status `previewed`. Pratinjau: `art-source/preview/powerups-sheet.png` dan `powerups-floor.png`.
-**Belum ada di `public/assets/`**. Sampai disetujui, ketiganya tampil sebagai **siluet sayur/barbel berwarna**
-(`PICKUP_STANDIN_TINT` di `manifest.ts`: jingga, ungu, merah). Setelah disetujui: `integrate`, ganti kunci di
-`PICKUPS`, hapus siluet pengganti, tambah ke `CREDITS.md`.
+0 peringatan. **Disetujui pengguna di chat** (2026-12-02) setelah pratinjau `powerups-sheet.png` dan
+`powerups-floor.png`, lalu diintegrasikan ke `public/assets/sprites/`. Siluet pengganti (`PICKUP_STANDIN_TINT`)
+dihapus; `PICKUPS` menunjuk sprite masing-masing. Kredit di `CREDITS.md`.
 
 ### Pemeriksaan
 - `npm run check` lulus; unit test 156 → 171 (data, penyegaran waktu, bersamaan, target terdekat ke tepi,
@@ -383,9 +382,11 @@ Tiga sprite item baru (14×14, 4 frame, bob + kilau): **jeruk** (Vitamin C), **Y
   Vitamin C 1,5× (dihitung dari jumlah tembakan nyata) dan kembali normal, Antibodi (sudut peluru + dua tembakan
   miring mematikan musuh, tanpa Antibodi melenceng), Demam (musuh dalam aura mati, di luar tidak; berhenti setelah
   habis), cincin tidak berkedip saat "Kurangi kilatan", berhenti saat jeda, drop dari musuh, label Inggris.
-- **e2e penuh: 110/110** (96 lama + 14 baru). Run pertama gagal satu test lama (gamepad: arah ditahan) karena
+- **e2e penuh: 113/113** (110 pada run pertama + 3 test sprite final). Run pertama gagal satu test lama (gamepad: arah ditahan) karena
   balapan di test: game baru melihat tombol terlepas di frame berikutnya sehingga satu pengulangan masih bisa
   lolos setelah rilis (gagal 1 dari 8). Test diberi jeda 150 ms sebelum mencatat; lulus 20 dari 20 saat diulang.
+- Setelah sprite dipasang: 3 test menjamin tiap jenis memakai sprite sendiri, beranimasi, tanpa warna pengganti
+  (mutasi: Vitamin C kembali ke sprite sayur → tertangkap).
 - Mutasi sengaja (semua tertangkap): Vitamin C tidak dipakai di loop tembak; Antibodi mati; aura tidak melukai;
   aura tidak berhenti; mengambil ulang menumpuk. Dua test tulisan awal salah (musuh alami ikut terhitung)
   dan diperbaiki sebelum mutasi dijalankan.

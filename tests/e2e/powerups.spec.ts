@@ -342,3 +342,39 @@ test('power-up di bahasa Inggris: banner dan label HUD', async ({ page }) => {
   expect(label).toBeTruthy();
   expect(label!.right).toBeLessThan(640);
 });
+
+for (const [kind, texture] of [
+  ['vitaminC', 'pickup_vitamin_c'],
+  ['antibody', 'pickup_antibody'],
+  ['fever', 'pickup_fever'],
+] as const) {
+  test(`${kind} memakai sprite finalnya sendiri, beranimasi, tanpa warna pengganti`, async ({
+    page,
+  }) => {
+    await bootGame(page);
+    await start(page);
+    const info = await page.evaluate((k) => {
+      const game = window.__BD__!.game;
+      const g = window.__BD__!.play()!;
+      g.debugTeleportPlayer(100, 100);
+      g.debugSpawnPickup(k);
+      const scene = game.scene.getScene('Game') as unknown as {
+        pickups: {
+          getChildren(): {
+            active: boolean;
+            texture: { key: string };
+            isTinted: boolean;
+            anims: { currentAnim: { key: string } | null };
+          }[];
+        };
+      };
+      const item = scene.pickups.getChildren().find((c) => c.active)!;
+      return {
+        texture: item.texture.key,
+        tinted: item.isTinted,
+        anim: item.anims.currentAnim?.key ?? null,
+      };
+    }, kind);
+    expect(info).toEqual({ texture, tinted: false, anim: `${texture}_idle` });
+  });
+}
