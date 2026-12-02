@@ -2,9 +2,9 @@
   "1-1": {
     "seed": 1101,
     "ranks": {
-      "S": 14400,
-      "A": 10200,
-      "B": 5900
+      "S": 14900,
+      "A": 10500,
+      "B": 6100
     },
     "waveBreakMs": 2000,
     "advanceWhenRemainingFraction": 0.1,
@@ -88,9 +88,9 @@
   "1-2": {
     "seed": 1102,
     "ranks": {
-      "S": 27400,
-      "A": 19300,
-      "B": 11300
+      "S": 27700,
+      "A": 19600,
+      "B": 11400
     },
     "waveBreakMs": 2000,
     "advanceWhenRemainingFraction": 0.1,
@@ -190,8 +190,8 @@
   "1-3": {
     "seed": 1103,
     "ranks": {
-      "S": 41500,
-      "A": 29300,
+      "S": 41600,
+      "A": 29400,
       "B": 17100
     },
     "waveBreakMs": 2500,

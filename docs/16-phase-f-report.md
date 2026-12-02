@@ -399,5 +399,20 @@ dihapus; `PICKUPS` menunjuk sprite masing-masing. Kredit di `CREDITS.md`.
 - Bunyi ambil memakai `sfx_upgrade_pick` yang ada; bunyi khusus butuh siklus persetujuan audio.
 - Efek visual Vitamin C dan Antibodi hanya di HUD (tidak ada tanda pada sprite pemain).
 
+## Batch 9 — Kalibrasi rank dan bot (2026-12-02)
+
+Laporan lengkap: [docs/qa/2026-12-02-bot-playtest-powerups-memori.md](qa/2026-12-02-bot-playtest-powerups-memori.md).
+
+- **Bot** kini memungut power-up sementara, mencatat aktivasinya, dan bisa memakai Memori Imun maksimal
+  (`BOT_META=max`). Hasil per kampanye disimpan di `docs/qa/data/` (Playwright menghapus `test-results/` tiap run).
+- **Temuan:** 18 run (9 tanpa Memori, 9 dengan Memori maksimal), semuanya menang S. Power-up dan Memori hanya
+  menggeser skor rata-rata bot −1,7% sampai +6,4% (di dalam variasi antar-seed ±3,5%); efeknya terutama
+  mempercepat stage (beberapa detik), bukan menaikkan skor.
+- **Ambang rank** dihitung ulang dengan aturan lama (S/A/B = 85/60/35% rata-rata bot) dari 27 run:
+  1-1 14.900/10.500/6.100 · 1-2 27.700/19.600/11.400 · 1-3 41.600/29.400/17.100 (perubahan ≤ 3,5%).
+- **Penjaga:** `tests/unit/rankCalibration.test.ts` mengikat ambang ke data bot (dibuktikan dengan mutasi).
+- **Belum diketahui:** persentase pemain manusia per rank, dan keseimbangan power-up terhadap kesulitan (bot hampir
+  tidak pernah terkena damage). Itu hanya bisa dijawab playtest manusia.
+
 ## Sisa Phase F
 Unlock karakter lewat Memori belum masuk batch mana pun.

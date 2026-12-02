@@ -6,6 +6,10 @@ import { test, type Page } from '@playwright/test';
  * dan mencatat hasil untuk menilai kesulitan. Jalankan: `npm run playtest:bot`.
  * Bot sengaja sederhana (pemain "rata-rata" yang tidak pernah lengah), jadi hasilnya
  * adalah sinyal kasar, bukan pengganti playtest manusia.
+ *
+ * Variabel lingkungan `BOT_META=max` memberi bot semua peningkatan Memori Imun pada tingkat maksimal
+ * (pemain veteran); tanpa itu bot memulai dengan save kosong (pemain baru). Bot selalu memungut
+ * power-up sementara yang lewat di dekatnya.
  */
 
 interface BotResult {
@@ -21,6 +25,10 @@ interface BotResult {
   minFps: number;
   /** Upgrade yang dimiliki di akhir run. */
   upgrades: string[];
+  /** Tingkat Memori Imun yang dipakai bot: 'none' atau 'max'. */
+  meta: string;
+  /** Berapa kali tiap power-up sementara diaktifkan (diambil atau diperbarui). */
+  powerups: Record<string, number>;
   /** null bila stage tidak sampai ke boss. */
   boss: { maxPhase: number; hpLeft: number; seconds: number; heartsLost: number } | null;
 }
@@ -29,6 +37,18 @@ async function playStage(page: Page, stageId: string, seed: number): Promise<Bot
   await page.goto('/');
   await page.waitForFunction(() => window.__BD__?.ready === true);
   await page.waitForFunction(() => window.__BD__?.activeScenes().includes('Title') ?? false);
+  const meta = process.env.BOT_META === 'max' ? 'max' : 'none';
+  if (meta === 'max') {
+    await page.evaluate(async () => {
+      const save = window.__BD__!.game.registry.get('saveManager') as {
+        update(fn: (d: { perks: Record<string, number> }) => void): Promise<void>;
+      };
+      await save.update((d) => {
+        // Melebihi batas sengaja: tingkat dibatasi ke maksimum oleh logika game.
+        d.perks = { fireRate: 5, moveSpeed: 5, dashCooldown: 5, magnet: 3, hitInvuln: 5 };
+      });
+    });
+  }
   await page.evaluate(
     ([id, s]) => {
       const w = window as unknown as { __botResult?: unknown };
@@ -61,6 +81,7 @@ async function playStage(page: Page, stageId: string, seed: number): Promise<Bot
       elapsedMs: number;
       fps: number;
       upgrades: string[];
+      powerups: { kind: string; leftMs: number }[];
       boss:
         | (P & { radius: number; hp: number; phase: number; mode: string; step: string | null })
         | null;
@@ -70,8 +91,11 @@ async function playStage(page: Page, stageId: string, seed: number): Promise<Bot
       __botMinFps?: number;
       __botTimer?: number;
       __botBoss?: { maxPhase: number; hpLeft: number; startMs: number; startDamage: number };
+      __botPower?: Record<string, number>;
     };
     w.__botBoss = undefined;
+    w.__botPower = {};
+    const prevLeft: Record<string, number> = {};
     // Pilihan upgrade bergilir menurut seed: seperti pemain tanpa strategi khusus.
     let picks = runSeed;
     w.__botMinFps = 999;
@@ -87,6 +111,16 @@ async function playStage(page: Page, stageId: string, seed: number): Promise<Bot
       const s = play.debugState() as unknown as S;
       w.__botLast = s;
       if (s.elapsedMs > 3000 && s.fps > 0) w.__botMinFps = Math.min(w.__botMinFps!, s.fps);
+      // Aktivasi power-up: sisa waktu naik (baru diambil atau disegarkan).
+      for (const a of s.powerups) {
+        if (a.leftMs > (prevLeft[a.kind] ?? 0) + 500) {
+          w.__botPower![a.kind] = (w.__botPower![a.kind] ?? 0) + 1;
+        }
+        prevLeft[a.kind] = a.leftMs;
+      }
+      for (const k of Object.keys(prevLeft)) {
+        if (!s.powerups.some((a) => a.kind === k)) prevLeft[k] = 0;
+      }
       if (s.ended) {
         play.debugSetVirtualInput(null);
         return;
@@ -143,9 +177,11 @@ async function playStage(page: Page, stageId: string, seed: number): Promise<Bot
       if (ARENA.r - p.x < wall) mx -= 1.5;
       if (p.y - ARENA.t < wall) my += 1.5;
       if (ARENA.b - p.y < wall) my -= 1.5;
-      // Item: ambil sayur bila HP kurang, barbel bila belum berperisai.
+      // Item: sayur bila HP kurang, barbel bila belum berperisai, power-up sementara selalu.
       for (const it of s.pickupPositions) {
-        const want = (it.kind === 'sayur' && s.hp < s.maxHp) || (it.kind === 'barbel' && !s.shield);
+        const timed = it.kind === 'vitaminC' || it.kind === 'antibody' || it.kind === 'fever';
+        const want =
+          (it.kind === 'sayur' && s.hp < s.maxHp) || (it.kind === 'barbel' && !s.shield) || timed;
         if (want) {
           const d = dist(it) || 1;
           mx += ((it.x - p.x) / d) * 1.0;
@@ -181,10 +217,11 @@ async function playStage(page: Page, stageId: string, seed: number): Promise<Bot
     { timeout: 300_000, polling: 500 },
   );
   return page.evaluate(
-    ([id, s]) => {
+    ([id, s, metaLevel]) => {
       const w = window as unknown as {
         __botResult: { win: boolean; score: number; rank: string | null; bestCombo: number };
         __botLast: { wave: number; damageTaken: number; elapsedMs: number; upgrades: string[] };
+        __botPower: Record<string, number>;
         __botMinFps: number;
         __botTimer: number;
         __botBoss?: { maxPhase: number; hpLeft: number; startMs: number; startDamage: number };
@@ -202,6 +239,8 @@ async function playStage(page: Page, stageId: string, seed: number): Promise<Bot
         seconds: Math.round(w.__botLast.elapsedMs / 1000),
         minFps: w.__botMinFps,
         upgrades: w.__botLast.upgrades,
+        meta: metaLevel,
+        powerups: w.__botPower,
         boss: w.__botBoss
           ? {
               maxPhase: w.__botBoss.maxPhase,
@@ -213,7 +252,7 @@ async function playStage(page: Page, stageId: string, seed: number): Promise<Bot
           : null,
       };
     },
-    [stageId, seed] as const,
+    [stageId, seed, meta] as const,
   );
 }
 
@@ -230,7 +269,7 @@ for (const [stageId, seed] of RUNS) {
   test(`bot ${stageId} seed ${seed}`, async ({ page }) => {
     const r = await playStage(page, stageId, seed);
     mkdirSync('test-results', { recursive: true });
-    appendFileSync('test-results/bot-playtest.jsonl', JSON.stringify(r) + '\n');
+    appendFileSync(`test-results/bot-playtest-${r.meta}.jsonl`, JSON.stringify(r) + '\n');
     console.log(JSON.stringify(r));
   });
 }
