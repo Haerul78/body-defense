@@ -5,6 +5,7 @@ import { buyPerk, nextCost, percentText, perkLevel, refundAll, spentOn } from '.
 import { META_CAP, type MetaPerkDef } from '../core/data/schema';
 import { services } from '../managers/services';
 import { addNote, addTitle, Button } from '../ui/Button';
+import { tr } from '../ui/i18n';
 import { MenuNav } from '../ui/MenuNav';
 import { TextColor, textStyle } from '../ui/theme';
 
@@ -25,11 +26,13 @@ export class ImmuneMemoryScene extends Phaser.Scene {
 
   create(): void {
     const svc = services(this);
+    const t = tr(this);
     svc.audio.playMusic('music_title');
     const perks = GAMEPLAY.meta.perks;
-    addTitle(this, 'Memori Imun', 26);
+    const perkName = (def: MetaPerkDef): string => t(`perk.${def.id}.name`);
+    addTitle(this, t('memory.title'), 26);
     const balance = this.add.text(320, 52, '', textStyle(8, TextColor.gold)).setOrigin(0.5);
-    addNote(this, `Didapat dari skor tiap run. Tiap peningkatan maksimal +${META_CAP * 100}%.`, 70);
+    addNote(this, t('memory.note', { cap: META_CAP * 100 }), 70);
 
     const info: Phaser.GameObjects.Text[] = [];
     const note = this.add
@@ -38,18 +41,21 @@ export class ImmuneMemoryScene extends Phaser.Scene {
 
     const render = (): void => {
       const save = svc.save.current;
-      balance.setText(`Saldo: ${save.immuneMemory} Memori Imun`);
+      balance.setText(t('memory.balance', { memory: save.immuneMemory }));
       perks.forEach((def, i) => {
         const level = perkLevel(save.perks, def);
         const cost = nextCost(def, level);
         const now = level * def.amount;
-        const head = `Lv ${level}/${def.maxLevel}  ${def.description}: ${
-          level > 0 ? `${sign(def)}${percentText(now)}` : 'belum ada'
-        }`;
+        const head = t('memory.level', {
+          level,
+          max: def.maxLevel,
+          desc: t(`perk.${def.id}.desc`),
+          value: level > 0 ? `${sign(def)}${percentText(now)}` : t('memory.none'),
+        });
         const tail =
           cost === null
-            ? 'MAKSIMAL'
-            : `Berikutnya ${sign(def)}${percentText(now + def.amount)}: ${cost} Memori`;
+            ? t('memory.max')
+            : t('memory.next', { value: `${sign(def)}${percentText(now + def.amount)}`, cost });
         const color =
           cost === null
             ? TextColor.gold
@@ -68,7 +74,9 @@ export class ImmuneMemoryScene extends Phaser.Scene {
       if (!r.ok) {
         svc.audio.playSfx('sfx_ui_click');
         say(
-          r.reason === 'maxed' ? `${def.name} sudah maksimal` : `Memori kurang (butuh ${r.cost})`,
+          r.reason === 'maxed'
+            ? t('memory.maxed', { name: perkName(def) })
+            : t('memory.poor', { cost: r.cost ?? 0 }),
         );
         return;
       }
@@ -77,7 +85,7 @@ export class ImmuneMemoryScene extends Phaser.Scene {
         d.perks = r.levels;
       });
       svc.audio.playSfx('sfx_upgrade_pick');
-      say(`${def.name} naik ke tingkat ${r.level}`);
+      say(t('memory.bought', { name: perkName(def), level: r.level }));
       render();
     };
 
@@ -88,20 +96,20 @@ export class ImmuneMemoryScene extends Phaser.Scene {
           .text(222, y, '', textStyle(8, TextColor.body, { lineSpacing: 6 }))
           .setOrigin(0, 0.5),
       );
-      return new Button(this, 130, y, def.name, () => buy(def), { width: 150, silent: true });
+      return new Button(this, 130, y, perkName(def), () => buy(def), { width: 150, silent: true });
     });
 
     const reset = new Button(
       this,
       250,
       312,
-      'Atur Ulang',
+      t('memory.reset'),
       () => {
         const save = svc.save.current;
         const r = refundAll(perks, save.perks, save.immuneMemory);
         if (r.refunded === 0) {
           svc.audio.playSfx('sfx_ui_click');
-          say('Belum ada yang dibeli');
+          say(t('memory.nothing'));
           return;
         }
         void svc.save.update((d) => {
@@ -109,13 +117,13 @@ export class ImmuneMemoryScene extends Phaser.Scene {
           d.perks = r.levels;
         });
         svc.audio.playSfx('sfx_upgrade_pick');
-        say(`${r.refunded} Memori dikembalikan`);
+        say(t('memory.refunded', { memory: r.refunded }));
         render();
       },
       { width: 128, silent: true },
     );
     const back = (): void => void this.scene.start(SceneKeys.Title);
-    const backButton = new Button(this, 390, 312, 'Kembali', back, { width: 128 });
+    const backButton = new Button(this, 390, 312, t('common.back'), back, { width: 128 });
     render();
     new MenuNav(this, [...buttons, reset, backButton], { back });
   }

@@ -4,6 +4,7 @@ import { TypedEventBus, type GameEvents } from '../core/EventBus';
 import { AudioManager } from '../managers/AudioManager';
 import { SaveManager } from '../managers/SaveManager';
 import { markReady } from '../debug';
+import { applyDocumentLang } from '../ui/i18n';
 
 /** Menyiapkan layanan global (save, event bus, audio) lalu pindah ke Preload. */
 export class BootScene extends Phaser.Scene {
@@ -26,6 +27,7 @@ export class BootScene extends Phaser.Scene {
     this.registry.set(RegistryKeys.Audio, audio);
     if (save.lastStatus !== 'ok') console.warn(`[save] data save di-${save.lastStatus}`);
 
+    applyDocumentLang(save.current.settings.language);
     markReady(this.game, save.backend.name);
     this.scene.start(SceneKeys.Preload);
   }

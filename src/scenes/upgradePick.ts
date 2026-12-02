@@ -3,6 +3,7 @@ import { SceneKeys } from '../config/constants';
 import type { UpgradeOption } from '../core/EventBus';
 import { services } from '../managers/services';
 import { addNote, addPanel, addTitle, Button } from '../ui/Button';
+import { tr } from '../ui/i18n';
 import { onKeyDown } from '../ui/keys';
 import { TextColor, textStyle } from '../ui/theme';
 
@@ -40,9 +41,10 @@ export class UpgradePickScene extends Phaser.Scene {
     // Tombol gamepad yang sedang ditahan tidak dihitung sebagai tekanan baru.
     this.padPrev = { left: true, right: true, confirm: true };
 
+    const t = tr(this);
     const { width, height } = this.scale;
     this.add.rectangle(width / 2, height / 2, width, height, 0x000000, 0.65);
-    addTitle(this, 'PILIH UPGRADE', 72);
+    addTitle(this, t('upgrade.title'), 72);
 
     const total = this.options.length * CARD_W + (this.options.length - 1) * CARD_GAP;
     const left = (width - total) / 2 + CARD_W / 2;
@@ -54,16 +56,28 @@ export class UpgradePickScene extends Phaser.Scene {
       this.add.text(x, 132, o.name, textStyle(8, TextColor.accent, wrap)).setOrigin(0.5);
       this.add.text(x, 174, o.description, textStyle(8, TextColor.body, wrap)).setOrigin(0.5);
       this.add
-        .text(x, 208, `Tingkat ${o.level}/${o.maxLevel}`, textStyle(8, TextColor.dim))
+        .text(
+          x,
+          208,
+          t('upgrade.level', { level: o.level, max: o.maxLevel }),
+          textStyle(8, TextColor.dim),
+        )
         .setOrigin(0.5);
-      const button = new Button(this, x, 234, `Pilih ${i + 1}`, () => this.choose(i), {
-        width: CARD_W - 40,
-        silent: true,
-      });
+      const button = new Button(
+        this,
+        x,
+        234,
+        t('upgrade.choose', { n: i + 1 }),
+        () => this.choose(i),
+        {
+          width: CARD_W - 40,
+          silent: true,
+        },
+      );
       button.on('pointerover', () => this.setFocus(i));
       return button;
     });
-    addNote(this, 'Tombol 1-3, atau panah lalu Enter', 292);
+    addNote(this, t('upgrade.hint'), 292);
     this.setFocus(0);
 
     onKeyDown(this, (e) => {

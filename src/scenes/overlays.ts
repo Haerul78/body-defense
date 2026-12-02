@@ -1,11 +1,12 @@
 import * as Phaser from 'phaser';
 import { SceneKeys } from '../config/constants';
-import { CODEX, STAGE_ORDER } from '../config/data';
+import { STAGE_ORDER } from '../config/data';
 import { findEntry } from '../core/codex';
 import type { RunResult } from '../core/EventBus';
 import { nextStage } from '../core/progress';
 import { services } from '../managers/services';
 import { addNote, addPanel, addTitle, Button } from '../ui/Button';
+import { codexOf, tr } from '../ui/i18n';
 import { MenuNav } from '../ui/MenuNav';
 import { TextColor, textStyle } from '../ui/theme';
 
@@ -18,6 +19,7 @@ export class HUDScene extends Phaser.Scene {
   }
 
   create(): void {
+    const t = tr(this);
     const style = textStyle(8, TextColor.body);
     const hearts = this.add.graphics().setDepth(1);
     const score = this.add.text(620, 20, '', style).setOrigin(1, 0);
@@ -61,11 +63,13 @@ export class HUDScene extends Phaser.Scene {
         drawHearts();
       }),
       events.on('hud:score', (s, combo, mult) => {
-        score.setText(`SKOR ${s}`);
-        comboText.setText(combo > 0 ? `COMBO ${combo}  x${mult}` : '');
+        score.setText(t('hud.score', { score: s }));
+        comboText.setText(combo > 0 ? t('hud.combo', { combo, multiplier: mult }) : '');
       }),
       events.on('hud:wave', (w, total) =>
-        wave.setText(w < 0 ? 'BOSS' : w > 0 ? `WAVE ${w}/${total}` : 'BERSIAP...'),
+        wave.setText(
+          w < 0 ? t('hud.boss') : w > 0 ? t('hud.wave', { wave: w, total }) : t('hud.ready'),
+        ),
       ),
       events.on('hud:boss', (b) => {
         bossBar.clear();
@@ -123,27 +127,28 @@ export class PauseScene extends Phaser.Scene {
     const { width, height } = this.scale;
     this.add.rectangle(width / 2, height / 2, width, height, 0x000000, 0.6);
     addPanel(this, 320, 182, 200, 150);
-    addTitle(this, 'JEDA', 128);
+    const t = tr(this);
+    addTitle(this, t('pause.title'), 128);
     const resume = (): void => {
       services(this).events.emit('game:resume');
       this.scene.resume(SceneKeys.Game);
       this.scene.stop();
     };
     const buttons = [
-      new Button(this, 320, 164, 'Lanjutkan', resume),
-      new Button(this, 320, 194, 'Ulangi', () => {
+      new Button(this, 320, 164, t('pause.resume'), resume),
+      new Button(this, 320, 194, t('pause.retry'), () => {
         this.scene.stop(SceneKeys.Game);
         const { stageId, characterId } = this.data_;
         this.scene.start(SceneKeys.Game, { stageId, characterId });
       }),
-      new Button(this, 320, 224, 'Ke Peta', () => {
+      new Button(this, 320, 224, t('pause.toMap'), () => {
         this.scene.stop(SceneKeys.Game);
         this.scene.start(SceneKeys.WorldMap, { characterId: this.data_.characterId });
       }),
     ];
     const loadout = this.data_.upgrades;
     if (loadout.length > 0)
-      addNote(this, `Upgrade: ${loadout.join(', ')}`, 296).setWordWrapWidth(560);
+      addNote(this, t('pause.loadout', { list: loadout.join(', ') }), 296).setWordWrapWidth(560);
     new MenuNav(this, buttons, { back: resume });
   }
 }
@@ -163,11 +168,12 @@ export class ResultScene extends Phaser.Scene {
 
   create(): void {
     const r = this.result;
+    const t = tr(this);
     addPanel(this, 320, 180, 420, 300);
-    addTitle(this, r.win ? 'ORGAN PULIH!' : 'INFEKSI MENYEBAR', 56).setColor(
+    addTitle(this, t(r.win ? 'result.win' : 'result.lose'), 56).setColor(
       r.win ? TextColor.accent : TextColor.danger,
     );
-    addNote(this, `Stage ${r.stageId}   Skor ${r.score}`, 80);
+    addNote(this, t('result.line', { stage: r.stageId, score: r.score }), 80);
     if (r.rank) {
       this.add
         .text(
@@ -178,24 +184,28 @@ export class ResultScene extends Phaser.Scene {
         )
         .setOrigin(0.5);
     }
-    addNote(this, `Combo terbaik ${r.bestCombo}${r.newBest ? '  REKOR BARU!' : ''}`, 134);
+    addNote(
+      this,
+      `${t('result.combo', { combo: r.bestCombo })}${r.newBest ? t('result.newBest') : ''}`,
+      134,
+    );
     this.add
       .text(
         320,
         148,
-        `+${r.memory.earned} Memori Imun (saldo ${r.memory.total})`,
+        t('result.memory', { earned: r.memory.earned, total: r.memory.total }),
         textStyle(8, TextColor.accent),
       )
       .setOrigin(0.5)
       .setName('result-memory');
     const next = r.win ? nextStage(STAGE_ORDER, r.stageId) : null;
     if (r.newEntries.length > 0) {
-      const names = r.newEntries.map((id) => findEntry(CODEX, id)?.name ?? id).join(', ');
+      const names = r.newEntries.map((id) => findEntry(codexOf(this), id)?.name ?? id).join(', ');
       this.add
-        .text(320, 164, `ENTRI BARU: ${names}`, textStyle(8, TextColor.gold, WRAP))
+        .text(320, 164, t('result.newEntries', { names }), textStyle(8, TextColor.gold, WRAP))
         .setOrigin(0.5);
     }
-    if (r.win && !next) addNote(this, 'World 1 selesai! World 2 segera hadir.', 180);
+    if (r.win && !next) addNote(this, t('result.world1Done'), 180);
     if (r.fact) {
       const text = this.add
         .text(320, 198, `${r.fact.entryName}: ${r.fact.text}`, textStyle(8, TextColor.body, WRAP))
@@ -204,7 +214,7 @@ export class ResultScene extends Phaser.Scene {
         .text(
           320,
           text.y + text.height + 8,
-          `Sumber: ${r.fact.source}`,
+          t('result.source', { source: r.fact.source }),
           textStyle(8, TextColor.dim, WRAP),
         )
         .setOrigin(0.5, 0);
@@ -212,10 +222,13 @@ export class ResultScene extends Phaser.Scene {
     const play = (stageId: string) => () =>
       this.scene.start(SceneKeys.Game, { stageId, characterId: this.characterId });
     const items: [string, () => void][] = [
-      ['Ulangi', play(r.stageId)],
-      ['Ke Peta', () => this.scene.start(SceneKeys.WorldMap, { characterId: this.characterId })],
+      [t('result.retry'), play(r.stageId)],
+      [
+        t('result.toMap'),
+        () => this.scene.start(SceneKeys.WorldMap, { characterId: this.characterId }),
+      ],
     ];
-    if (next) items.unshift([`Lanjut ke ${next}`, play(next)]);
+    if (next) items.unshift([t('result.next', { stage: next }), play(next)]);
     const gap = 136;
     const buttons = items.map(([label, fn], i) => {
       const x = 320 + (i - (items.length - 1) / 2) * gap;

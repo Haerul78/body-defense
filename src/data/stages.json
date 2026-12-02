@@ -1,6 +1,5 @@
 {
   "1-1": {
-    "name": "Pembuluh Darah - Infeksi Awal",
     "seed": 1101,
     "ranks": {
       "S": 14400,
@@ -87,7 +86,6 @@
     ]
   },
   "1-2": {
-    "name": "Pembuluh Darah - Arus Deras",
     "seed": 1102,
     "ranks": {
       "S": 27400,
@@ -190,7 +188,6 @@
     }
   },
   "1-3": {
-    "name": "Pembuluh Darah - Sarang Koloni",
     "seed": 1103,
     "ranks": {
       "S": 41500,

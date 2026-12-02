@@ -1,0 +1,146 @@
+{
+  "checkedAt": "2026-12-02",
+  "disclaimer": "General information, not a substitute for a doctor's advice.",
+  "entries": [
+    {
+      "id": "bacil",
+      "name": "Bacillus",
+      "kind": "Rod-shaped bacterium",
+      "inGame": "A simple chaser. Always walks straight toward you.",
+      "facts": [
+        {
+          "text": "Under a microscope, bacteria look like spheres, rods, or spirals. Bacilli represent the rod-shaped bacteria.",
+          "source": {
+            "name": "MedlinePlus",
+            "title": "Bacterial Infections",
+            "url": "https://medlineplus.gov/bacterialinfections.html",
+            "pageDate": "2024-09-27"
+          }
+        },
+        {
+          "text": "Antibiotics fight bacterial infections, but they do not work against viruses such as the flu virus.",
+          "source": {
+            "name": "CDC",
+            "title": "Treatment of Flu",
+            "url": "https://www.cdc.gov/flu/treatment/index.html",
+            "pageDate": "2025-09-02"
+          }
+        },
+        {
+          "text": "Washing hands with soap and running water is the best way to remove germs in most situations. Scrub for 20 seconds.",
+          "source": {
+            "name": "CDC",
+            "title": "Hand Hygiene Frequently Asked Questions",
+            "url": "https://www.cdc.gov/clean-hands/faq/index.html",
+            "pageDate": "2024-03-14"
+          }
+        }
+      ]
+    },
+    {
+      "id": "coccus",
+      "name": "Coccus",
+      "kind": "Round bacterium",
+      "inGame": "Arrives in groups, small and fast. One shot is enough.",
+      "facts": [
+        {
+          "text": "Bacteria can be shaped like spheres, rods, or spirals. Cocci represent the sphere-shaped bacteria.",
+          "source": {
+            "name": "NHGRI",
+            "title": "Bacteria (Talking Glossary of Genomic and Genetic Terms)",
+            "url": "https://www.genome.gov/genetics-glossary/Bacteria",
+            "pageDate": "2026-12-01"
+          }
+        },
+        {
+          "text": "Bacteria can multiply quickly inside the body.",
+          "source": {
+            "name": "MedlinePlus",
+            "title": "Bacterial Infections",
+            "url": "https://medlineplus.gov/bacterialinfections.html",
+            "pageDate": "2024-09-27"
+          }
+        },
+        {
+          "text": "Staph (Staphylococcus aureus) is often found on the skin or in the nose of healthy people, but it also commonly causes skin infections such as boils.",
+          "source": {
+            "name": "CDC",
+            "title": "Seasonal Flu and Staph Infection",
+            "url": "https://www.cdc.gov/flu/signs-symptoms/flustaph.html",
+            "pageDate": "2022-11-14"
+          }
+        }
+      ]
+    },
+    {
+      "id": "influenza",
+      "name": "Influenza Virus",
+      "kind": "Virus",
+      "inGame": "Keeps its distance and shoots spikes. Does not like getting close.",
+      "facts": [
+        {
+          "text": "Flu viruses spread mainly through droplets made when a sick person coughs, sneezes, or talks.",
+          "source": {
+            "name": "CDC",
+            "title": "How Flu Spreads",
+            "url": "https://www.cdc.gov/flu/spread/",
+            "pageDate": "2024-09-17"
+          }
+        },
+        {
+          "text": "People with the flu are most contagious in the first three days of their illness.",
+          "source": {
+            "name": "CDC",
+            "title": "How Flu Spreads",
+            "url": "https://www.cdc.gov/flu/spread/",
+            "pageDate": "2024-09-17"
+          }
+        },
+        {
+          "text": "Flu viruses keep changing, so the flu vaccine is reviewed every year. The CDC recommends a vaccine every flu season for ages 6 months and up (US recommendation).",
+          "source": {
+            "name": "CDC",
+            "title": "Key Facts About Seasonal Flu Vaccine",
+            "url": "https://www.cdc.gov/flu/vaccines/keyfacts.html",
+            "pageDate": "2026-09-01"
+          }
+        }
+      ]
+    },
+    {
+      "id": "sepsis",
+      "name": "Sepsis Colony",
+      "kind": "Boss: a spreading infection",
+      "inGame": "A giant swarm of cocci. Represents an infection spreading out of control.",
+      "facts": [
+        {
+          "text": "Sepsis is life-threatening: the body's reaction to an infection ends up damaging its own tissues and organs.",
+          "source": {
+            "name": "WHO",
+            "title": "Sepsis (fact sheet)",
+            "url": "https://www.who.int/news-room/fact-sheets/detail/sepsis",
+            "pageDate": "2024-05-03"
+          }
+        },
+        {
+          "text": "Diagnosing and treating it as early as possible is essential to improve the chances of survival.",
+          "source": {
+            "name": "WHO",
+            "title": "Sepsis (fact sheet)",
+            "url": "https://www.who.int/news-room/fact-sheets/detail/sepsis",
+            "pageDate": "2024-05-03"
+          }
+        },
+        {
+          "text": "The best way to lower the risk of sepsis is to prevent infection: wash your hands, prepare food safely, avoid unclean water, and get recommended vaccines.",
+          "source": {
+            "name": "WHO",
+            "title": "Sepsis (fact sheet)",
+            "url": "https://www.who.int/news-room/fact-sheets/detail/sepsis",
+            "pageDate": "2024-05-03"
+          }
+        }
+      ]
+    }
+  ]
+}

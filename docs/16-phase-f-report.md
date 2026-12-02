@@ -270,6 +270,49 @@ Damage sengaja tidak dijadikan peningkatan: +15% damage tidak mengubah jumlah te
 - Bonus permanen belum ikut dimasukkan ke bot playtest, jadi kalibrasi rank dan boss masih tanpa Memori.
 - Efek Kulit Sigap/Dash Pulih diuji lewat stat dan `hitInvulnMs`, belum lewat perilaku nyata di layar.
 
+## Batch 6 — Bahasa Inggris (2026-12-02)
+
+GDD §3.12: Indonesia (utama) + Inggris. Pilihan bahasa di Pengaturan sudah ada sejak Phase A tetapi belum
+berpengaruh; sekarang seluruh teks permainan mengikutinya.
+
+### Yang dibuat
+| Bagian | Isi | File |
+|---|---|---|
+| Logika murni | `format` (penanda `{nama}`), `createTranslator` (jatuh ke Indonesia lalu ke kunci), `checkDicts` (kunci hilang/berlebih, teks kosong, penanda beda) | `src/core/i18n.ts` |
+| Kamus | ±150 kunci per bahasa, datar `kunci -> teks` | `src/data/i18n/id.json`, `en.json` |
+| Ensiklopedia | Terjemahan Inggris dengan **sumber identik** per fakta (divalidasi skema yang sama) | `src/data/codex.en.json` |
+| Pemakaian | `tr(scene)` mengikuti bahasa di save; `codexOf(scene)`; `<html lang>` ikut berganti | `src/ui/i18n.ts`, `config/data.ts` |
+| Layar | Judul, pilih sel, peta, Ensiklopedia, Memori Imun, Pengaturan, HUD, banner, jeda, pilih upgrade, hasil | `src/scenes/*` |
+
+- **Nama dipindah dari data ke kamus:** `name`/`description` upgrade, peningkatan permanen, stage, dan boss
+  dihapus dari `gameplay.json`/`stages.json` dan skemanya; `UpgradeState.summary()` kini menerima fungsi nama.
+- **Ganti bahasa langsung berlaku:** Pengaturan membangun ulang dirinya dan fokus tetap di baris yang sama.
+  Layar lain membaca bahasa saat dibuka. Bahasa awal tetap Indonesia (tidak ditebak dari browser).
+- **Dikecualikan:** layar dev (Asset Preview, Dengar Audio, Tes Boss) tetap Indonesia.
+
+### Pemeriksaan
+- `npm run check` lulus; unit test 140 → 153 (kamus lengkap, penanda sama, setiap kunci yang dipakai ada,
+  tidak ada kunci yatim, Ensiklopedia Inggris bersumber sama).
+- `tests/e2e/language.spec.ts`: 7 test — ganti bahasa + fokus + tersimpan, bertahan setelah muat ulang,
+  **pindai tiap layar di dua bahasa: tidak boleh ada teks Inggris yang sama dengan teks Indonesia kecuali daftar
+  netral** (judul, angka, "RANK S", dst.), teks Inggris tidak keluar dari layar 640×360, Ensiklopedia dan hasil
+  berbahasa Inggris, serta banner dalam game (arus, fase, tanpa luka, upgrade, hasil).
+- **e2e penuh: 90/90 lulus** (83 lama + 7 baru). Run pertama gagal satu: test Memori yang memainkan dua stage
+  penuh (±29 dtk) melewati batas 30 dtk saat komputer sibuk — bukan masalah kode; batasnya dinaikkan ke 90 dtk
+  dan test itu lulus.
+- Mutasi sengaja (semua tertangkap): teks Indonesia keras di jeda, di catatan Memori, di banner fase, tanpa
+  luka, dan arus; fokus Pengaturan tidak dipertahankan. Satu celah ditemukan dan ditutup: banner bersifat
+  sementara sehingga pemindaian layar tidak melihatnya — ditambah test banner khusus.
+- Tangkapan layar: semua layar Inggris diperiksa; tidak ada tumpang tindih.
+
+### Belum diuji / terbuka
+- **Terjemahan ditulis oleh Claude, bukan penutur asli.** Fakta Ensiklopedia diterjemahkan dari versi
+  Indonesia yang sudah dicocokkan dengan sumber; sumbernya sama persis, tetapi kalimat Inggrisnya **belum
+  dicocokkan ulang kata demi kata dengan halaman WHO/CDC/MedlinePlus/NHGRI** dan belum ditinjau tenaga medis.
+- Layar dev tidak diterjemahkan; teks di dalam gambar/sprite tidak ada.
+- Kata yang berubah panjang (Inggris umumnya lebih pendek) hanya diperiksa pada resolusi 640×360 dan font
+  yang sama; bahasa lain (mis. yang lebih panjang) belum dipertimbangkan.
+
 ## Sisa Phase F
-Bahasa (id/en) · poles Title dan menu. Power-up sementara (GDD §3.10) dan unlock karakter lewat Memori belum
-masuk batch mana pun.
+Poles Title dan menu. Power-up sementara (GDD §3.10) dan unlock karakter lewat Memori belum masuk batch
+mana pun.

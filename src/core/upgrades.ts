@@ -54,11 +54,14 @@ export class UpgradeState {
     return out;
   }
 
-  /** Ringkasan untuk layar jeda, mis. "Tembakan Cepat x2". */
-  summary(): string[] {
+  /** Ringkasan untuk layar jeda, mis. "Tembakan Cepat x2"; `nameOf` memberi nama sesuai bahasa. */
+  summary(nameOf: (id: UpgradeId) => string): string[] {
     return this.defs
       .filter((d) => this.count(d.id) > 0)
-      .map((d) => (this.count(d.id) > 1 ? `${d.name} x${this.count(d.id)}` : d.name));
+      .map((d) => {
+        const name = nameOf(d.id);
+        return this.count(d.id) > 1 ? `${name} x${this.count(d.id)}` : name;
+      });
   }
 
   /** Bonus total satu upgrade: jumlah tingkat x besar per tingkat. */

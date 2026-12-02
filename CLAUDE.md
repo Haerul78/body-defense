@@ -36,6 +36,7 @@ Resolusi logis 640×360, `pixelArt: true`, `Scale.FIT`.
 - Input hanya lewat `InputManager`; jangan polling `Keyboard.JustDown` untuk aksi (tap < 1 frame hilang di Phaser 4.2.1).
 - Pendengar `keydown` yang tidak idempoten (menggeser pilihan, menambah angka) wajib lewat `onKeyDown` (`src/ui/keys.ts`): Phaser 4.2.1 kadang memancarkan event DOM yang sama berulang.
 - Menu/layar berisi tombol wajib memasang `MenuNav` (`src/ui/MenuNav.ts`) agar bisa dipakai dengan keyboard dan gamepad, bukan hanya mouse.
+- Teks yang tampil ke pemain tidak boleh di-hard-code: pakai `const t = tr(this)` (`src/ui/i18n.ts`) dan tambahkan kuncinya di **kedua** kamus `src/data/i18n/id.json` dan `en.json` (penanda `{nama}` harus sama). Nama upgrade/stage/boss ada di kamus, bukan di `gameplay.json`. Fakta Ensiklopedia: `codex.json` (id) dan `codex.en.json` (en), sumbernya harus identik. Layar dev (Asset Preview, Tes Boss) dikecualikan.
 - Animasi didaftarkan lewat `registerAsepriteAnimations` → key `<texture>_<tag>`.
 - Debug/test API: `window.__BD__` (dev, atau `?debug` di build produksi); saat bermain `window.__BD__.play()` memberi `debugState()`, `debugSpawn`, `debugSkipWave`, dll.
 - Jangan menambah dependency, membuat akun, memakai layanan AI berbayar, push, atau membuat repo GitHub tanpa persetujuan pengguna.

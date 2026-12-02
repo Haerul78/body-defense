@@ -4,7 +4,6 @@ import { mulberry32 } from '../../src/core/rng';
 import { pickSpawnPoint, WaveDirector, type WaveEvent } from '../../src/core/waves';
 
 const stage: StageDef = {
-  name: 'uji',
   seed: 1,
   ranks: { S: 3, A: 2, B: 1 },
   waveBreakMs: 1000,

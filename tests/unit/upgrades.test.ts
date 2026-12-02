@@ -112,7 +112,7 @@ describe('UpgradeState', () => {
     u.take('fireRate');
     u.take('fireRate');
     u.take('maxHp');
-    expect(u.summary()).toEqual(['Tembakan Cepat x2', 'Membran Tebal']);
+    expect(u.summary((id) => `<${id}>`)).toEqual(['<fireRate> x2', '<maxHp>']);
   });
 });
 

@@ -1,7 +1,7 @@
 import * as Phaser from 'phaser';
 import { audioPreview } from '../assets/audioAssets';
 import { SceneKeys } from '../config/constants';
-import { CODEX, STAGE_ORDER, STAGES } from '../config/data';
+import { STAGE_ORDER } from '../config/data';
 import type { Settings } from '../core/save/SaveData';
 import { sourceLabel } from '../core/codex';
 import { BOSS_KINDS } from '../core/data/schema';
@@ -10,6 +10,7 @@ import { services } from '../managers/services';
 import { ENTRY_SPRITE, SPRITES } from '../assets/manifest';
 import { animKey } from '../managers/AnimationRegistry';
 import { addNote, addPanel, addTitle, Button, buttonColumn } from '../ui/Button';
+import { applyDocumentLang, codexOf, tr } from '../ui/i18n';
 import { MenuNav } from '../ui/MenuNav';
 import { TextColor, textStyle } from '../ui/theme';
 
@@ -22,8 +23,9 @@ export class TitleScene extends Phaser.Scene {
 
   create(): void {
     services(this).audio.playMusic('music_title');
+    const t = tr(this);
     addTitle(this, 'BODY DEFENSE', 64);
-    addNote(this, 'Pertahankan tubuh dari infeksi', 88);
+    addNote(this, t('title.tagline'), 88);
     // Dekorasi: musuh World 1 beranimasi idle.
     [SPRITES.bacil, SPRITES.coccus, SPRITES.influenza].forEach((key, i) => {
       this.add
@@ -33,10 +35,10 @@ export class TitleScene extends Phaser.Scene {
     });
     const dev = import.meta.env.DEV;
     const items: [string, () => void][] = [
-      ['Main', () => this.scene.start(SceneKeys.CharacterSelect)],
-      ['Ensiklopedia', () => this.scene.start(SceneKeys.Codex)],
-      ['Memori Imun', () => this.scene.start(SceneKeys.ImmuneMemory)],
-      ['Pengaturan', () => this.scene.start(SceneKeys.Settings)],
+      [t('title.play'), () => this.scene.start(SceneKeys.CharacterSelect)],
+      [t('title.codex'), () => this.scene.start(SceneKeys.Codex)],
+      [t('title.memory'), () => this.scene.start(SceneKeys.ImmuneMemory)],
+      [t('title.settings'), () => this.scene.start(SceneKeys.Settings)],
     ];
     if (dev) {
       items.push(
@@ -57,7 +59,7 @@ export class TitleScene extends Phaser.Scene {
     addPanel(this, 320, (startY + lastY) / 2, 184, lastY - startY + 44);
     const buttons = buttonColumn(this, startY, items, gap);
     new MenuNav(this, buttons);
-    addNote(this, 'Mouse, atau panah/WASD + Enter. Gamepad: D-pad + A.', 350);
+    addNote(this, t('title.hint'), 350);
   }
 }
 
@@ -68,23 +70,29 @@ export class CharacterSelectScene extends Phaser.Scene {
 
   create(): void {
     services(this).audio.playMusic('music_title');
-    addTitle(this, 'Pilih Sel Imun');
+    const t = tr(this);
+    addTitle(this, t('select.title'));
     const unlocked = services(this).save.current.unlockedCharacters;
-    const chars: [id: string, label: string][] = [
-      ['neutrophil', 'Neutrofil'],
-      ['macrophage', 'Makrofag'],
-      ['tcell', 'Sel T'],
-    ];
+    const chars: [id: string, label: string][] = ['neutrophil', 'macrophage', 'tcell'].map((id) => [
+      id,
+      t(`char.${id}`),
+    ]);
     const buttons = chars.map(([id, label], i) => {
       const open = unlocked.includes(id);
-      const b = new Button(this, 320, 110 + i * 32, open ? label : `${label} (terkunci)`, () => {
-        if (open) this.scene.start(SceneKeys.WorldMap, { characterId: id });
-      });
+      const b = new Button(
+        this,
+        320,
+        110 + i * 32,
+        open ? label : t('select.locked', { name: label }),
+        () => {
+          if (open) this.scene.start(SceneKeys.WorldMap, { characterId: id });
+        },
+      );
       if (!open) b.setEnabled(false);
       return b;
     });
     const back = (): void => void this.scene.start(SceneKeys.Title);
-    buttons.push(new Button(this, 320, 300, 'Kembali', back));
+    buttons.push(new Button(this, 320, 300, t('common.back'), back));
     new MenuNav(this, buttons, { back });
   }
 }
@@ -102,7 +110,8 @@ export class WorldMapScene extends Phaser.Scene {
 
   create(): void {
     services(this).audio.playMusic('music_title');
-    addTitle(this, 'World 1 - Pembuluh Darah');
+    const t = tr(this);
+    addTitle(this, t('map.title'));
     const progress = services(this).save.current.progress;
     const buttons: Button[] = [];
     STAGE_ORDER.forEach((stageId, i) => {
@@ -113,7 +122,7 @@ export class WorldMapScene extends Phaser.Scene {
         this,
         200,
         y,
-        open ? stageId : `${stageId} (terkunci)`,
+        open ? stageId : t('map.locked', { stage: stageId }),
         () => {
           if (open) this.scene.start(SceneKeys.Game, { stageId, characterId: this.characterId });
         },
@@ -122,29 +131,25 @@ export class WorldMapScene extends Phaser.Scene {
       if (!open) b.setEnabled(false);
       buttons.push(b);
       const info = !open
-        ? `Menangkan ${STAGE_ORDER[i - 1]} dulu`
+        ? t('map.winFirst', { stage: STAGE_ORDER[i - 1]! })
         : p?.bestRank
-          ? `rank ${p.bestRank} - skor ${p.bestScore}`
+          ? t('map.rankScore', { rank: p.bestRank, score: p.bestScore })
           : p?.cleared
-            ? 'selesai'
+            ? t('map.cleared')
             : '';
       this.add
         .text(
           275,
           y,
-          `${STAGES[stageId]!.name}\n${info}`,
+          `${t(`stage.${stageId}.name`)}\n${info}`,
           textStyle(8, open ? TextColor.body : TextColor.muted, { lineSpacing: 4 }),
         )
         .setOrigin(0, 0.5);
     });
-    addNote(this, 'World 2 - Paru-paru: segera hadir', 244);
-    addNote(
-      this,
-      `Memori Imun: ${services(this).save.current.immuneMemory} (belanja di menu utama)`,
-      266,
-    );
+    addNote(this, t('map.world2'), 244);
+    addNote(this, t('map.memory', { memory: services(this).save.current.immuneMemory }), 266);
     const back = (): void => void this.scene.start(SceneKeys.CharacterSelect);
-    buttons.push(new Button(this, 320, 300, 'Kembali', back));
+    buttons.push(new Button(this, 320, 300, t('common.back'), back));
     // Fokus awal: stage terbuka pertama yang belum dimenangkan, atau yang terakhir terbuka.
     const open = STAGE_ORDER.map((id) => isStageOpen(STAGE_ORDER, progress, id));
     const todo = STAGE_ORDER.findIndex((id, i) => open[i] && !progress[id]?.cleared);
@@ -168,9 +173,10 @@ export class CodexScene extends Phaser.Scene {
   create(): void {
     const svc = services(this);
     svc.audio.playMusic('music_title');
-    addTitle(this, 'Ensiklopedia Patogen', 24);
+    const t = tr(this);
+    addTitle(this, t('codex.title'), 24);
     const unlocked = svc.save.current.codex;
-    const entries = CODEX.entries;
+    const entries = codexOf(this).entries;
 
     this.frame = this.add.graphics().setDepth(1);
     const entryButtons = entries.map((e, i) => {
@@ -188,11 +194,16 @@ export class CodexScene extends Phaser.Scene {
       lineSpacing: 4,
     });
     this.add
-      .text(105, 78 + entries.length * 30 + 2, `${count}/${entries.length} entri terbuka`, left)
+      .text(
+        105,
+        78 + entries.length * 30 + 2,
+        t('codex.count', { count, total: entries.length }),
+        left,
+      )
       .setOrigin(0.5, 0);
-    this.add.text(105, 230, CODEX.disclaimer, left).setOrigin(0.5, 0);
+    this.add.text(105, 230, codexOf(this).disclaimer, left).setOrigin(0.5, 0);
     const back = (): void => void this.scene.start(SceneKeys.Title);
-    const backButton = new Button(this, 105, 320, 'Kembali', back, { width: 150 });
+    const backButton = new Button(this, 105, 320, t('common.back'), back, { width: 150 });
     addPanel(this, CODEX_PANEL.x, CODEX_PANEL.y, CODEX_PANEL.w, CODEX_PANEL.h).setDepth(-1);
     this.detail = this.add.container(0, 0);
 
@@ -206,7 +217,8 @@ export class CodexScene extends Phaser.Scene {
   }
 
   private select(index: number): void {
-    const entries = CODEX.entries;
+    const t = tr(this);
+    const entries = codexOf(this).entries;
     this.selected = ((index % entries.length) + entries.length) % entries.length;
     const entry = entries[this.selected]!;
     const open = services(this).save.current.codex.includes(entry.id);
@@ -238,7 +250,7 @@ export class CodexScene extends Phaser.Scene {
         this.add.text(
           310,
           96,
-          `Kalahkan ${BOSS_KINDS.includes(entry.id as 'sepsis') ? 'boss ini' : 'jenis ini'} sekali untuk membuka entrinya.`,
+          t(BOSS_KINDS.includes(entry.id as 'sepsis') ? 'codex.lockedBoss' : 'codex.lockedKind'),
           textStyle(8, TextColor.dim, wrap(290)),
         ),
       );
@@ -247,7 +259,12 @@ export class CodexScene extends Phaser.Scene {
     add(this.add.text(310, 70, entry.name, textStyle(16, TextColor.accent)).setOrigin(0, 0.5));
     add(this.add.text(310, 90, entry.kind, textStyle(8, TextColor.dim)));
     const inGame = add(
-      this.add.text(310, 108, `Di game: ${entry.inGame}`, textStyle(8, TextColor.body, wrap(290))),
+      this.add.text(
+        310,
+        108,
+        t('codex.inGame', { text: entry.inGame }),
+        textStyle(8, TextColor.body, wrap(290)),
+      ),
     );
     // Tiap blok mengikuti tinggi blok di atasnya, sehingga tidak ada yang bertumpuk.
     let y = Math.max(inGame.y + inGame.height, sprite.y + sprite.displayHeight / 2) + 12;
@@ -264,7 +281,9 @@ export class CodexScene extends Phaser.Scene {
         .text(
           222,
           y + 2,
-          `Sumber: ${entry.facts.map((f, i) => `${i + 1} ${sourceLabel(f.source)}`).join(' · ')}`,
+          t('codex.sources', {
+            list: entry.facts.map((f, i) => `${i + 1} ${sourceLabel(f.source)}`).join(' · '),
+          }),
           textStyle(8, TextColor.dim, wrap(390)),
         )
         .setName('codex-sources'),
@@ -273,36 +292,54 @@ export class CodexScene extends Phaser.Scene {
 }
 
 export class SettingsScene extends Phaser.Scene {
+  /** Tombol yang difokuskan; berubah saat layar dimuat ulang karena ganti bahasa. */
+  private initialFocus = 0;
+
   constructor() {
     super(SceneKeys.Settings);
   }
 
+  init(data: { focus?: number }): void {
+    this.initialFocus = data.focus ?? 0;
+  }
+
   create(): void {
     services(this).audio.playMusic('music_title');
-    addTitle(this, 'Pengaturan');
+    const t = tr(this);
+    addTitle(this, t('settings.title'));
     const svc = services(this);
     const rows: Phaser.GameObjects.Text[] = [];
+    const onOff = (on: boolean): string => (on ? 'ON' : 'OFF');
     const render = (): void => {
       const s = svc.save.current.settings;
       const lines = [
-        `Musik : ${Math.round(s.musicVolume * 100)}%`,
-        `SFX   : ${Math.round(s.sfxVolume * 100)}%`,
-        `Guncangan layar : ${s.screenShake ? 'ON' : 'OFF'}`,
-        `Kurangi kilatan : ${s.reduceFlashes ? 'ON' : 'OFF'}`,
-        `Bahasa : ${s.language.toUpperCase()}`,
+        t('settings.music', { value: `${Math.round(s.musicVolume * 100)}%` }),
+        t('settings.sfx', { value: `${Math.round(s.sfxVolume * 100)}%` }),
+        t('settings.shake', { value: onOff(s.screenShake) }),
+        t('settings.flash', { value: onOff(s.reduceFlashes) }),
+        t('settings.language', { value: t(`settings.langName.${s.language}`) }),
       ];
-      lines.forEach((t, i) => rows[i]?.setText(t));
+      lines.forEach((text, i) => rows[i]?.setText(text));
       svc.audio.setVolumes(s.musicVolume, s.sfxVolume);
     };
     const step = (v: number, d: number): number =>
       Math.round(Math.min(1, Math.max(0, v + d)) * 10) / 10;
-    const change = (fn: (s: Settings) => void): void =>
+    let nav: MenuNav | null = null;
+    const change = (fn: (s: Settings) => void): void => {
+      const before = svc.save.current.settings.language;
       void svc.save
         .update((draft) => fn(draft.settings))
         .then(() => {
-          render();
+          const after = svc.save.current.settings.language;
           svc.events.emit('settings:changed');
+          if (after === before) return render();
+          // Semua teks di layar ini berganti bahasa: bangun ulang, fokus tetap di baris yang sama.
+          applyDocumentLang(after);
+          this.scene.restart({ focus: nav?.focused ?? 0 });
         });
+    };
+    const toggleLanguage = (s: Settings): void =>
+      void (s.language = s.language === 'id' ? 'en' : 'id');
 
     const actions: [() => void, () => void][] = [
       [
@@ -321,21 +358,18 @@ export class SettingsScene extends Phaser.Scene {
         () => change((s) => (s.reduceFlashes = !s.reduceFlashes)),
         () => change((s) => (s.reduceFlashes = !s.reduceFlashes)),
       ],
-      [
-        () => change((s) => (s.language = s.language === 'id' ? 'en' : 'id')),
-        () => change((s) => (s.language = s.language === 'id' ? 'en' : 'id')),
-      ],
+      [() => change(toggleLanguage), () => change(toggleLanguage)],
     ];
     const buttons: Button[] = [];
     actions.forEach(([dec, inc], i) => {
       const y = 90 + i * 30;
-      rows.push(this.add.text(190, y, '', textStyle(8, TextColor.body)).setOrigin(0, 0.5));
+      rows.push(this.add.text(170, y, '', textStyle(8, TextColor.body)).setOrigin(0, 0.5));
       buttons.push(new Button(this, 420, y, '-', dec, { width: 24 }));
       buttons.push(new Button(this, 452, y, '+', inc, { width: 24 }));
     });
     render();
     const back = (): void => void this.scene.start(SceneKeys.Title);
-    buttons.push(new Button(this, 320, 300, 'Kembali', back));
-    new MenuNav(this, buttons, { back });
+    buttons.push(new Button(this, 320, 300, t('common.back'), back));
+    nav = new MenuNav(this, buttons, { back, initial: this.initialFocus });
   }
 }

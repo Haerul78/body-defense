@@ -16,7 +16,7 @@ import { BossBrain, type BossEvent } from '../core/boss';
 import { currentAt, type CurrentState } from '../core/current';
 import { memoryEarned, metaBonuses, type MetaBonus } from '../core/memory';
 import { shotAngles, UpgradeState, type PlayerStats } from '../core/upgrades';
-import { CODEX, GAMEPLAY, STAGES } from '../config/data';
+import { GAMEPLAY, STAGES } from '../config/data';
 import {
   betterRank,
   ComboScore,
@@ -42,6 +42,7 @@ import { Boss } from '../entities/Boss';
 import { Bullet } from '../entities/Bullet';
 import { Enemy, type EnemyContext } from '../entities/Enemy';
 import { Pickup } from '../entities/Pickup';
+import { codexOf, tr } from '../ui/i18n';
 import { TextColor, textStyle } from '../ui/theme';
 import { animKey } from '../managers/AnimationRegistry';
 import { InputManager, type Action, type VirtualInput } from '../managers/InputManager';
@@ -132,6 +133,8 @@ export class GameScene extends Phaser.Scene implements GameDebug {
    */
   private now = 0;
   private upgrades!: UpgradeState;
+  /** Nama upgrade dalam bahasa yang sedang dipilih. */
+  private readonly upgradeName = (id: UpgradeId): string => tr(this)(`upgrade.${id}.name`);
   /** Bonus permanen Memori Imun, dibaca dari save saat stage dimulai. */
   private meta!: MetaBonus;
   private stats!: PlayerStats;
@@ -283,7 +286,7 @@ export class GameScene extends Phaser.Scene implements GameDebug {
       .text(
         width / 2,
         height - 4,
-        `${this.stageId} ${this.stage.name} | WASD mouse Space Esc`,
+        `${this.stageId} ${tr(this)(`stage.${this.stageId}.name`)} | WASD mouse Space Esc`,
         textStyle(8, TextColor.body),
       )
       .setOrigin(0.5, 1)
@@ -549,7 +552,7 @@ export class GameScene extends Phaser.Scene implements GameDebug {
     const next = currentAt(def, this.currentElapsed);
     if (next.phase === 'warning' && this.current.phase !== 'warning') {
       const arrows = def.direction === 1 ? '>>>' : '<<<';
-      services(this).events.emit('hud:banner', `${arrows} ARUS DERAS ${arrows}`);
+      services(this).events.emit('hud:banner', tr(this)('banner.current', { arrows }));
       this.sfx('sfx_current_warning');
     }
     this.current = next;
@@ -574,7 +577,7 @@ export class GameScene extends Phaser.Scene implements GameDebug {
     services(this).audio.playMusic('music_boss');
     const events = services(this).events;
     events.emit('hud:wave', -1, this.director.totalWaves);
-    events.emit('hud:banner', def.name.toUpperCase());
+    events.emit('hud:banner', tr(this)(`boss.${kind}.name`).toUpperCase());
     this.emitBossHud();
   }
 
@@ -584,7 +587,7 @@ export class GameScene extends Phaser.Scene implements GameDebug {
       'hud:boss',
       b && b.mode !== 'dead'
         ? {
-            name: b.def.name,
+            name: tr(this)(`boss.${this.stage.boss!}.name`),
             hp: b.hp,
             maxHp: b.def.hp,
             phaseThresholds: b.def.phaseThresholds,
@@ -694,7 +697,7 @@ export class GameScene extends Phaser.Scene implements GameDebug {
     this.bossFx.clear();
     this.clearEnemyBullets();
     const svc = services(this);
-    svc.events.emit('hud:banner', `FASE ${b.phase + 1}`);
+    svc.events.emit('hud:banner', tr(this)('banner.phase', { phase: b.phase + 1 }));
     if (svc.save.current.settings.screenShake) this.cameras.main.shake(200, 0.008);
   }
 
@@ -764,7 +767,7 @@ export class GameScene extends Phaser.Scene implements GameDebug {
     switch (ev.type) {
       case 'waveStart':
         events.emit('hud:wave', ev.wave, ev.total);
-        events.emit('hud:banner', `WAVE ${ev.wave}/${ev.total}`);
+        events.emit('hud:banner', tr(this)('banner.wave', { wave: ev.wave, total: ev.total }));
         this.sfx('sfx_wave_start');
         break;
       case 'waveCleared':
@@ -775,7 +778,10 @@ export class GameScene extends Phaser.Scene implements GameDebug {
         if (ev.noHit) {
           this.combo.addBonus(GAMEPLAY.scoring.noHitWaveBonus);
           this.emitScore();
-          events.emit('hud:banner', `TANPA LUKA +${GAMEPLAY.scoring.noHitWaveBonus}`);
+          events.emit(
+            'hud:banner',
+            tr(this)('banner.noHit', { bonus: GAMEPLAY.scoring.noHitWaveBonus }),
+          );
         }
         break;
       case 'stageCleared':
@@ -792,7 +798,7 @@ export class GameScene extends Phaser.Scene implements GameDebug {
     this.scene.launch(SceneKeys.Pause, {
       stageId: this.stageId,
       characterId: this.characterId,
-      upgrades: this.upgrades.summary(),
+      upgrades: this.upgrades.summary(this.upgradeName),
     });
     this.scene.pause();
   }
@@ -805,8 +811,8 @@ export class GameScene extends Phaser.Scene implements GameDebug {
     this.scene.launch(SceneKeys.UpgradePick, {
       options: offered.map((d) => ({
         id: d.id,
-        name: d.name,
-        description: d.description,
+        name: this.upgradeName(d.id),
+        description: tr(this)(`upgrade.${d.id}.desc`),
         level: this.upgrades.count(d.id) + 1,
         maxLevel: d.maxStacks,
       })),
@@ -824,8 +830,7 @@ export class GameScene extends Phaser.Scene implements GameDebug {
       this.health.raiseMaxHp(this.stats.bonusHp - before);
       events.emit('hud:hp', this.health.hp, this.health.maxHp);
     }
-    const name = GAMEPLAY.upgrades.list.find((d) => d.id === id)!.name;
-    events.emit('hud:banner', name.toUpperCase());
+    events.emit('hud:banner', this.upgradeName(id as UpgradeId).toUpperCase());
     this.sfx('sfx_upgrade_pick');
   }
 
@@ -862,10 +867,14 @@ export class GameScene extends Phaser.Scene implements GameDebug {
       bestCombo: this.combo.bestCombo,
       newBest,
       newEntries,
-      fact: pickFact(CODEX, { newIds: newEntries, defeated: kinds, unlocked }, this.upgradeRng),
+      fact: pickFact(
+        codexOf(this),
+        { newIds: newEntries, defeated: kinds, unlocked },
+        this.upgradeRng,
+      ),
       memory: { earned: memoryGain, total: svc.save.current.immuneMemory + memoryGain },
     };
-    svc.events.emit('hud:banner', win ? 'ORGAN PULIH!' : 'INFEKSI MENYEBAR');
+    svc.events.emit('hud:banner', tr(this)(win ? 'result.win' : 'result.lose'));
     svc.events.emit('game:over', result);
     void svc.save
       .update((d) => {
@@ -954,7 +963,7 @@ export class GameScene extends Phaser.Scene implements GameDebug {
         })),
       dashReady: this.now >= this.dashReadyAt,
       elapsedMs: Math.round(this.now),
-      upgrades: this.upgrades.summary(),
+      upgrades: this.upgrades.summary(this.upgradeName),
       meta: { ...this.meta },
       stats: { ...this.stats },
       damageTaken: this.damageTaken,

@@ -112,40 +112,30 @@
     "perks": [
       {
         "id": "fireRate",
-        "name": "Laju Tembak",
-        "description": "kecepatan tembak",
         "amount": 0.03,
         "maxLevel": 5,
         "baseCost": 30
       },
       {
         "id": "moveSpeed",
-        "name": "Langkah Ringan",
-        "description": "kecepatan gerak",
         "amount": 0.03,
         "maxLevel": 5,
         "baseCost": 25
       },
       {
         "id": "dashCooldown",
-        "name": "Dash Pulih",
-        "description": "jeda dash lebih singkat",
         "amount": 0.03,
         "maxLevel": 5,
         "baseCost": 30
       },
       {
         "id": "magnet",
-        "name": "Daya Pikat",
-        "description": "jangkauan ambil item",
         "amount": 0.05,
         "maxLevel": 3,
         "baseCost": 20
       },
       {
         "id": "hitInvuln",
-        "name": "Kulit Sigap",
-        "description": "waktu kebal setelah terkena",
         "amount": 0.03,
         "maxLevel": 5,
         "baseCost": 40
@@ -158,64 +148,46 @@
     "list": [
       {
         "id": "fireRate",
-        "name": "Tembakan Cepat",
-        "description": "+15% kecepatan tembak",
         "amount": 0.15,
         "maxStacks": 3
       },
       {
         "id": "damage",
-        "name": "Granula Kuat",
-        "description": "+50% kekuatan granula",
         "amount": 0.5,
         "maxStacks": 2
       },
       {
         "id": "pierce",
-        "name": "Granula Tembus",
-        "description": "Menembus 1 musuh lagi",
         "amount": 1,
         "maxStacks": 2
       },
       {
         "id": "multishot",
-        "name": "Tembakan Ganda",
-        "description": "+1 granula tiap tembakan",
         "amount": 1,
         "maxStacks": 2
       },
       {
         "id": "bulletSpeed",
-        "name": "Granula Kilat",
-        "description": "+15% kecepatan granula",
         "amount": 0.15,
         "maxStacks": 3
       },
       {
         "id": "moveSpeed",
-        "name": "Gerak Lincah",
-        "description": "+10% kecepatan gerak",
         "amount": 0.1,
         "maxStacks": 3
       },
       {
         "id": "magnet",
-        "name": "Daya Tarik",
-        "description": "+50% jangkauan ambil item",
         "amount": 0.5,
         "maxStacks": 2
       },
       {
         "id": "maxHp",
-        "name": "Membran Tebal",
-        "description": "+1 hati maksimum dan pulih 1",
         "amount": 1,
         "maxStacks": 1
       },
       {
         "id": "dashCooldown",
-        "name": "Dash Segar",
-        "description": "Jeda dash 20% lebih singkat",
         "amount": 0.2,
         "maxStacks": 2
       }
@@ -223,7 +195,6 @@
   },
   "bosses": {
     "sepsis": {
-      "name": "Koloni Sepsis",
       "hp": 120,
       "radius": 34,
       "score": 5000,

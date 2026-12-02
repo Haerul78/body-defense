@@ -85,8 +85,6 @@ export type UpgradeId = (typeof UPGRADE_IDS)[number];
 
 export interface UpgradeDef {
   id: UpgradeId;
-  name: string;
-  description: string;
   /** Besar bonus per tingkat; artinya bergantung pada `id` (lihat core/upgrades.ts). */
   amount: number;
   maxStacks: number;
@@ -114,8 +112,6 @@ export const META_CAP = 0.15;
 
 export interface MetaPerkDef {
   id: MetaPerkId;
-  name: string;
-  description: string;
   /** Bonus per tingkat sebagai pecahan (0.03 = 3%). */
   amount: number;
   maxLevel: number;
@@ -177,7 +173,6 @@ export type BossStep =
   | { type: 'attack'; attack: BossAttack; ms: number; count: number };
 
 export interface BossDef {
-  name: string;
   hp: number;
   radius: number;
   score: number;
@@ -216,7 +211,6 @@ export interface WaveDef {
 }
 
 export interface StageDef {
-  name: string;
   seed: number;
   ranks: Record<Exclude<Rank, 'C'>, number>;
   waveBreakMs: number;
@@ -343,8 +337,6 @@ function validateUpgrades(raw: unknown): UpgradesData {
     const id = oneOf(u.id, UPGRADE_IDS, `${path}.id`);
     const def = {
       id,
-      name: text(u.name, `${path}.name`),
-      description: text(u.description, `${path}.description`),
       amount: num(u.amount, `${path}.amount`, {
         ...pos,
         int: COUNT_UPGRADES.includes(id),
@@ -375,8 +367,6 @@ function validateMeta(raw: unknown, upgrades: UpgradesData): MetaData {
     const p = obj(v, path);
     const def: MetaPerkDef = {
       id: oneOf(p.id, META_PERK_IDS, `${path}.id`),
-      name: text(p.name, `${path}.name`),
-      description: text(p.description, `${path}.description`),
       amount: num(p.amount, `${path}.amount`, pos),
       maxLevel: num(p.maxLevel, `${path}.maxLevel`, { min: 1, int: true }),
       baseCost: num(p.baseCost, `${path}.baseCost`, { min: 1, int: true }),
@@ -490,7 +480,6 @@ function validateBoss(raw: unknown, path: string): BossDef {
     throw new DataError(`${path}.phaseThresholds: harus menurun`);
   }
   return {
-    name: typeof o.name === 'string' && o.name ? o.name : path,
     hp: num(o.hp, `${path}.hp`, { min: 1, int: true }),
     radius: num(o.radius, `${path}.radius`, pos),
     score: num(o.score, `${path}.score`, { min: 0, int: true }),
@@ -639,7 +628,6 @@ export function validateStages(raw: unknown): StagesData {
     });
     if (waves.length === 0) throw new DataError(`${path}.waves: kosong`);
     out[id] = {
-      name: typeof s.name === 'string' && s.name ? s.name : id,
       seed: num(s.seed, `${path}.seed`, { int: true }),
       ranks,
       waveBreakMs: num(s.waveBreakMs, `${path}.waveBreakMs`, nonNeg),

@@ -205,6 +205,8 @@ const resultOf = (page: Page): Promise<ResultView> =>
 test('Memori didapat dari skor + bonus menang pertama; tidak ada bonus di kemenangan berikutnya', async ({
   page,
 }) => {
+  // Memainkan dua stage penuh; mendekati batas 30 detik bawaan saat komputer sibuk.
+  test.setTimeout(90_000);
   const errors = collectErrors(page);
   await bootGame(page);
   await page.evaluate(() => window.__BD__!.goto('Game', { stageId: '1-1' }));
