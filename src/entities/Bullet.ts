@@ -11,6 +11,8 @@ export interface FireOptions {
   lifetimeMs?: number;
   /** Jumlah target tambahan yang bisa ditembus. */
   pierce?: number;
+  /** Pembesaran sprite (tembakan terisi); jari-jari hitbox `radius` sudah termasuk pembesaran. */
+  scale?: number;
 }
 
 /** Peluru ter-pool (pemain & musuh). Tidak pernah dibuat dengan `new` saat gameplay. */
@@ -28,7 +30,10 @@ export class Bullet extends Phaser.Physics.Arcade.Sprite {
   fire(x: number, y: number, dirX: number, dirY: number, o: FireOptions): this {
     this.enableBody(true, x, y, true, true);
     const body = this.body as Phaser.Physics.Arcade.Body;
-    body.setCircle(o.radius, this.width / 2 - o.radius, this.height / 2 - o.radius);
+    const scale = o.scale ?? 1;
+    this.setScale(scale);
+    // Offset body dihitung dalam ruang sprite sebelum skala agar pusat hitbox tetap di pusat sprite.
+    body.setCircle(o.radius, this.width / 2 - o.radius / scale, this.height / 2 - o.radius / scale);
     body.setAllowGravity(false);
     this.setDepth(2);
     this.speed = o.speed;

@@ -15,7 +15,7 @@ export const BASE_CHARACTER: CharacterDef = {
   radius: 9,
   moveSpeedFactor: 1,
   fireIntervalFactor: 1,
-  weapon: { shots: 1, rangeFactor: 1, damageFactor: 1 },
+  weapon: { shots: 1, rangeFactor: 1, damageFactor: 1, pierce: 0 },
 };
 
 type Progress = Readonly<Record<string, StageProgress>>;

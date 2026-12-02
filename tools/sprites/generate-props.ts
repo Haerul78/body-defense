@@ -119,6 +119,30 @@ function neutrophil(): void {
   exportPlayerCell('char_neutrophil', def, 501);
 }
 
+// ---------- Pemain: Sel T (sel biru-putih dengan inti besar dan reseptor kuning) ----------
+
+function tcell(): void {
+  // Reseptor (kuning) tersebar di tepi membran: ciri sel T yang mengenali sasarannya.
+  const receptors = Array.from({ length: 8 }, (_, i) => {
+    const a = (i / 8) * Math.PI * 2;
+    return { u: Math.cos(a) * 0.82, v: Math.sin(a) * 0.82, r: 0.55, color: 'f9c22b' };
+  });
+  const def: CellDef = {
+    size: 32,
+    shape: { kind: 'circle', radius: 10 },
+    ramp: { outline: OUT, shadow: '4d65b4', base: '4d9be6', light: '8fd3ff', highlight: 'ffffff' },
+    organelles: [
+      { u: 0, v: 0.05, r: 3.6, color: '484a77' },
+      { u: -0.1, v: -0.05, r: 1.8, color: '323353' },
+      ...receptors,
+    ],
+    eyes: [],
+    eyeWhite: 'ffffff',
+    pupil: OUT,
+  };
+  exportPlayerCell('char_tcell', def, 701);
+}
+
 // ---------- Mata pemain: 8 arah (E, SE, S, SW, W, NW, N, NE) ----------
 
 const EYE = [
@@ -340,6 +364,7 @@ function telegraph(): void {
 const ALL: Record<string, () => void> = {
   char_neutrophil: neutrophil,
   char_macrophage: macrophage,
+  char_tcell: tcell,
   char_neutrophil_eye: eye,
   proj: bullets,
   pickup_sayur: () =>

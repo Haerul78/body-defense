@@ -158,6 +158,69 @@ const ASSETS: AssetDef[] = [
     },
     anims: standardAnims(0.05, Math.PI / 18),
   },
+  {
+    id: 'enemy_spore',
+    seed: 53,
+    def: {
+      size: 24,
+      shape: { kind: 'circle', radius: 7.4 },
+      ramp: {
+        outline: OUT,
+        shadow: '6b3e75',
+        base: '905ea9',
+        light: 'a884f3',
+        highlight: 'eaaded',
+      },
+      // Bintik pucat seperti tudung jamur.
+      organelles: [
+        { u: -0.4, v: -0.45, r: 0.9, color: 'eaaded' },
+        { u: 0.45, v: -0.2, r: 0.8, color: 'eaaded' },
+        { u: -0.05, v: 0.45, r: 0.9, color: 'eaaded' },
+        { u: 0.5, v: 0.5, r: 0.6, color: '6b3e75' },
+      ],
+      eyes: [
+        { u: -0.3, v: -0.05, style: 'big', angry: true },
+        { u: 0.3, v: -0.05, style: 'big', angry: true },
+      ],
+      eyeWhite: 'ffffff',
+      pupil: OUT,
+    },
+    anims: standardAnims(0.04),
+  },
+  {
+    id: 'enemy_splitter',
+    seed: 71,
+    def: {
+      size: 26,
+      shape: {
+        kind: 'spiky',
+        radius: 7.2,
+        spikes: 7,
+        spikeLength: 2.6,
+        stalk: 'cd683d',
+        tip: 'f9c22b',
+      },
+      ramp: {
+        outline: OUT,
+        shadow: 'cd683d',
+        base: 'fb6b1d',
+        light: 'f79617',
+        highlight: 'f9c22b',
+      },
+      // Dua inti berdampingan: petunjuk bahwa ia akan membelah.
+      organelles: [
+        { u: -0.45, v: 0.35, r: 1.1, color: '9e4539' },
+        { u: 0.45, v: 0.35, r: 1.1, color: '9e4539' },
+      ],
+      eyes: [
+        { u: -0.4, v: -0.35, style: 'dot' },
+        { u: 0.2, v: -0.35, style: 'dot' },
+      ],
+      eyeWhite: 'ffffff',
+      pupil: OUT,
+    },
+    anims: standardAnims(0.06, Math.PI / 20),
+  },
 ];
 
 function exportAsset(a: AssetDef): void {

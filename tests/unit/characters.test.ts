@@ -58,8 +58,9 @@ describe('syarat membuka', () => {
     expect(meetsUnlock(chars.macrophage, progress)).toBe(false);
   });
 
-  it('Sel T belum tersedia: tidak pernah terbuka, apa pun progresnya', () => {
+  it('Sel T terbuka hanya setelah 2-3 dimenangkan (bukan setelah World 1)', () => {
     expect(meetsUnlock(chars.tcell, cleared('1-1', '1-2', '1-3'))).toBe(false);
+    expect(meetsUnlock(chars.tcell, cleared('2-3'))).toBe(true);
   });
 
   it('newlyUnlocked: hanya yang baru, tidak mengulang yang sudah tercatat', () => {
@@ -73,7 +74,10 @@ describe('syarat membuka', () => {
   it('isPlayable: butuh tersedia DAN tercatat terbuka', () => {
     expect(isPlayable(chars.macrophage, ['neutrophil'])).toBe(false);
     expect(isPlayable(chars.macrophage, ['neutrophil', 'macrophage'])).toBe(true);
-    expect(isPlayable(chars.tcell, ['tcell'])).toBe(false);
+    expect(isPlayable(chars.tcell, ['neutrophil'])).toBe(false);
+    expect(isPlayable(chars.tcell, ['tcell'])).toBe(true);
+    // Sel yang ditandai belum tersedia tidak pernah bisa dimainkan, walau tercatat terbuka.
+    expect(isPlayable({ ...chars.tcell, available: false }, ['tcell'])).toBe(false);
   });
 });
 

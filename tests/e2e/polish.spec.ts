@@ -156,7 +156,7 @@ test('pilih sel: pratinjau Neutrofil tampil saat difokuskan dan hilang di tombol
   expect(texts).toContain('Seimbang');
   expect(texts).toContain('Menembakkan granula dengan cepat');
   expect(
-    texts.some((t) => t.includes('Makrofag: menangkan 1-3') && t.includes('Sel T: segera hadir')),
+    texts.some((t) => t.includes('Makrofag: menangkan 1-3') && t.includes('Sel T: menangkan 2-3')),
   ).toBe(true);
 
   await page.keyboard.press('ArrowDown'); // Makrofag & Sel T terkunci -> "Kembali"

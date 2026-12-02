@@ -264,6 +264,51 @@
       "approvedBy": "pengguna (chat)",
       "note": "Disetujui pengguna di chat setelah pratinjau macrophage-floor/sheet (2026-12-02)",
       "integratedAt": "2026-12-02T08:00:42.250Z"
+    },
+    "enemy_spore": {
+      "status": "previewed",
+      "hash": "71ea297338de824b",
+      "qcAt": "2026-12-02T09:00:24.725Z",
+      "errors": 0,
+      "warnings": 0,
+      "previewedAt": "2026-12-02T09:26:03.000Z",
+      "preview": "art-source/preview/world2-floor.png + world2-<id>.png (AssetPreview floor lung)"
+    },
+    "enemy_splitter": {
+      "status": "previewed",
+      "hash": "036abed69117a5ca",
+      "qcAt": "2026-12-02T09:21:54.339Z",
+      "errors": 0,
+      "warnings": 0,
+      "previewedAt": "2026-12-02T09:26:03.000Z",
+      "preview": "art-source/preview/world2-floor.png + world2-<id>.png (AssetPreview floor lung)"
+    },
+    "char_tcell": {
+      "status": "previewed",
+      "hash": "83b748589eeed1da",
+      "qcAt": "2026-12-02T09:00:24.765Z",
+      "errors": 0,
+      "warnings": 0,
+      "previewedAt": "2026-12-02T09:26:03.000Z",
+      "preview": "art-source/preview/world2-floor.png + world2-<id>.png (AssetPreview floor lung)"
+    },
+    "boss_influenza_prime": {
+      "status": "previewed",
+      "hash": "57b6580e82dd7444",
+      "qcAt": "2026-12-02T09:21:54.500Z",
+      "errors": 0,
+      "warnings": 0,
+      "previewedAt": "2026-12-02T09:26:03.000Z",
+      "preview": "art-source/preview/world2-floor.png + world2-<id>.png (AssetPreview floor lung)"
+    },
+    "tiles_world2_lung": {
+      "status": "previewed",
+      "hash": "c96a51bd234a02e1",
+      "qcAt": "2026-12-02T09:01:07.185Z",
+      "errors": 0,
+      "warnings": 0,
+      "previewedAt": "2026-12-02T09:26:03.000Z",
+      "preview": "art-source/preview/world2-floor.png + world2-<id>.png (AssetPreview floor lung)"
     }
   }
 }

@@ -6,9 +6,15 @@ import { isPlayable, newlyUnlocked } from '../core/characters';
 import type { Settings } from '../core/save/SaveData';
 import { sourceLabel } from '../core/codex';
 import { BOSS_KINDS, CHARACTER_IDS } from '../core/data/schema';
-import { isStageOpen } from '../core/progress';
+import { isStageOpen, worldOf, worldsOf } from '../core/progress';
 import { services } from '../managers/services';
-import { CHARACTER_SPRITES, ENTRY_SPRITE, PLAYER, SPRITES } from '../assets/manifest';
+import {
+  CHARACTER_SPRITES,
+  CHARACTER_STANDIN_TINT,
+  ENTRY_SPRITE,
+  PLAYER,
+  SPRITES,
+} from '../assets/manifest';
 import { animKey } from '../managers/AnimationRegistry';
 import { addNote, addPanel, addTitle, Button, buttonColumn } from '../ui/Button';
 import { applyDocumentLang, codexOf, tr } from '../ui/i18n';
@@ -161,6 +167,9 @@ export class CharacterSelectScene extends Phaser.Scene {
       if (!visible) return;
       const look = CHARACTER_SPRITES[def.id];
       body.setTexture(look.body, '0').play(animKey(look.body, 'idle'));
+      const standIn = CHARACTER_STANDIN_TINT[def.id];
+      if (standIn === undefined) body.clearTint();
+      else body.setTint(standIn);
       role.setText(t(`char.${def.id}.role`));
       weapon.setText(t(`char.${def.id}.weapon`));
       perk.setText(t(`char.${def.id}.perk`));
@@ -174,26 +183,36 @@ export class CharacterSelectScene extends Phaser.Scene {
 
 export class WorldMapScene extends Phaser.Scene {
   private characterId = 'neutrophil';
+  private world: number | null = null;
 
   constructor() {
     super(SceneKeys.WorldMap);
   }
 
-  init(data: { characterId?: string }): void {
+  init(data: { characterId?: string; world?: number }): void {
     this.characterId = data.characterId ?? this.characterId;
+    this.world = data.world ?? null;
   }
 
   create(): void {
     enterMenu(this);
     services(this).audio.playMusic('music_title');
     const t = tr(this);
-    addTitle(this, t('map.title'));
     const progress = services(this).save.current.progress;
+    const worlds = worldsOf(STAGE_ORDER);
+    const openOf = (id: string): boolean => isStageOpen(STAGE_ORDER, progress, id);
+    // World awal: yang berisi stage terbuka pertama yang belum dimenangkan (atau yang terakhir terbuka).
+    const todo = STAGE_ORDER.find((id) => openOf(id) && !progress[id]?.cleared);
+    const lastOpen = [...STAGE_ORDER].reverse().find(openOf);
+    const world = this.world ?? worldOf(todo ?? lastOpen ?? STAGE_ORDER[0]!);
+    addTitle(this, t(`map.world.${world}`));
+
+    const stages = STAGE_ORDER.filter((id) => worldOf(id) === world);
     const buttons: Button[] = [];
-    STAGE_ORDER.forEach((stageId, i) => {
-      const open = isStageOpen(STAGE_ORDER, progress, stageId);
+    stages.forEach((stageId, row) => {
+      const open = openOf(stageId);
       const p = progress[stageId];
-      const y = 100 + i * 40;
+      const y = 110 + row * 40;
       const b = new Button(
         this,
         200,
@@ -206,8 +225,9 @@ export class WorldMapScene extends Phaser.Scene {
       );
       if (!open) b.setEnabled(false);
       buttons.push(b);
+      const previous = STAGE_ORDER[STAGE_ORDER.indexOf(stageId) - 1]!;
       const info = !open
-        ? t('map.winFirst', { stage: STAGE_ORDER[i - 1]! })
+        ? t('map.winFirst', { stage: previous })
         : p?.bestRank
           ? t('map.rankScore', { rank: p.bestRank, score: p.bestScore })
           : p?.cleared
@@ -222,14 +242,42 @@ export class WorldMapScene extends Phaser.Scene {
         )
         .setOrigin(0, 0.5);
     });
-    addNote(this, t('map.world2'), 244);
+
+    // Pindah world: tombol ke world sebelum/sesudahnya (nonaktif bila belum ada stage yang terbuka di sana).
+    const switchTo = (target: number): void =>
+      void this.scene.restart({ characterId: this.characterId, world: target });
+    const tabs: Button[] = [];
+    const prev = worlds[worlds.indexOf(world) - 1];
+    const next = worlds[worlds.indexOf(world) + 1];
+    const reachable = (w: number): boolean =>
+      STAGE_ORDER.some((id) => worldOf(id) === w && openOf(id));
+    if (prev !== undefined) {
+      const b = new Button(this, 130, 64, t('map.tabPrev', { world: prev }), () => switchTo(prev), {
+        width: 120,
+      });
+      b.setEnabled(reachable(prev));
+      tabs.push(b);
+    }
+    if (next !== undefined) {
+      const b = new Button(this, 510, 64, t('map.tabNext', { world: next }), () => switchTo(next), {
+        width: 120,
+      });
+      b.setEnabled(reachable(next));
+      tabs.push(b);
+    }
+    if (next === undefined) addNote(this, t('map.comingSoon', { world: world + 1 }), 244);
     addNote(this, t('map.memory', { memory: services(this).save.current.immuneMemory }), 266);
     const back = (): void => void this.scene.start(SceneKeys.CharacterSelect);
-    buttons.push(new Button(this, 320, 300, t('common.back'), back));
-    // Fokus awal: stage terbuka pertama yang belum dimenangkan, atau yang terakhir terbuka.
-    const open = STAGE_ORDER.map((id) => isStageOpen(STAGE_ORDER, progress, id));
-    const todo = STAGE_ORDER.findIndex((id, i) => open[i] && !progress[id]?.cleared);
-    new MenuNav(this, buttons, { back, initial: todo >= 0 ? todo : open.lastIndexOf(true) });
+    const all = [...buttons, ...tabs, new Button(this, 320, 300, t('common.back'), back)];
+    const focusRow = Math.max(
+      0,
+      stages.findIndex((id) => openOf(id) && !progress[id]?.cleared),
+    );
+    const lastRow = stages.reduce((n, id, i) => (openOf(id) ? i : n), 0);
+    new MenuNav(this, all, {
+      back,
+      initial: stages.some((id) => openOf(id) && !progress[id]?.cleared) ? focusRow : lastRow,
+    });
   }
 }
 
@@ -258,7 +306,7 @@ export class CodexScene extends Phaser.Scene {
     this.frame = this.add.graphics().setDepth(1);
     const entryButtons = entries.map((e, i) => {
       const open = unlocked.includes(e.id);
-      return new Button(this, 105, 78 + i * 30, open ? e.name : '???', () => this.select(i), {
+      return new Button(this, 105, 68 + i * 26, open ? e.name : '???', () => this.select(i), {
         width: 150,
         silent: true,
       });
@@ -273,14 +321,14 @@ export class CodexScene extends Phaser.Scene {
     this.add
       .text(
         105,
-        78 + entries.length * 30 + 2,
+        68 + entries.length * 26 + 4,
         t('codex.count', { count, total: entries.length }),
         left,
       )
       .setOrigin(0.5, 0);
-    this.add.text(105, 230, codexOf(this).disclaimer, left).setOrigin(0.5, 0);
+    this.add.text(105, 270, codexOf(this).disclaimer, left).setOrigin(0.5, 0);
     const back = (): void => void this.scene.start(SceneKeys.Title);
-    const backButton = new Button(this, 105, 320, t('common.back'), back, { width: 150 });
+    const backButton = new Button(this, 105, 336, t('common.back'), back, { width: 150 });
     addPanel(this, CODEX_PANEL.x, CODEX_PANEL.y, CODEX_PANEL.w, CODEX_PANEL.h).setDepth(-1);
     this.detail = this.add.container(0, 0);
 

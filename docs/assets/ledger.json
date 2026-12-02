@@ -234,6 +234,61 @@
       "tool": "tools/sprites/generate-props.ts (kode project)",
       "license": "Karya orisinal project (tanpa AI, tanpa asset pihak ketiga)",
       "createdAt": "2026-12-02"
+    },
+    {
+      "id": "enemy_spore",
+      "files": [
+        "art-source/sprites/enemy_spore/export/enemy_spore.png",
+        "art-source/sprites/enemy_spore/export/enemy_spore.json"
+      ],
+      "method": "procedural / renderer di kode",
+      "tool": "tools/sprites/generate.ts (kode project)",
+      "license": "Karya orisinal project (tanpa AI, tanpa asset pihak ketiga)",
+      "createdAt": "2026-12-02"
+    },
+    {
+      "id": "enemy_splitter",
+      "files": [
+        "art-source/sprites/enemy_splitter/export/enemy_splitter.png",
+        "art-source/sprites/enemy_splitter/export/enemy_splitter.json"
+      ],
+      "method": "procedural / renderer di kode",
+      "tool": "tools/sprites/generate.ts (kode project)",
+      "license": "Karya orisinal project (tanpa AI, tanpa asset pihak ketiga)",
+      "createdAt": "2026-12-02"
+    },
+    {
+      "id": "char_tcell",
+      "files": [
+        "art-source/sprites/char_tcell/export/char_tcell.png",
+        "art-source/sprites/char_tcell/export/char_tcell.json"
+      ],
+      "method": "procedural / renderer di kode",
+      "tool": "tools/sprites/generate-props.ts (kode project)",
+      "license": "Karya orisinal project (tanpa AI, tanpa asset pihak ketiga)",
+      "createdAt": "2026-12-02"
+    },
+    {
+      "id": "boss_influenza_prime",
+      "files": [
+        "art-source/sprites/boss_influenza_prime/export/boss_influenza_prime.png",
+        "art-source/sprites/boss_influenza_prime/export/boss_influenza_prime.json"
+      ],
+      "method": "procedural / renderer di kode",
+      "tool": "tools/sprites/generate-boss-prime.ts (kode project)",
+      "license": "Karya orisinal project (tanpa AI, tanpa asset pihak ketiga)",
+      "createdAt": "2026-12-02"
+    },
+    {
+      "id": "tiles_world2_lung",
+      "files": [
+        "art-source/tiles/tiles_world2_lung/export/tiles_world2_lung.png",
+        "art-source/tiles/tiles_world2_lung/export/tiles_world2_lung.tmj"
+      ],
+      "method": "procedural / renderer di kode",
+      "tool": "tools/tiles/generate-tiles.ts (TILE_THEME=lung, kode project)",
+      "license": "Karya orisinal project (tanpa AI, tanpa asset pihak ketiga)",
+      "createdAt": "2026-12-02"
     }
   ]
 }

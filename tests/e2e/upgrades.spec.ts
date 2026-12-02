@@ -227,13 +227,13 @@ test('menang: layar hasil menawarkan stage berikutnya', async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
-test('menang stage terakhir: World 2 belum ada, dan 1-3 tetap terbuka di peta', async ({
+test('menang stage terakhir (2-3): World 3 belum ada, dan 2-3 tetap terbuka di peta', async ({
   page,
 }) => {
-  await startStage(page, '1-3');
+  await startStage(page, '2-3');
   await page.evaluate(() => window.__BD__!.play()!.endRun(true));
   await waitForScene(page, 'Result');
-  expect(await hasText(page, 'Result', 'World 2 segera hadir')).toBe(true);
+  expect(await hasText(page, 'Result', 'World 3 segera hadir')).toBe(true);
   const lanjut = await page.evaluate(() =>
     window
       .__BD__!.game.scene.getScene('Result')!
@@ -244,7 +244,9 @@ test('menang stage terakhir: World 2 belum ada, dan 1-3 tetap terbuka di peta', 
   await clickButton(page, 'Result', 'Ke Peta');
   await waitForScene(page, 'WorldMap');
   expect(await hasText(page, 'WorldMap', 'Menangkan 1-1 dulu')).toBe(true);
-  expect(await hasText(page, 'WorldMap', 'World 2 - Paru-paru: segera hadir')).toBe(true);
-  await clickButton(page, 'WorldMap', '1-3');
+  expect(await hasText(page, 'WorldMap', 'World 1 - Pembuluh Darah')).toBe(true);
+  await clickButton(page, 'WorldMap', 'World 2 >');
+  await expect.poll(() => hasText(page, 'WorldMap', 'World 2 - Paru-paru')).toBe(true);
+  await clickButton(page, 'WorldMap', '2-3');
   await waitForScene(page, 'Game');
 });

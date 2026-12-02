@@ -97,9 +97,7 @@ const resultOf = (page: Page) =>
       ).result,
   );
 
-test('di awal Makrofag terkunci dengan petunjuk cara membukanya; Sel T segera hadir', async ({
-  page,
-}) => {
+test('di awal Makrofag dan Sel T terkunci dengan petunjuk cara membukanya', async ({ page }) => {
   await bootGame(page);
   await page.evaluate(() => window.__BD__!.goto('CharacterSelect'));
   await waitForScene(page, 'CharacterSelect');
@@ -108,7 +106,7 @@ test('di awal Makrofag terkunci dengan petunjuk cara membukanya; Sel T segera ha
   expect(all).toContain('Sel T (terkunci)');
   const hint = all.find((t) => t.includes('menangkan 1-3'));
   expect(hint).toContain('Makrofag: menangkan 1-3 untuk membuka');
-  expect(hint).toContain('Sel T: segera hadir');
+  expect(hint).toContain('Sel T: menangkan 2-3 untuk membuka');
   expect((await readSave(page)).unlockedCharacters).toEqual(['neutrophil']);
 });
 
@@ -214,10 +212,8 @@ test('Neutrofil tetap 3 hati dan 1 granula (tidak terpengaruh sel lain)', async 
   ]);
 });
 
-for (const bad of ['tcell', 'hantu', undefined]) {
-  test(`sel ${String(bad)} yang tidak tersedia/tidak dikenal jatuh ke Neutrofil`, async ({
-    page,
-  }) => {
+for (const bad of ['hantu', undefined]) {
+  test(`sel ${String(bad)} yang tidak dikenal jatuh ke Neutrofil`, async ({ page }) => {
     await bootGame(page);
     await startGame(page, '1-1', bad);
     expect((await state(page)).characterId).toBe('neutrophil');
@@ -276,7 +272,7 @@ test('bahasa Inggris: petunjuk membuka, pengumuman, dan pratinjau Makrofag', asy
   await waitForScene(page, 'CharacterSelect');
   const hint = (await texts(page, 'CharacterSelect')).find((t) => t.includes('win 1-3'));
   expect(hint).toContain('Macrophage: win 1-3 to unlock');
-  expect(hint).toContain('T Cell: coming soon');
+  expect(hint).toContain('T Cell: win 2-3 to unlock');
 
   await winStage(page, '1-3');
   expect(await texts(page, 'Result')).toContain('NEW CELL UNLOCKED: Macrophage');

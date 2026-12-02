@@ -58,6 +58,8 @@ const NEUTRAL = [
   /^WAVE \d+\/\d+$/,
   /^COMBO \d+ {2}x\d+$/,
   /^BOSS$/,
+  /^(< )?World \d+( >)?$/,
+  /^Influenza Prime$/,
   /^1-[123]$/,
   /^\d+$/,
   /^\?\?\?$/,

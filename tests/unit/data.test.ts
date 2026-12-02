@@ -7,7 +7,7 @@ describe('data gameplay', () => {
   it('file data project valid', () => {
     const g = validateGameplay(gameplayRaw);
     const s = validateStages(stagesRaw);
-    expect(Object.keys(s)).toEqual(['1-1', '1-2', '1-3']);
+    expect(Object.keys(s)).toEqual(['1-1', '1-2', '1-3', '2-1', '2-2', '2-3']);
     expect(g.enemies.influenza.ranged).toBeDefined();
   });
 

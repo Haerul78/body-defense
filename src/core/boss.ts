@@ -19,6 +19,8 @@ export type BossEvent =
   /** Langkah baru dimulai (dipakai untuk visual & animasi). */
   | { type: 'step'; step: BossStep }
   | { type: 'ring'; count: number; offset: number }
+  /** Peluru berputar: `count` peluru tersebar sepanjang `durationMs`, dimulai dari sudut `offset`. */
+  | { type: 'spiral'; count: number; durationMs: number; offset: number }
   | { type: 'summon'; count: number };
 
 export interface BossTick {
@@ -37,6 +39,7 @@ export class BossBrain {
   private stepIndex = -1;
   private elapsed = 0;
   private rings = 0;
+  private spirals = 0;
 
   readonly def: BossDef;
 
@@ -101,6 +104,11 @@ export class BossBrain {
       // Cincin bergantian digeser setengah celah agar celah aman berpindah.
       const offset = (this.rings++ % 2) * (Math.PI / step.count);
       events.push({ type: 'ring', count: step.count, offset });
+    }
+    if (step.type === 'attack' && step.attack === 'spiral') {
+      // Tiap pola mulai dari sudut berbeda agar tidak bisa dihafal satu celah.
+      const offset = (this.spirals++ % 3) * ((Math.PI * 2) / 3);
+      events.push({ type: 'spiral', count: step.count, durationMs: step.ms, offset });
     }
     if (step.type === 'attack' && step.attack === 'summon') {
       events.push({ type: 'summon', count: step.count });

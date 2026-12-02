@@ -32,6 +32,7 @@ export interface GameDebug {
   debugDamageBoss(n: number): string;
   debugShootBoss(): void;
   debugSetCurrentTime(ms: number): void;
+  debugSetBreathTime(ms: number): void;
   debugGrantUpgrade(id: string): void;
   debugFireBullet(dx: number, dy: number): void;
   debugSpawnAt(kind: string, x: number, y: number): boolean;

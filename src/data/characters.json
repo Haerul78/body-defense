@@ -16,7 +16,8 @@
     "weapon": {
       "shots": 1,
       "rangeFactor": 1,
-      "damageFactor": 1
+      "damageFactor": 1,
+      "pierce": 0
     }
   },
   "macrophage": {
@@ -39,21 +40,30 @@
       "shots": 3,
       "spreadDeg": 22,
       "rangeFactor": 0.55,
-      "damageFactor": 1
+      "damageFactor": 1,
+      "pierce": 0
     }
   },
   "tcell": {
-    "available": false,
-    "unlockStage": null,
-    "ability": null,
+    "available": true,
+    "unlockStage": "2-3",
+    "ability": {
+      "id": "perforin",
+      "cooldownMs": 12000,
+      "damageFactor": 4,
+      "pierce": 8,
+      "rangeFactor": 1.6,
+      "radiusFactor": 2.5
+    },
     "maxHpBonus": 0,
     "radius": 9,
-    "moveSpeedFactor": 1,
-    "fireIntervalFactor": 1,
+    "moveSpeedFactor": 1.05,
+    "fireIntervalFactor": 1.15,
     "weapon": {
       "shots": 1,
-      "rangeFactor": 1,
-      "damageFactor": 1
+      "rangeFactor": 1.15,
+      "damageFactor": 1.5,
+      "pierce": 1
     }
   }
 }

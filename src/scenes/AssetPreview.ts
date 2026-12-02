@@ -38,6 +38,8 @@ export interface PreviewData {
   floor?: boolean;
   /** Boss di atas arena final, memutar tiap animasi bergantian. */
   boss?: boolean;
+  /** Dengan `floor`: lantai paru-paru dan aktor World 2 (menunggu persetujuan). */
+  lung?: boolean;
   /** Papan tombol untuk mendengar SFX & musik (butuh `?audio=preview`). */
   audio?: boolean;
 }
@@ -90,6 +92,26 @@ export const PILOT_CHARACTERS: PreviewAsset[] = ['char_macrophage'].map((id) => 
   json: `art-source/sprites/${id}/export/${id}.json`,
 }));
 
+/** Aktor World 2 (menunggu persetujuan): dibaca dari art-source lewat dev server. */
+export const PILOT_WORLD2: PreviewAsset[] = [
+  'enemy_spore',
+  'enemy_splitter',
+  'char_tcell',
+  'boss_influenza_prime',
+].map((id) => ({
+  key: `preview_${id}`,
+  png: `art-source/sprites/${id}/export/${id}.png`,
+  json: `art-source/sprites/${id}/export/${id}.json`,
+}));
+
+/** Lantai paru-paru World 2 (menunggu persetujuan). */
+export const PILOT_LUNG = {
+  map: 'preview_lung_map',
+  tiles: 'preview_lung_tiles',
+  rbc: 'preview_deco_rbc',
+} as const;
+const LUNG_DIR = 'art-source/tiles/tiles_world2_lung/export/tiles_world2_lung';
+
 /** Lantai World 1 (sebelum disetujui: dibaca dari art-source lewat dev server). */
 export const PILOT_FLOOR = {
   map: 'preview_vessel_map',
@@ -121,6 +143,7 @@ export class AssetPreviewScene extends Phaser.Scene {
   private sandbox = false;
   private floor = false;
   private bossMode = false;
+  private lung = false;
   private audioBoard = false;
 
   constructor() {
@@ -133,6 +156,7 @@ export class AssetPreviewScene extends Phaser.Scene {
     this.sandbox = data.sandbox === true;
     this.floor = data.floor === true;
     this.bossMode = data.boss === true;
+    this.lung = data.lung === true;
     this.audioBoard = data.audio === true;
     if (this.floor || this.bossMode || this.audioBoard) this.assets = [];
   }
@@ -145,6 +169,15 @@ export class AssetPreviewScene extends Phaser.Scene {
     if (this.floor) {
       for (const a of [...PILOT_POWERUPS, ...PILOT_CHARACTERS]) {
         if (!this.textures.exists(a.key)) this.load.aseprite(a.key, a.png, a.json);
+      }
+    }
+    if (this.floor && this.lung) {
+      for (const a of PILOT_WORLD2) {
+        if (!this.textures.exists(a.key)) this.load.aseprite(a.key, a.png, a.json);
+      }
+      if (!this.textures.exists(PILOT_LUNG.tiles)) {
+        this.load.image(PILOT_LUNG.tiles, `${LUNG_DIR}.png`);
+        this.load.tilemapTiledJSON(PILOT_LUNG.map, `${LUNG_DIR}.tmj`);
       }
     }
     if (this.floor && !this.textures.exists(PILOT_FLOOR.tiles)) {
@@ -296,7 +329,10 @@ export class AssetPreviewScene extends Phaser.Scene {
   /** Tampilan persis seperti arena game, dengan aktor final di atas lantai pratinjau. */
   private buildFloorDemo(): void {
     registerAsepriteAnimations(this, PILOT_FLOOR.rbc);
-    createVesselArena(this, PILOT_FLOOR);
+    createVesselArena(
+      this,
+      this.lung ? { ...PILOT_FLOOR, ...PILOT_LUNG, rbc: PILOT_FLOOR.rbc } : PILOT_FLOOR,
+    );
     setSpikeReport(this.game, {
       textureLoaded: this.textures.exists(PILOT_FLOOR.tiles),
       animations: [],
@@ -337,6 +373,22 @@ export class AssetPreviewScene extends Phaser.Scene {
     });
     loop(30, 130, TELEGRAPH, 'pulse');
     loop(360, 30, TELEGRAPH, 'pulse');
+    if (this.lung) {
+      for (const a of PILOT_WORLD2) registerAsepriteAnimations(this, a.key);
+      const [spore, splitter, tcell, boss] = PILOT_WORLD2.map((a) => a.key) as [
+        string,
+        string,
+        string,
+        string,
+      ];
+      loop(120, 110, spore, 'idle');
+      loop(200, 260, spore, 'idle');
+      loop(560, 120, splitter, 'move');
+      loop(520, 250, splitter, 'move').setFlipX(true);
+      loop(250, 150, tcell, 'idle').setDepth(3);
+      this.add.sprite(255, 150, PLAYER.eye, '0').setDepth(4);
+      loop(430, 170, boss, 'idle').setDepth(2.5);
+    }
     for (const [x, y, tx, ty] of [
       [480, 108, 340, 172],
       [545, 224, 410, 196],

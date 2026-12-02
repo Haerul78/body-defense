@@ -136,13 +136,13 @@ describe('validasi data boss', () => {
     expect(mutate((s) => s.pop())).toThrow(/jeda rentan/);
   });
 
-  it('hanya stage 1-3 yang punya boss; arus ada di 1-2 dan 1-3', () => {
+  it('boss hanya di stage terakhir tiap world (1-3, 2-3); arus di 1-2 dan 1-3', () => {
     const s = validateStages(stagesRaw);
     expect(
       Object.entries(s)
         .filter(([, v]) => v.boss)
         .map(([k]) => k),
-    ).toEqual(['1-3']);
+    ).toEqual(['1-3', '2-3']);
     expect(
       Object.entries(s)
         .filter(([, v]) => v.current)

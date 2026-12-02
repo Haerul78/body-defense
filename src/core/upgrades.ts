@@ -90,7 +90,7 @@ export class UpgradeState {
         (base.weapon.fireIntervalMs / (1 + this.bonus('fireRate') + meta.fireRate)) *
         character.fireIntervalFactor,
       damage: base.weapon.damage * (1 + this.bonus('damage')) * character.weapon.damageFactor,
-      pierce: this.bonus('pierce'),
+      pierce: this.bonus('pierce') + character.weapon.pierce,
       shots: character.weapon.shots + this.bonus('multishot'),
       spreadDeg: character.weapon.spreadDeg ?? base.upgrades.multishotSpreadDeg,
       bulletRange: base.weapon.bulletRange * character.weapon.rangeFactor,

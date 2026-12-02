@@ -67,152 +67,182 @@ async function playStage(page: Page, stageId: string, seed: number): Promise<Bot
   await page.waitForFunction(() => window.__BD__?.play() != null);
 
   // Otak bot berjalan di halaman agar reaksinya tidak tertahan round-trip Playwright.
-  await page.evaluate((runSeed) => {
-    type P = { x: number; y: number };
-    type S = {
-      player: P;
-      enemyPositions: P[];
-      enemyBulletPositions: P[];
-      pickupPositions: (P & { kind: string })[];
-      hp: number;
-      maxHp: number;
-      shield: boolean;
-      dashReady: boolean;
-      ended: boolean;
-      wave: number;
-      damageTaken: number;
-      elapsedMs: number;
-      fps: number;
-      upgrades: string[];
-      powerups: { kind: string; leftMs: number }[];
-      boss:
-        | (P & { radius: number; hp: number; phase: number; mode: string; step: string | null })
-        | null;
-    };
-    const w = window as unknown as {
-      __botLast?: S;
-      __botMinFps?: number;
-      __botTimer?: number;
-      __botBoss?: { maxPhase: number; hpLeft: number; startMs: number; startDamage: number };
-      __botPower?: Record<string, number>;
-    };
-    w.__botBoss = undefined;
-    w.__botPower = {};
-    const prevLeft: Record<string, number> = {};
-    // Pilihan upgrade bergilir menurut seed: seperti pemain tanpa strategi khusus.
-    let picks = runSeed;
-    w.__botMinFps = 999;
-    const ARENA = { l: 16, t: 16, r: 624, b: 344 };
-    w.__botTimer = window.setInterval(() => {
-      const picker = window.__BD__!.upgradePick();
-      if (picker) {
-        if (picker.choose(picks % picker.optionIds().length)) picks++;
-        return;
-      }
-      const play = window.__BD__!.play();
-      if (!play) return;
-      const s = play.debugState() as unknown as S;
-      w.__botLast = s;
-      if (s.elapsedMs > 3000 && s.fps > 0) w.__botMinFps = Math.min(w.__botMinFps!, s.fps);
-      // Aktivasi power-up: sisa waktu naik (baru diambil atau disegarkan).
-      for (const a of s.powerups) {
-        if (a.leftMs > (prevLeft[a.kind] ?? 0) + 500) {
-          w.__botPower![a.kind] = (w.__botPower![a.kind] ?? 0) + 1;
-        }
-        prevLeft[a.kind] = a.leftMs;
-      }
-      for (const k of Object.keys(prevLeft)) {
-        if (!s.powerups.some((a) => a.kind === k)) prevLeft[k] = 0;
-      }
-      if (s.ended) {
-        play.debugSetVirtualInput(null);
-        return;
-      }
-      const p = s.player;
-      const dist = (a: P) => Math.hypot(a.x - p.x, a.y - p.y);
-      let nearest: P | null = null;
-      for (const e of s.enemyPositions) if (!nearest || dist(e) < dist(nearest)) nearest = e;
-
-      const boss = s.boss && s.boss.mode !== 'dead' ? s.boss : null;
-      if (s.boss) {
-        w.__botBoss ??= {
-          maxPhase: 1,
-          hpLeft: s.boss.hp,
-          startMs: s.elapsedMs,
-          startDamage: s.damageTaken,
-        };
-        w.__botBoss.maxPhase = Math.max(w.__botBoss.maxPhase, s.boss.phase);
-        w.__botBoss.hpLeft = s.boss.hp;
-      }
-      /** Jarak ke tepi tubuh boss. */
-      const bossGap = boss ? dist(boss) - boss.radius : Infinity;
-
-      let mx = 0;
-      let my = 0;
-      const push = (from: P, radius: number, weight: number) => {
-        const d = dist(from);
-        if (d > 0 && d < radius) {
-          const f = (weight * (radius - d)) / radius;
-          mx += ((p.x - from.x) / d) * f;
-          my += ((p.y - from.y) / d) * f;
-        }
+  // `BOT_TRACE=1`: cetak keadaan bot tiap 10 detik game (untuk mencari run yang macet).
+  const trace = process.env.BOT_TRACE === '1';
+  if (trace) page.on('console', (m) => m.text().startsWith('[bot]') && console.log(m.text()));
+  await page.evaluate(
+    ([runSeed, withTrace]) => {
+      type P = { x: number; y: number };
+      type S = {
+        player: P;
+        enemyPositions: P[];
+        enemyBulletPositions: P[];
+        pickupPositions: (P & { kind: string })[];
+        hp: number;
+        maxHp: number;
+        shield: boolean;
+        dashReady: boolean;
+        ended: boolean;
+        wave: number;
+        damageTaken: number;
+        elapsedMs: number;
+        fps: number;
+        upgrades: string[];
+        powerups: { kind: string; leftMs: number }[];
+        boss:
+          | (P & { radius: number; hp: number; phase: number; mode: string; step: string | null })
+          | null;
       };
-      for (const e of s.enemyPositions) push(e, 110, 1.2);
-      if (boss) {
-        push(boss, boss.radius + 90, 2);
-        // Garis dash terlihat: menyingkir ke samping, ke arah tengah arena.
-        if (boss.step === 'dash' || (boss.step === 'telegraph' && bossGap < 200)) {
-          const d = dist(boss) || 1;
-          let sx = -(p.y - boss.y) / d;
-          let sy = (p.x - boss.x) / d;
-          if (sx * (320 - p.x) + sy * (180 - p.y) < 0) {
-            sx = -sx;
-            sy = -sy;
+      const w = window as unknown as {
+        __botLast?: S;
+        __botMinFps?: number;
+        __botTimer?: number;
+        __botBoss?: { maxPhase: number; hpLeft: number; startMs: number; startDamage: number };
+        __botPower?: Record<string, number>;
+      };
+      w.__botBoss = undefined;
+      w.__botPower = {};
+      const prevLeft: Record<string, number> = {};
+      // Pilihan upgrade bergilir menurut seed: seperti pemain tanpa strategi khusus.
+      let picks = runSeed;
+      w.__botMinFps = 999;
+      let lastTrace = -1;
+      const ARENA = { l: 16, t: 16, r: 624, b: 344 };
+      w.__botTimer = window.setInterval(() => {
+        const picker = window.__BD__!.upgradePick();
+        if (picker) {
+          if (picker.choose(picks % picker.optionIds().length)) picks++;
+          return;
+        }
+        const play = window.__BD__!.play();
+        if (!play) return;
+        const s = play.debugState() as unknown as S;
+        w.__botLast = s;
+        if (withTrace && Math.floor(s.elapsedMs / 10_000) !== lastTrace) {
+          lastTrace = Math.floor(s.elapsedMs / 10_000);
+          const st = s as unknown as Record<string, unknown>;
+          console.log(
+            '[bot]',
+            JSON.stringify({
+              t: Math.round(s.elapsedMs / 1000),
+              wave: s.wave,
+              hp: s.hp,
+              enemies: s.enemyPositions.length,
+              kinds: st.enemyKinds,
+              player: s.player,
+              boss: s.boss ? { hp: s.boss.hp, phase: s.boss.phase, mode: s.boss.mode } : null,
+              bullets: s.enemyBulletPositions.length,
+            }),
+          );
+        }
+        if (s.elapsedMs > 3000 && s.fps > 0) w.__botMinFps = Math.min(w.__botMinFps!, s.fps);
+        // Aktivasi power-up: sisa waktu naik (baru diambil atau disegarkan).
+        for (const a of s.powerups) {
+          if (a.leftMs > (prevLeft[a.kind] ?? 0) + 500) {
+            w.__botPower![a.kind] = (w.__botPower![a.kind] ?? 0) + 1;
           }
-          mx += sx * 0.8;
-          my += sy * 0.8;
+          prevLeft[a.kind] = a.leftMs;
         }
-      }
-      for (const b of s.enemyBulletPositions) push(b, 60, 2.5);
-      // Dinding: dorong kembali ke tengah bila terlalu dekat tepi.
-      const wall = 50;
-      if (p.x - ARENA.l < wall) mx += 1.5;
-      if (ARENA.r - p.x < wall) mx -= 1.5;
-      if (p.y - ARENA.t < wall) my += 1.5;
-      if (ARENA.b - p.y < wall) my -= 1.5;
-      // Item: sayur bila HP kurang, barbel bila belum berperisai, power-up sementara selalu.
-      for (const it of s.pickupPositions) {
-        const timed = it.kind === 'vitaminC' || it.kind === 'antibody' || it.kind === 'fever';
-        const want =
-          (it.kind === 'sayur' && s.hp < s.maxHp) || (it.kind === 'barbel' && !s.shield) || timed;
-        if (want) {
-          const d = dist(it) || 1;
-          mx += ((it.x - p.x) / d) * 1.0;
-          my += ((it.y - p.y) / d) * 1.0;
+        for (const k of Object.keys(prevLeft)) {
+          if (!s.powerups.some((a) => a.kind === k)) prevLeft[k] = 0;
         }
-      }
-      // Tidak ada ancaman dekat: mendekati musuh terdekat agar masuk jangkauan tembak (170 px).
-      // Musuh dekat didahulukan; selebihnya tembak boss.
-      const target: P | null = boss && (!nearest || dist(nearest) > 90) ? boss : nearest;
-      const targetGap = target === null ? Infinity : target === boss ? bossGap : dist(target);
-      if (target && Math.hypot(mx, my) < 0.2 && targetGap > 140) {
-        mx += ((target.x - p.x) / dist(target)) * 0.8;
-        my += ((target.y - p.y) / dist(target)) * 0.8;
-      }
-      const len = Math.hypot(mx, my);
-      const moveX = len > 0.15 ? mx / len : 0;
-      const moveY = len > 0.15 ? my / len : 0;
+        if (s.ended) {
+          play.debugSetVirtualInput(null);
+          return;
+        }
+        const p = s.player;
+        const dist = (a: P) => Math.hypot(a.x - p.x, a.y - p.y);
+        let nearest: P | null = null;
+        for (const e of s.enemyPositions) if (!nearest || dist(e) < dist(nearest)) nearest = e;
 
-      const aim = target ? { x: target.x - p.x, y: target.y - p.y } : { x: 1, y: 0 };
-      play.debugSetVirtualInput({ moveX, moveY, aimX: aim.x, aimY: aim.y, fire: target !== null });
+        const boss = s.boss && s.boss.mode !== 'dead' ? s.boss : null;
+        if (s.boss) {
+          w.__botBoss ??= {
+            maxPhase: 1,
+            hpLeft: s.boss.hp,
+            startMs: s.elapsedMs,
+            startDamage: s.damageTaken,
+          };
+          w.__botBoss.maxPhase = Math.max(w.__botBoss.maxPhase, s.boss.phase);
+          w.__botBoss.hpLeft = s.boss.hp;
+        }
+        /** Jarak ke tepi tubuh boss. */
+        const bossGap = boss ? dist(boss) - boss.radius : Infinity;
 
-      const danger =
-        s.enemyPositions.some((e) => dist(e) < 24) ||
-        s.enemyBulletPositions.some((b) => dist(b) < 22) ||
-        bossGap < 20;
-      if (danger && s.dashReady && (moveX !== 0 || moveY !== 0)) play.debugPress('dash');
-    }, 33);
-  }, seed);
+        let mx = 0;
+        let my = 0;
+        const push = (from: P, radius: number, weight: number) => {
+          const d = dist(from);
+          if (d > 0 && d < radius) {
+            const f = (weight * (radius - d)) / radius;
+            mx += ((p.x - from.x) / d) * f;
+            my += ((p.y - from.y) / d) * f;
+          }
+        };
+        for (const e of s.enemyPositions) push(e, 110, 1.2);
+        if (boss) {
+          push(boss, boss.radius + 90, 2);
+          // Garis dash terlihat: menyingkir ke samping, ke arah tengah arena.
+          if (boss.step === 'dash' || (boss.step === 'telegraph' && bossGap < 200)) {
+            const d = dist(boss) || 1;
+            let sx = -(p.y - boss.y) / d;
+            let sy = (p.x - boss.x) / d;
+            if (sx * (320 - p.x) + sy * (180 - p.y) < 0) {
+              sx = -sx;
+              sy = -sy;
+            }
+            mx += sx * 0.8;
+            my += sy * 0.8;
+          }
+        }
+        for (const b of s.enemyBulletPositions) push(b, 60, 2.5);
+        // Dinding: dorong kembali ke tengah bila terlalu dekat tepi.
+        const wall = 50;
+        if (p.x - ARENA.l < wall) mx += 1.5;
+        if (ARENA.r - p.x < wall) mx -= 1.5;
+        if (p.y - ARENA.t < wall) my += 1.5;
+        if (ARENA.b - p.y < wall) my -= 1.5;
+        // Item: sayur bila HP kurang, barbel bila belum berperisai, power-up sementara selalu.
+        for (const it of s.pickupPositions) {
+          const timed = it.kind === 'vitaminC' || it.kind === 'antibody' || it.kind === 'fever';
+          const want =
+            (it.kind === 'sayur' && s.hp < s.maxHp) || (it.kind === 'barbel' && !s.shield) || timed;
+          if (want) {
+            const d = dist(it) || 1;
+            mx += ((it.x - p.x) / d) * 1.0;
+            my += ((it.y - p.y) / d) * 1.0;
+          }
+        }
+        // Tidak ada ancaman dekat: mendekati musuh terdekat agar masuk jangkauan tembak (170 px).
+        // Musuh dekat didahulukan; selebihnya tembak boss.
+        const target: P | null = boss && (!nearest || dist(nearest) > 90) ? boss : nearest;
+        const targetGap = target === null ? Infinity : target === boss ? bossGap : dist(target);
+        if (target && Math.hypot(mx, my) < 0.2 && targetGap > 140) {
+          mx += ((target.x - p.x) / dist(target)) * 0.8;
+          my += ((target.y - p.y) / dist(target)) * 0.8;
+        }
+        const len = Math.hypot(mx, my);
+        const moveX = len > 0.15 ? mx / len : 0;
+        const moveY = len > 0.15 ? my / len : 0;
+
+        const aim = target ? { x: target.x - p.x, y: target.y - p.y } : { x: 1, y: 0 };
+        play.debugSetVirtualInput({
+          moveX,
+          moveY,
+          aimX: aim.x,
+          aimY: aim.y,
+          fire: target !== null,
+        });
+
+        const danger =
+          s.enemyPositions.some((e) => dist(e) < 24) ||
+          s.enemyBulletPositions.some((b) => dist(b) < 22) ||
+          bossGap < 20;
+        if (danger && s.dashReady && (moveX !== 0 || moveY !== 0)) play.debugPress('dash');
+      }, 33);
+    },
+    [seed, trace] as const,
+  );
 
   await page.waitForFunction(
     () => (window as unknown as { __botResult?: unknown }).__botResult !== undefined,
@@ -261,11 +291,20 @@ async function playStage(page: Page, stageId: string, seed: number): Promise<Bot
 }
 
 const RUNS: [stageId: string, seed: number][] = [];
-for (const [stageId, base] of [
-  ['1-1', 1101],
-  ['1-2', 1102],
-  ['1-3', 1103],
-] as const) {
+// `BOT_WORLD=2` memainkan World 2 (Paru-paru); bawaan World 1.
+const WORLD_STAGES =
+  process.env.BOT_WORLD === '2'
+    ? ([
+        ['2-1', 2101],
+        ['2-2', 2102],
+        ['2-3', 2103],
+      ] as const)
+    : ([
+        ['1-1', 1101],
+        ['1-2', 1102],
+        ['1-3', 1103],
+      ] as const);
+for (const [stageId, base] of WORLD_STAGES) {
   for (let i = 0; i < 3; i++) RUNS.push([stageId, base + i * 1000]);
 }
 

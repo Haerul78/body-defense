@@ -4,7 +4,7 @@ import { STAGE_ORDER } from '../config/data';
 import { POWERUP_KINDS, type PowerUpKind } from '../core/data/schema';
 import { findEntry } from '../core/codex';
 import type { RunResult } from '../core/EventBus';
-import { nextStage } from '../core/progress';
+import { nextStage, worldOf } from '../core/progress';
 import { services } from '../managers/services';
 import { addNote, addPanel, addTitle, Button } from '../ui/Button';
 import { codexOf, tr } from '../ui/i18n';
@@ -251,7 +251,16 @@ export class ResultScene extends Phaser.Scene {
       const names = r.newCharacters.map((id) => t(`char.${id}`)).join(', ');
       announce(t('result.newCharacters', { names }), TextColor.gold, 'result-characters');
     }
-    if (r.win && !next) announce(t('result.world1Done'), TextColor.dim, 'result-world');
+    if (r.win && (!next || worldOf(next) !== worldOf(r.stageId))) {
+      announce(t('result.worldDone', { world: worldOf(r.stageId) }), TextColor.dim, 'result-world');
+    }
+    if (r.win && !next) {
+      announce(
+        t('result.comingSoon', { world: worldOf(r.stageId) + 1 }),
+        TextColor.dim,
+        'result-soon',
+      );
+    }
     if (r.fact) {
       const text = this.add
         .text(

@@ -1,7 +1,9 @@
 import * as Phaser from 'phaser';
 import {
   BOSS_SHEETS,
+  BOSS_STANDIN_TINT,
   CHARACTER_SPRITES,
+  CHARACTER_STANDIN_TINT,
   PICKUPS,
   PROJECTILES,
   SPRITES,
@@ -9,13 +11,16 @@ import {
   VESSEL_ARENA,
 } from '../assets/manifest';
 import { SceneKeys } from '../config/constants';
-import { panFor, type SfxKey } from '../core/audioMix';
+import { BOSS_TELE_SFX, ENEMY_DIE_SFX, panFor, type SfxKey } from '../core/audioMix';
 import { blinkAlpha } from '../core/blink';
 import { pickFact } from '../core/codex';
 import { BossBrain, type BossEvent } from '../core/boss';
 import { currentAt, type CurrentState } from '../core/current';
 import { AbilityClock, phagocytosisHeal, phagocytosisTargets } from '../core/abilities';
+import { breathAt, radialPush } from '../core/breath';
+import { inMucus, mucusFactor } from '../core/mucus';
 import { newlyUnlocked } from '../core/characters';
+import { worldOf } from '../core/progress';
 import { memoryEarned, metaBonuses, type MetaBonus } from '../core/memory';
 import {
   auraHits,
@@ -75,6 +80,8 @@ export interface GameSceneData {
 }
 
 const ARENA_MARGIN = 16;
+/** Selisih sudut antar peluru spiral Influenza Prime (radian, ±51 derajat). */
+const SPIRAL_STEP_RAD = 0.9;
 const END_DELAY_MS = 900;
 /** Lebih lama setelah boss kalah agar animasi hancurnya terlihat. */
 const BOSS_END_DELAY_MS = 1700;
@@ -123,6 +130,10 @@ export class GameScene extends Phaser.Scene implements GameDebug {
   private abilityClock!: AbilityClock;
   private lastAbilityHud = -1;
   private abilityGfx!: Phaser.GameObjects.Graphics;
+  private breathElapsed = 0;
+  private lastBreathPhase = 'calm';
+  private breathRadial = 0;
+  private breathGfx!: Phaser.GameObjects.Graphics;
   /** Jumlah tembakan sejak stage dimulai dan alpha terakhir cincin Demam (dibaca test). */
   private shotsFired = 0;
   private feverAlpha = 0;
@@ -235,11 +246,16 @@ export class GameScene extends Phaser.Scene implements GameDebug {
     this.lastPowerHud = '';
     this.abilityClock = new AbilityClock(this.character.ability?.cooldownMs ?? 0);
     this.lastAbilityHud = -1;
+    this.breathElapsed = 0;
+    this.lastBreathPhase = 'calm';
+    this.breathRadial = 0;
     this.shotsFired = 0;
     this.feverAlpha = 0;
 
     const look = CHARACTER_SPRITES[this.character.id];
     this.player = this.physics.add.sprite(width / 2, height / 2, look.body, '0').setDepth(3);
+    const standIn = CHARACTER_STANDIN_TINT[this.character.id];
+    if (standIn !== undefined) this.player.setTint(standIn);
     const pb = this.player.body as Phaser.Physics.Arcade.Body;
     const radius = this.character.radius;
     pb.setCircle(radius, this.player.width / 2 - radius, this.player.height / 2 - radius);
@@ -306,12 +322,19 @@ export class GameScene extends Phaser.Scene implements GameDebug {
 
     const bossKey = BOSS_SHEETS[this.stage.boss ?? 'sepsis'];
     this.boss = new Boss(this, -200, -200, bossKey);
+    this.boss.setStandIn(this.stage.boss ? BOSS_STANDIN_TINT[this.stage.boss] : undefined);
     this.add.existing(this.boss);
     this.physics.add.existing(this.boss);
     this.boss.disableBody(true, true);
     this.bossFx = this.add.graphics().setDepth(2.4);
     this.feverGfx = this.add.graphics().setDepth(2.2);
     this.abilityGfx = this.add.graphics().setDepth(2.3);
+    this.breathGfx = this.add.graphics().setDepth(0.7);
+    this.drawMucus();
+    // World 2: semburat merah muda di atas lantai pembuluh darah (sementara, sampai lantai paru-paru disetujui).
+    if (worldOf(this.stageId) === 2) {
+      this.add.rectangle(width / 2, height / 2, width, height, 0xed8099, 0.2).setDepth(0.9);
+    }
     this.physics.add.overlap(this.playerBullets, this.boss, (a, b) =>
       // Urutan argumen overlap grup vs sprite tidak dijamin: ambil yang bertipe Bullet.
       this.onBulletHitsBoss((a instanceof Bullet ? a : b) as Bullet),
@@ -384,12 +407,30 @@ export class GameScene extends Phaser.Scene implements GameDebug {
       body.setVelocity(this.dashDir.x * g.player.dash.speed, this.dashDir.y * g.player.dash.speed);
       this.player.setAlpha(0.6);
     } else {
-      body.setVelocity(mv.x * this.stats.moveSpeed, mv.y * this.stats.moveSpeed);
+      const slow = mucusFactor(
+        this.stage.mucus,
+        this.player.x,
+        this.player.y,
+        g.mucus.playerFactor,
+      );
+      body.setVelocity(mv.x * this.stats.moveSpeed * slow, mv.y * this.stats.moveSpeed * slow);
       this.player.setAlpha(this.health.isInvulnerable(now) ? blinkAlpha(now, calmFlashes) : 1);
     }
 
     const push = this.updateCurrent(now, delta);
     body.velocity.x += push;
+    const breath = this.updateBreath(now, delta);
+    if (breath !== 0) {
+      const v = radialPush(
+        this.player.x,
+        this.player.y,
+        this.scale.width / 2,
+        this.scale.height / 2,
+        breath,
+      );
+      body.velocity.x += v.x;
+      body.velocity.y += v.y;
+    }
 
     // Bidik & tembak (tembakan pertama instan; berikutnya mengikuti fireIntervalMs)
     const aim = inp.aimFrom(this.player.x, this.player.y);
@@ -420,10 +461,28 @@ export class GameScene extends Phaser.Scene implements GameDebug {
     for (const child of this.enemies.getChildren()) {
       const e = child as Enemy;
       if (!e.active) continue;
+      // Musuh berumur terbatas (Spora Jamur): berkedip di 2 detik terakhir lalu layu tanpa skor.
+      const left = e.lifeLeftMs(now);
+      if (left !== null) {
+        if (left <= 0) {
+          this.playDeathFx(e);
+          e.kill();
+          continue;
+        }
+        e.setAlpha(left < 2000 ? blinkAlpha(now, calmFlashes) : 1);
+      }
       alive++;
       e.think(ctx);
-      if (push)
-        (e.body as Phaser.Physics.Arcade.Body).velocity.x += push * this.stage.current!.enemyFactor;
+      const eb = e.body as Phaser.Physics.Arcade.Body;
+      if (push) eb.velocity.x += push * this.stage.current!.enemyFactor;
+      if (breath !== 0 && e.def.behavior !== 'turret') {
+        const v = radialPush(e.x, e.y, this.scale.width / 2, this.scale.height / 2, breath);
+        eb.velocity.x += v.x * this.stage.breath!.enemyFactor;
+        eb.velocity.y += v.y * this.stage.breath!.enemyFactor;
+      }
+      if (e.def.behavior !== 'turret' && inMucus(this.stage.mucus, e.x, e.y)) {
+        eb.velocity.scale(g.mucus.enemyFactor);
+      }
     }
 
     // Pickup
@@ -435,6 +494,12 @@ export class GameScene extends Phaser.Scene implements GameDebug {
       if (push && item.active) {
         (item.body as Phaser.Physics.Arcade.Body).velocity.x +=
           push * this.stage.current!.pickupFactor;
+      }
+      if (breath !== 0 && item.active) {
+        const v = radialPush(item.x, item.y, this.scale.width / 2, this.scale.height / 2, breath);
+        const ib = item.body as Phaser.Physics.Arcade.Body;
+        ib.velocity.x += v.x * this.stage.breath!.pickupFactor;
+        ib.velocity.y += v.y * this.stage.breath!.pickupFactor;
       }
     }
 
@@ -491,7 +556,7 @@ export class GameScene extends Phaser.Scene implements GameDebug {
   /** Satu jalur luka untuk musuh (peluru dan aura Demam): bunyi, kilat, dan kematiannya. */
   private damageEnemy(e: Enemy, dmg: number): void {
     if (e.hit(dmg, this.now, services(this).save.current.settings.reduceFlashes)) {
-      this.sfx(`sfx_die_${e.kind}`, e.x);
+      this.sfx(ENEMY_DIE_SFX[e.kind], e.x);
       this.onEnemyKilled(e);
     } else this.sfx('sfx_hit', e.x);
   }
@@ -511,6 +576,11 @@ export class GameScene extends Phaser.Scene implements GameDebug {
       }
       this.sfx('sfx_pickup_shield');
       this.playAbilityFx(0x8fd3ff, def.radius, 0);
+      return;
+    }
+    if (def.id === 'perforin') {
+      this.abilityClock.use(now);
+      this.fireCharged(def);
       return;
     }
     const aim = Math.atan2(this.aim.y, this.aim.x);
@@ -538,7 +608,7 @@ export class GameScene extends Phaser.Scene implements GameDebug {
     this.playAbilityFx(0xfca790, def.range + this.character.radius, aim, def.arcDeg);
     for (const i of picks) {
       const e = enemies[i]!;
-      this.sfx(`sfx_die_${e.kind}`, e.x);
+      this.sfx(ENEMY_DIE_SFX[e.kind], e.x);
       this.onEnemyKilled(e);
     }
     const heal = phagocytosisHeal(picks.length, def.healAtLeast);
@@ -546,6 +616,29 @@ export class GameScene extends Phaser.Scene implements GameDebug {
       this.sfx('sfx_pickup_heal');
       services(this).events.emit('hud:hp', this.health.hp, this.health.maxHp);
     }
+  }
+
+  /** Perforin: satu tembakan terisi yang besar, menembus banyak musuh. */
+  private fireCharged(
+    def: Extract<NonNullable<CharacterDef['ability']>, { id: 'perforin' }>,
+  ): void {
+    const g = GAMEPLAY;
+    const r = this.character.radius;
+    const base = Math.atan2(this.aim.y, this.aim.x);
+    const dx = Math.cos(base);
+    const dy = Math.sin(base);
+    const x = this.player.x + dx * r;
+    const y = this.player.y + dy * r;
+    const b = this.playerBullets.get(x, y) as Bullet | null;
+    b?.fire(x, y, dx, dy, {
+      speed: this.stats.bulletSpeed * 1.2,
+      radius: g.weapon.bulletRadius * def.radiusFactor,
+      damage: this.stats.damage * def.damageFactor,
+      range: this.stats.bulletRange * def.rangeFactor,
+      pierce: def.pierce,
+      scale: def.radiusFactor,
+    });
+    this.sfx('sfx_boss_ring', this.player.x);
   }
 
   /** Cincin (NET) atau kipas (fagositosis) yang memudar sekali dalam 350 ms; bukan kedip. */
@@ -582,6 +675,55 @@ export class GameScene extends Phaser.Scene implements GameDebug {
     if (!force && ready === this.lastAbilityHud) return;
     this.lastAbilityHud = ready;
     services(this).events.emit('hud:ability', ready, id);
+  }
+
+  // ---------- Napas dan lendir (World 2) ----------
+
+  /** Memajukan siklus napas; mengembalikan dorong radial (px/detik, + = ke tengah) untuk frame ini. */
+  private updateBreath(now: number, delta: number): number {
+    const def = this.stage.breath;
+    if (!def) return 0;
+    this.breathElapsed += delta;
+    const st = breathAt(def, this.breathElapsed);
+    if (st.phase === 'warning' && this.lastBreathPhase !== 'warning') {
+      services(this).events.emit('hud:banner', tr(this)('banner.breath'));
+      this.sfx('sfx_current_warning');
+    }
+    this.lastBreathPhase = st.phase;
+    this.breathRadial = st.radial;
+    this.breathGfx.clear();
+    if (st.intensity > 0) {
+      // Cincin yang bergerak ke tengah (tarik napas) atau keluar (embus); redup dan lambat.
+      const sign = st.radial >= 0 ? 1 : -1;
+      const cx = this.scale.width / 2;
+      const cy = this.scale.height / 2;
+      const spacing = 70;
+      for (let i = 0; i < 5; i++) {
+        const phase =
+          (((i * spacing - sign * now * 0.06) % (spacing * 5)) + spacing * 5) % (spacing * 5);
+        this.breathGfx.lineStyle(1, 0xfdcbb0, 0.16 * st.intensity).strokeCircle(cx, cy, 30 + phase);
+      }
+    }
+    return st.radial;
+  }
+
+  /** Menggambar genangan lendir stage ini (statis). */
+  private drawMucus(): void {
+    const patches = this.stage.mucus;
+    if (!patches) return;
+    const g = this.add.graphics().setDepth(0.6);
+    for (const p of patches) {
+      g.fillStyle(0xa2a947, 0.3).fillCircle(p.x, p.y, p.r);
+      g.lineStyle(1, 0xd5e04b, 0.5).strokeCircle(p.x, p.y, p.r);
+      for (let i = 0; i < 4; i++) {
+        const a = i * 1.7 + p.x;
+        g.fillStyle(0xd5e04b, 0.35).fillCircle(
+          p.x + Math.cos(a) * p.r * 0.5,
+          p.y + Math.sin(a) * p.r * 0.5,
+          2 + (i % 2),
+        );
+      }
+    }
   }
 
   // ---------- Power-up sementara ----------
@@ -706,7 +848,7 @@ export class GameScene extends Phaser.Scene implements GameDebug {
     }
   }
 
-  private onEnemyKilled(e: Enemy): void {
+  private onEnemyKilled(e: Enemy, split = true): void {
     const now = this.now;
     this.combo.addKill(e.def.score, now);
     this.defeatedKinds.add(e.kind);
@@ -715,6 +857,14 @@ export class GameScene extends Phaser.Scene implements GameDebug {
     this.playDeathFx(e);
     e.kill();
     if (drop) this.spawnPickup(drop, x, y);
+    // Virus pembelah: membelah menjadi beberapa musuh kecil di sekitar titik matinya.
+    const splitInto = e.def.splitInto;
+    if (split && splitInto && !this.ended) {
+      for (let i = 0; i < splitInto.count; i++) {
+        const a = (i / splitInto.count) * Math.PI * 2 + this.rng() * 0.8;
+        this.spawnEnemy(splitInto.kind, x + Math.cos(a) * 10, y + Math.sin(a) * 10, a);
+      }
+    }
     this.emitScore();
   }
 
@@ -854,7 +1004,7 @@ export class GameScene extends Phaser.Scene implements GameDebug {
   private onBossEvent(ev: BossEvent, b: BossBrain): void {
     if (ev.type === 'step') {
       const s = ev.step;
-      if (s.type === 'telegraph') this.sfx(`sfx_boss_tele_${s.attack}`, this.boss.x);
+      if (s.type === 'telegraph') this.sfx(BOSS_TELE_SFX[s.attack], this.boss.x);
       if (s.type === 'attack' && s.attack === 'dash') this.sfx('sfx_boss_dash', this.boss.x);
       this.boss.playAnim(s.type === 'chase' ? 'move' : s.type === 'rest' ? 'idle' : s.type);
       return;
@@ -878,6 +1028,29 @@ export class GameScene extends Phaser.Scene implements GameDebug {
       }
       return;
     }
+    if (ev.type === 'spiral') {
+      this.sfx('sfx_boss_ring', this.boss.x);
+      const def = b.def.bullet;
+      for (let i = 0; i < ev.count; i++) {
+        // Peluru keluar berurutan sepanjang serangan; sudutnya berputar sehingga membentuk spiral.
+        this.time.delayedCall((i * ev.durationMs) / ev.count, () => {
+          if (this.ended || !this.brain || this.brain.mode !== 'fight') return;
+          const a = ev.offset + i * SPIRAL_STEP_RAD;
+          const dx = Math.cos(a);
+          const dy = Math.sin(a);
+          const x = this.boss.x + dx * b.def.radius * 0.8;
+          const y = this.boss.y + dy * b.def.radius * 0.8;
+          const bullet = this.enemyBullets.get(x, y) as Bullet | null;
+          bullet?.fire(x, y, dx, dy, {
+            speed: def.speed,
+            radius: def.radius,
+            damage: def.damage,
+            lifetimeMs: def.lifetimeMs,
+          });
+        });
+      }
+      return;
+    }
     const { enemy, maxAlive } = b.def.summon;
     const alive = this.enemies.countActive(true) + this.pendingSpawns;
     const n = Math.min(ev.count, maxAlive - alive);
@@ -896,7 +1069,19 @@ export class GameScene extends Phaser.Scene implements GameDebug {
     const { x, y } = this.boss;
     const r = b.def.radius;
     const p = b.stepProgress;
-    if (s.attack === 'ring') {
+    if (s.attack === 'spiral') {
+      // Tiga lengan yang berputar: petunjuk bahwa peluru akan keluar berurutan.
+      g.lineStyle(2, 0xa884f3, alpha);
+      for (let i = 0; i < 3; i++) {
+        const a = (i / 3) * Math.PI * 2 + p * Math.PI * 2;
+        g.lineBetween(
+          x + Math.cos(a) * (r + 4),
+          y + Math.sin(a) * (r + 4),
+          x + Math.cos(a) * (r + 26),
+          y + Math.sin(a) * (r + 26),
+        );
+      }
+    } else if (s.attack === 'ring') {
       g.lineStyle(2, 0xfb6b1d, alpha).strokeCircle(x, y, r + 26 - p * 18);
     } else if (s.attack === 'dash') {
       const reach = (b.def.dashSpeed * 550) / 1000 + r;
@@ -1227,6 +1412,8 @@ export class GameScene extends Phaser.Scene implements GameDebug {
       elapsedMs: Math.round(this.now),
       upgrades: this.upgrades.summary(this.upgradeName),
       characterId: this.characterId,
+      breath: { phase: this.lastBreathPhase, radial: Math.round(this.breathRadial) },
+      inMucus: inMucus(this.stage.mucus, this.player.x, this.player.y),
       meta: { ...this.meta },
       powerups: this.powerUps.active(this.now).map((a) => ({
         kind: a.kind,
@@ -1235,6 +1422,10 @@ export class GameScene extends Phaser.Scene implements GameDebug {
       fireIntervalNow: this.fireIntervalNow(this.now),
       abilityId: this.character.ability?.id ?? null,
       abilityReady: this.abilityClock.fraction(this.now),
+      enemyKinds: this.enemies
+        .getChildren()
+        .filter((c) => c.active)
+        .map((c) => (c as Enemy).kind),
       enemySlowed: this.enemies
         .getChildren()
         .filter((c) => c.active)
@@ -1288,7 +1479,7 @@ export class GameScene extends Phaser.Scene implements GameDebug {
     for (const c of [...this.enemies.getChildren()]) {
       const e = c as Enemy;
       if (e.active) {
-        this.onEnemyKilled(e);
+        this.onEnemyKilled(e, false);
         n++;
       }
     }
@@ -1369,6 +1560,11 @@ export class GameScene extends Phaser.Scene implements GameDebug {
   /** Melompat ke titik tertentu dalam siklus arus. */
   debugSetCurrentTime(ms: number): void {
     this.currentElapsed = ms;
+  }
+
+  /** Melompat ke titik tertentu dalam siklus napas. */
+  debugSetBreathTime(ms: number): void {
+    this.breathElapsed = ms;
   }
 
   debugSetInvincible(v: boolean): void {

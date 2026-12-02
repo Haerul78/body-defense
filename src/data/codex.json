@@ -141,6 +141,102 @@
           }
         }
       ]
+    },
+    {
+      "id": "spore",
+      "name": "Spora Jamur",
+      "kind": "Jamur",
+      "inGame": "Diam di tempat dan menembakkan spora ke arahmu.",
+      "facts": [
+        {
+          "text": "Beberapa jamur berkembang biak lewat spora kecil yang bisa terbawa udara.",
+          "source": {
+            "name": "MedlinePlus",
+            "title": "Fungal Infections",
+            "url": "https://medlineplus.gov/fungalinfections.html",
+            "pageDate": "2025-09-21"
+          }
+        },
+        {
+          "text": "Setiap hari kita terpapar jamur, dan biasanya tidak jatuh sakit.",
+          "source": {
+            "name": "CDC",
+            "title": "About Fungal Diseases",
+            "url": "https://www.cdc.gov/fungal/about/index.html",
+            "pageDate": "2026-07-15"
+          }
+        },
+        {
+          "text": "Infeksi jamur lebih mungkin terjadi pada orang dengan sistem imun yang lemah.",
+          "source": {
+            "name": "MedlinePlus",
+            "title": "Fungal Infections",
+            "url": "https://medlineplus.gov/fungalinfections.html",
+            "pageDate": "2025-09-21"
+          }
+        }
+      ]
+    },
+    {
+      "id": "splitter",
+      "name": "Virus Pembelah",
+      "kind": "Virus",
+      "inGame": "Saat mati, ia membelah menjadi dua kokus kecil.",
+      "facts": [
+        {
+          "text": "Virus tidak bisa berkembang biak sendiri: ia harus menginfeksi sel dan memakai bagian sel itu untuk membuat salinan dirinya.",
+          "source": {
+            "name": "NHGRI",
+            "title": "Virus (Talking Glossary of Genomic and Genetic Terms)",
+            "url": "https://www.genome.gov/genetics-glossary/Virus",
+            "pageDate": "2026-12-02"
+          }
+        },
+        {
+          "text": "Virus adalah kuman yang sangat kecil.",
+          "source": {
+            "name": "MedlinePlus",
+            "title": "Viral Infections",
+            "url": "https://medlineplus.gov/viralinfections.html",
+            "pageDate": "2023-11-08"
+          }
+        }
+      ]
+    },
+    {
+      "id": "influenzaPrime",
+      "name": "Influenza Prime",
+      "kind": "Boss: virus flu yang terus berubah",
+      "inGame": "Menembakkan peluru berputar dan memanggil virus pembelah. Mewakili virus flu yang berubah-ubah.",
+      "facts": [
+        {
+          "text": "Virus flu berubah sedikit demi sedikit sepanjang waktu, karena itu komposisi vaksin flu ditinjau tiap tahun dan diperbarui bila perlu.",
+          "source": {
+            "name": "CDC",
+            "title": "How Flu Viruses Can Change",
+            "url": "https://www.cdc.gov/flu/php/viruses/change.html",
+            "pageDate": "2024-09-17"
+          }
+        },
+        {
+          "text": "Virus flu A kadang berubah mendadak dan besar, sehingga subtipe baru bisa menginfeksi manusia untuk pertama kalinya.",
+          "source": {
+            "name": "CDC",
+            "title": "How Flu Viruses Can Change",
+            "url": "https://www.cdc.gov/flu/php/viruses/change.html",
+            "pageDate": "2024-09-17"
+          }
+        },
+        {
+          "text": "Pada kasus berat, flu dapat menyebabkan pneumonia dan sepsis.",
+          "source": {
+            "name": "WHO",
+            "title": "Influenza (Seasonal) (fact sheet)",
+            "url": "https://www.who.int/news-room/fact-sheets/detail/influenza-(seasonal)",
+            "pageDate": "2025-02-28"
+          }
+        }
+      ]
     }
   ]
 }

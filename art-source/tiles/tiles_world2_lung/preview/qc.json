@@ -1,0 +1,60 @@
+{
+  "id": "tiles_world2_lung",
+  "hash": "c96a51bd234a02e1",
+  "checks": [
+    {
+      "gate": "T1",
+      "name": "Ukuran kelipatan 16",
+      "level": "OK",
+      "detail": "64x64, 16 tile"
+    },
+    {
+      "gate": "T2",
+      "name": "Semua tile opak",
+      "level": "OK",
+      "detail": "0 piksel tidak opak"
+    },
+    {
+      "gate": "T3",
+      "name": "Palet Resurrect 64",
+      "level": "OK",
+      "detail": "6 warna"
+    },
+    {
+      "gate": "T4",
+      "name": "Sambungan lantai",
+      "level": "OK",
+      "detail": "0 piksel tepi berbeda dari warna dasar"
+    },
+    {
+      "gate": "T5",
+      "name": "Sambungan dinding",
+      "level": "OK",
+      "detail": "4 sisi x 2 varian"
+    },
+    {
+      "gate": "T6",
+      "name": "Sambungan sudut",
+      "level": "OK",
+      "detail": "sudut menyambung ke sisi"
+    },
+    {
+      "gate": "T7",
+      "name": "Peta Tiled",
+      "level": "OK",
+      "detail": "40x23, dinding bawah mulai y=344 (arena 344)"
+    },
+    {
+      "gate": "T8",
+      "name": "Keterbacaan aktor di lantai",
+      "level": "OK",
+      "detail": "18 aktor, terendah 3.10:1"
+    },
+    {
+      "gate": "T9",
+      "name": "Sel darah merah tetap di latar",
+      "level": "OK",
+      "detail": "kontras 1.20:1 (harus < 2:1)"
+    }
+  ]
+}

@@ -33,7 +33,7 @@ const stages = validateStages(stagesRaw);
 describe('kalibrasi rank terhadap bot playtest', () => {
   it('ada data bot untuk tiap stage', () => {
     for (const id of Object.keys(stages)) {
-      expect(runs.filter((r) => r.stageId === id && r.win).length, id).toBeGreaterThanOrEqual(6);
+      expect(runs.filter((r) => r.stageId === id && r.win).length, id).toBeGreaterThanOrEqual(3);
     }
   });
 

@@ -141,6 +141,102 @@
           }
         }
       ]
+    },
+    {
+      "id": "spore",
+      "name": "Fungal Spore",
+      "kind": "Fungus",
+      "inGame": "Stays in place and shoots spores at you.",
+      "facts": [
+        {
+          "text": "Some fungi reproduce through tiny spores that can travel through the air.",
+          "source": {
+            "name": "MedlinePlus",
+            "title": "Fungal Infections",
+            "url": "https://medlineplus.gov/fungalinfections.html",
+            "pageDate": "2025-09-21"
+          }
+        },
+        {
+          "text": "People are exposed to fungi every day and most of the time do not get sick.",
+          "source": {
+            "name": "CDC",
+            "title": "About Fungal Diseases",
+            "url": "https://www.cdc.gov/fungal/about/index.html",
+            "pageDate": "2026-07-15"
+          }
+        },
+        {
+          "text": "Fungal infections are more likely in people with weakened immune systems.",
+          "source": {
+            "name": "MedlinePlus",
+            "title": "Fungal Infections",
+            "url": "https://medlineplus.gov/fungalinfections.html",
+            "pageDate": "2025-09-21"
+          }
+        }
+      ]
+    },
+    {
+      "id": "splitter",
+      "name": "Splitting Virus",
+      "kind": "Virus",
+      "inGame": "When it dies, it splits into two small cocci.",
+      "facts": [
+        {
+          "text": "A virus cannot replicate alone: it must infect cells and use parts of the host cell to make copies of itself.",
+          "source": {
+            "name": "NHGRI",
+            "title": "Virus (Talking Glossary of Genomic and Genetic Terms)",
+            "url": "https://www.genome.gov/genetics-glossary/Virus",
+            "pageDate": "2026-12-02"
+          }
+        },
+        {
+          "text": "Viruses are very tiny germs.",
+          "source": {
+            "name": "MedlinePlus",
+            "title": "Viral Infections",
+            "url": "https://medlineplus.gov/viralinfections.html",
+            "pageDate": "2023-11-08"
+          }
+        }
+      ]
+    },
+    {
+      "id": "influenzaPrime",
+      "name": "Influenza Prime",
+      "kind": "Boss: a flu virus that keeps changing",
+      "inGame": "Fires spinning bullets and calls splitting viruses. Represents a flu virus that keeps changing.",
+      "facts": [
+        {
+          "text": "Flu viruses change slowly over time, so the flu vaccine composition is reviewed every year and updated as needed.",
+          "source": {
+            "name": "CDC",
+            "title": "How Flu Viruses Can Change",
+            "url": "https://www.cdc.gov/flu/php/viruses/change.html",
+            "pageDate": "2024-09-17"
+          }
+        },
+        {
+          "text": "Flu A viruses can sometimes change suddenly and greatly, so a new subtype may infect people for the first time.",
+          "source": {
+            "name": "CDC",
+            "title": "How Flu Viruses Can Change",
+            "url": "https://www.cdc.gov/flu/php/viruses/change.html",
+            "pageDate": "2024-09-17"
+          }
+        },
+        {
+          "text": "In severe cases, flu can lead to pneumonia and sepsis.",
+          "source": {
+            "name": "WHO",
+            "title": "Influenza (Seasonal) (fact sheet)",
+            "url": "https://www.who.int/news-room/fact-sheets/detail/influenza-(seasonal)",
+            "pageDate": "2025-02-28"
+          }
+        }
+      ]
     }
   ]
 }

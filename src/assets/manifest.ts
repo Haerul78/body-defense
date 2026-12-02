@@ -7,20 +7,34 @@ import type { BossKind, CharacterId, EnemyKind, PickupKind } from '../core/data/
  */
 export const FONT_FAMILY = 'PressStart2P';
 
+/**
+ * Sprite tiap musuh. Spora jamur dan virus pembelah (World 2) belum punya sprite sendiri (menunggu
+ * persetujuan pengguna): sementara memakai sheet musuh lama yang diwarnai (`ENEMY_STANDIN_TINT`).
+ */
 export const SPRITES = {
   bacil: 'enemy_bacil',
   coccus: 'enemy_coccus',
   influenza: 'enemy_influenza',
+  spore: 'enemy_influenza',
+  splitter: 'enemy_bacil',
 } as const satisfies Record<EnemyKind, string>;
+
+export const ENEMY_STANDIN_TINT: Partial<Record<EnemyKind, number>> = {
+  spore: 0xa884f3,
+  splitter: 0xfb6b1d,
+};
 
 export const PLAYER = { body: 'char_neutrophil', eye: 'char_neutrophil_eye' } as const;
 
-/** Sprite tiap sel imun. Mata memakai satu sheet bersama; Sel T belum bisa dimainkan (memakai Neutrofil). */
+/** Sprite tiap sel imun. Mata memakai satu sheet bersama. Sel T belum punya sprite sendiri (menunggu persetujuan): sementara badan Neutrofil berwarna (`CHARACTER_STANDIN_TINT`). */
 export const CHARACTER_SPRITES: Record<CharacterId, { body: string; eye: string }> = {
   neutrophil: PLAYER,
   macrophage: { body: 'char_macrophage', eye: PLAYER.eye },
   tcell: PLAYER,
 };
+
+/** Warna badan pengganti (0xRRGGBB); sel yang tidak terdaftar memakai warna aslinya. */
+export const CHARACTER_STANDIN_TINT: Partial<Record<CharacterId, number>> = { tcell: 0x8fd3ff };
 
 export const PROJECTILES = { player: 'proj_player', enemy: 'proj_enemy' } as const;
 
@@ -34,7 +48,13 @@ export const PICKUPS = {
 
 export const TELEGRAPH = 'fx_telegraph';
 
-export const BOSS_SHEETS = { sepsis: 'boss_sepsis' } as const satisfies Record<BossKind, string>;
+/** Influenza Prime belum punya sprite sendiri: sementara sheet Koloni Sepsis berwarna ungu. */
+export const BOSS_SHEETS = {
+  sepsis: 'boss_sepsis',
+  influenzaPrime: 'boss_sepsis',
+} as const satisfies Record<BossKind, string>;
+
+export const BOSS_STANDIN_TINT: Partial<Record<BossKind, number>> = { influenzaPrime: 0xa884f3 };
 
 /** Sprite ilustrasi tiap entri Ensiklopedia. */
 export const ENTRY_SPRITE: Record<EnemyKind | BossKind, string> = { ...SPRITES, ...BOSS_SHEETS };
@@ -69,13 +89,13 @@ export const NINE_SLICE = {
 
 /** Semua sheet format Aseprite yang dimuat saat Preload. */
 export const ALL_SHEETS: readonly string[] = [
-  ...Object.values(SPRITES),
+  ...new Set(Object.values(SPRITES)),
   ...new Set(Object.values(CHARACTER_SPRITES).flatMap((c) => [c.body, c.eye])),
   ...Object.values(PROJECTILES),
   ...Object.values(PICKUPS),
   TELEGRAPH,
   VESSEL_ARENA.rbc,
-  ...Object.values(BOSS_SHEETS),
+  ...new Set(Object.values(BOSS_SHEETS)),
 ];
 
 export function loadCoreAssets(load: Phaser.Loader.LoaderPlugin): void {

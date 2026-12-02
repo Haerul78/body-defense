@@ -3,8 +3,16 @@ import { bootGame, clickButton, collectErrors, waitForScene } from './helpers';
 
 /** Phase F batch 3: Ensiklopedia Patogen, entri baru, dan fakta di layar hasil. */
 
-const KINDS = ['bacil', 'coccus', 'influenza', 'sepsis'];
-const NAMES = ['Basil', 'Kokus', 'Virus Influenza', 'Koloni Sepsis'];
+const KINDS = ['bacil', 'coccus', 'influenza', 'sepsis', 'spore', 'splitter', 'influenzaPrime'];
+const NAMES = [
+  'Basil',
+  'Kokus',
+  'Virus Influenza',
+  'Koloni Sepsis',
+  'Spora Jamur',
+  'Virus Pembelah',
+  'Influenza Prime',
+];
 
 const setCodex = (page: Page, ids: string[]) =>
   page.evaluate(async (list) => {
@@ -74,10 +82,10 @@ test('Ensiklopedia: entri terkunci tampil "???", yang terbuka menampilkan fakta 
 
   const d = await detail(page);
   expect(d.header).toContain('Basil');
-  expect(d.names).toContain('2/4 entri terbuka');
+  expect(d.names).toContain('2/7 entri terbuka');
   expect(d.facts).toHaveLength(3);
   expect(d.sources).toMatch(/^Sumber: 1 MedlinePlus \(2024\) · 2 CDC \(2025\) · 3 CDC \(2024\)$/);
-  expect(d.names.filter((n) => n === '???')).toHaveLength(2);
+  expect(d.names.filter((n) => n === '???')).toHaveLength(5);
 
   // Panah bawah ke entri terkunci (Kokus): hanya siluet dan petunjuk.
   // Tombol diproses Phaser pada frame berikutnya, jadi hasilnya ditunggu, bukan dibaca seketika.

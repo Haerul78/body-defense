@@ -10,7 +10,30 @@ import { mulberry32 } from '../../src/core/rng.ts';
 import { Raster } from '../lib/raster.ts';
 import { exportSprite, root, type ExportFrame } from '../sprites/export.ts';
 
-const ID = 'tiles_world1_vessel';
+// TILE_THEME=lung membuat varian World 2 (paru-paru) dengan palet merah muda; bawaan: World 1.
+const LUNG = process.env.TILE_THEME === 'lung';
+const ID = LUNG ? 'tiles_world2_lung' : 'tiles_world1_vessel';
+
+/** Tukar warna pembuluh darah -> jaringan paru-paru (semua warna tetap dari Resurrect 64). */
+const LUNG_SWAP: Record<string, string> = {
+  '3e3546': '484a77', // bintik lantai (lantai tetap gelap agar aktor terbaca, T8)
+  '6e2727': 'a24b6f', // dinding gelap
+  '7a3045': 'cf657f', // inti sel dinding
+  ae2334: 'cf657f', // dinding tengah
+  b33831: 'ed8099', // dinding terang
+};
+
+function recolor(src: Raster): Raster {
+  if (!LUNG) return src;
+  const out = new Raster(src.width, src.height);
+  for (let y = 0; y < src.height; y++) {
+    for (let x = 0; x < src.width; x++) {
+      const h = src.hex(x, y);
+      if (h !== null) out.set(x, y, LUNG_SWAP[h] ?? h);
+    }
+  }
+  return out;
+}
 const T = 16;
 /** Peta 40x23 (640x368; 8 px terbawah berada di luar layar 360). */
 const COLS = 40;
@@ -173,7 +196,7 @@ function main(): void {
   mkdirSync(join(dir, 'export'), { recursive: true });
   mkdirSync(join(dir, 'preview'), { recursive: true });
 
-  const tiles = TILE_ORDER.map(tileFor);
+  const tiles = TILE_ORDER.map(tileFor).map(recolor);
   const sheet = new Raster(T * 4, T * 4);
   tiles.forEach((t, i) => sheet.blit(t, (i % 4) * T, Math.floor(i / 4) * T));
   writeFileSync(join(dir, 'export', `${ID}.png`), sheet.toPng());
@@ -240,7 +263,7 @@ function main(): void {
   writeFileSync(join(dir, 'preview', 'seam-test.png'), seam.toPng());
   console.log(`OK ${ID}: ${TILE_ORDER.length} tile ${T}x${T}, peta ${COLS}x${ROWS}, 3 layer`);
 
-  redBloodCell();
+  if (!LUNG) redBloodCell();
 }
 
 /** Sel darah merah (cakram bikonkaf) berguling pelan — hiasan latar, sengaja redup. */

@@ -1,3 +1,4 @@
+import type { BossAttack, EnemyKind } from './data/schema';
 /**
  * Daftar bunyi & aturan pencampurannya — logika murni (tanpa Phaser).
  * Semua file disetarakan ke -16 LUFS (QA1/QA2); keras-pelannya di dalam game diatur di sini.
@@ -67,3 +68,20 @@ export function panFor(x: number, width: number): number {
   const centered = (x / width) * 2 - 1;
   return Math.max(-1, Math.min(1, centered)) * 0.6;
 }
+
+/** Bunyi mati tiap musuh; musuh World 2 meminjam bunyi yang ada (belum ada bunyi khusus). */
+export const ENEMY_DIE_SFX: Record<EnemyKind, SfxKey> = {
+  bacil: 'sfx_die_bacil',
+  coccus: 'sfx_die_coccus',
+  influenza: 'sfx_die_influenza',
+  spore: 'sfx_die_influenza',
+  splitter: 'sfx_die_bacil',
+};
+
+/** Bunyi peringatan serangan boss; pola spiral memakai bunyi cincin. */
+export const BOSS_TELE_SFX: Record<BossAttack, SfxKey> = {
+  ring: 'sfx_boss_tele_ring',
+  dash: 'sfx_boss_tele_dash',
+  summon: 'sfx_boss_tele_summon',
+  spiral: 'sfx_boss_tele_ring',
+};

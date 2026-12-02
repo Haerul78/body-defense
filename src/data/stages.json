@@ -289,5 +289,412 @@
       "surgeMs": 4000
     },
     "boss": "sepsis"
+  },
+  "2-1": {
+    "seed": 2101,
+    "ranks": {
+      "S": 34600,
+      "A": 24400,
+      "B": 14300
+    },
+    "waveBreakMs": 2000,
+    "advanceWhenRemainingFraction": 0.1,
+    "mucus": [
+      {
+        "x": 160,
+        "y": 110,
+        "r": 44
+      },
+      {
+        "x": 470,
+        "y": 240,
+        "r": 52
+      },
+      {
+        "x": 330,
+        "y": 300,
+        "r": 36
+      }
+    ],
+    "waves": [
+      {
+        "maxDurationMs": 45000,
+        "spawns": [
+          {
+            "enemy": "bacil",
+            "count": 8,
+            "intervalMs": 700,
+            "delayMs": 0
+          },
+          {
+            "enemy": "coccus",
+            "count": 8,
+            "intervalMs": 300,
+            "delayMs": 2000
+          }
+        ]
+      },
+      {
+        "maxDurationMs": 50000,
+        "spawns": [
+          {
+            "enemy": "splitter",
+            "count": 4,
+            "intervalMs": 1200,
+            "delayMs": 0
+          },
+          {
+            "enemy": "coccus",
+            "count": 10,
+            "intervalMs": 260,
+            "delayMs": 2000
+          }
+        ]
+      },
+      {
+        "maxDurationMs": 55000,
+        "spawns": [
+          {
+            "enemy": "bacil",
+            "count": 10,
+            "intervalMs": 500,
+            "delayMs": 0
+          },
+          {
+            "enemy": "splitter",
+            "count": 5,
+            "intervalMs": 1000,
+            "delayMs": 1500
+          },
+          {
+            "enemy": "influenza",
+            "count": 3,
+            "intervalMs": 1800,
+            "delayMs": 1000
+          }
+        ]
+      },
+      {
+        "maxDurationMs": 65000,
+        "spawns": [
+          {
+            "enemy": "splitter",
+            "count": 8,
+            "intervalMs": 800,
+            "delayMs": 0
+          },
+          {
+            "enemy": "coccus",
+            "count": 16,
+            "intervalMs": 240,
+            "delayMs": 1500
+          },
+          {
+            "enemy": "influenza",
+            "count": 4,
+            "intervalMs": 1800,
+            "delayMs": 1000
+          }
+        ]
+      }
+    ]
+  },
+  "2-2": {
+    "seed": 2102,
+    "ranks": {
+      "S": 49300,
+      "A": 34800,
+      "B": 20300
+    },
+    "waveBreakMs": 2000,
+    "advanceWhenRemainingFraction": 0.1,
+    "breath": {
+      "calmMs": 6000,
+      "warningMs": 1200,
+      "inhaleMs": 3000,
+      "exhaleMs": 3000,
+      "rampMs": 700,
+      "strength": 50,
+      "enemyFactor": 0.7,
+      "pickupFactor": 0.8
+    },
+    "mucus": [
+      {
+        "x": 130,
+        "y": 250,
+        "r": 48
+      },
+      {
+        "x": 500,
+        "y": 110,
+        "r": 50
+      },
+      {
+        "x": 320,
+        "y": 200,
+        "r": 34
+      },
+      {
+        "x": 560,
+        "y": 290,
+        "r": 38
+      }
+    ],
+    "waves": [
+      {
+        "maxDurationMs": 50000,
+        "spawns": [
+          {
+            "enemy": "bacil",
+            "count": 8,
+            "intervalMs": 700,
+            "delayMs": 0
+          },
+          {
+            "enemy": "spore",
+            "count": 2,
+            "intervalMs": 2500,
+            "delayMs": 800
+          },
+          {
+            "enemy": "coccus",
+            "count": 10,
+            "intervalMs": 280,
+            "delayMs": 2000
+          }
+        ]
+      },
+      {
+        "maxDurationMs": 55000,
+        "spawns": [
+          {
+            "enemy": "splitter",
+            "count": 6,
+            "intervalMs": 1000,
+            "delayMs": 0
+          },
+          {
+            "enemy": "spore",
+            "count": 3,
+            "intervalMs": 2000,
+            "delayMs": 1000
+          },
+          {
+            "enemy": "coccus",
+            "count": 12,
+            "intervalMs": 250,
+            "delayMs": 2200
+          }
+        ]
+      },
+      {
+        "maxDurationMs": 60000,
+        "spawns": [
+          {
+            "enemy": "bacil",
+            "count": 12,
+            "intervalMs": 500,
+            "delayMs": 0
+          },
+          {
+            "enemy": "splitter",
+            "count": 6,
+            "intervalMs": 900,
+            "delayMs": 1200
+          },
+          {
+            "enemy": "influenza",
+            "count": 4,
+            "intervalMs": 1700,
+            "delayMs": 1000
+          },
+          {
+            "enemy": "spore",
+            "count": 3,
+            "intervalMs": 1800,
+            "delayMs": 1500
+          }
+        ]
+      },
+      {
+        "maxDurationMs": 70000,
+        "spawns": [
+          {
+            "enemy": "splitter",
+            "count": 10,
+            "intervalMs": 700,
+            "delayMs": 0
+          },
+          {
+            "enemy": "coccus",
+            "count": 18,
+            "intervalMs": 220,
+            "delayMs": 1500
+          },
+          {
+            "enemy": "spore",
+            "count": 4,
+            "intervalMs": 1500,
+            "delayMs": 800
+          },
+          {
+            "enemy": "influenza",
+            "count": 5,
+            "intervalMs": 1600,
+            "delayMs": 1200
+          }
+        ]
+      }
+    ]
+  },
+  "2-3": {
+    "seed": 2103,
+    "ranks": {
+      "S": 78500,
+      "A": 55400,
+      "B": 32300
+    },
+    "waveBreakMs": 2000,
+    "advanceWhenRemainingFraction": 0.1,
+    "boss": "influenzaPrime",
+    "breath": {
+      "calmMs": 7000,
+      "warningMs": 1200,
+      "inhaleMs": 2500,
+      "exhaleMs": 2500,
+      "rampMs": 700,
+      "strength": 55,
+      "enemyFactor": 0.7,
+      "pickupFactor": 0.8
+    },
+    "mucus": [
+      {
+        "x": 150,
+        "y": 120,
+        "r": 46
+      },
+      {
+        "x": 490,
+        "y": 260,
+        "r": 50
+      },
+      {
+        "x": 320,
+        "y": 310,
+        "r": 34
+      }
+    ],
+    "waves": [
+      {
+        "maxDurationMs": 50000,
+        "spawns": [
+          {
+            "enemy": "bacil",
+            "count": 10,
+            "intervalMs": 600,
+            "delayMs": 0
+          },
+          {
+            "enemy": "splitter",
+            "count": 6,
+            "intervalMs": 1000,
+            "delayMs": 1500
+          },
+          {
+            "enemy": "spore",
+            "count": 2,
+            "intervalMs": 2200,
+            "delayMs": 800
+          }
+        ]
+      },
+      {
+        "maxDurationMs": 60000,
+        "spawns": [
+          {
+            "enemy": "splitter",
+            "count": 8,
+            "intervalMs": 800,
+            "delayMs": 0
+          },
+          {
+            "enemy": "coccus",
+            "count": 14,
+            "intervalMs": 260,
+            "delayMs": 1500
+          },
+          {
+            "enemy": "spore",
+            "count": 3,
+            "intervalMs": 1800,
+            "delayMs": 1000
+          },
+          {
+            "enemy": "influenza",
+            "count": 4,
+            "intervalMs": 1700,
+            "delayMs": 1500
+          }
+        ]
+      },
+      {
+        "maxDurationMs": 65000,
+        "spawns": [
+          {
+            "enemy": "bacil",
+            "count": 14,
+            "intervalMs": 450,
+            "delayMs": 0
+          },
+          {
+            "enemy": "splitter",
+            "count": 8,
+            "intervalMs": 800,
+            "delayMs": 1200
+          },
+          {
+            "enemy": "influenza",
+            "count": 6,
+            "intervalMs": 1500,
+            "delayMs": 1000
+          },
+          {
+            "enemy": "spore",
+            "count": 4,
+            "intervalMs": 1500,
+            "delayMs": 1200
+          }
+        ]
+      },
+      {
+        "maxDurationMs": 75000,
+        "spawns": [
+          {
+            "enemy": "splitter",
+            "count": 12,
+            "intervalMs": 600,
+            "delayMs": 0
+          },
+          {
+            "enemy": "coccus",
+            "count": 22,
+            "intervalMs": 200,
+            "delayMs": 1500
+          },
+          {
+            "enemy": "influenza",
+            "count": 7,
+            "intervalMs": 1400,
+            "delayMs": 1000
+          },
+          {
+            "enemy": "spore",
+            "count": 4,
+            "intervalMs": 1400,
+            "delayMs": 800
+          }
+        ]
+      }
+    ]
   }
 }

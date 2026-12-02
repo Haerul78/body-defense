@@ -11,10 +11,10 @@ import { DataError, validateCharacters } from '../../src/core/data/schema';
 const chars = validateCharacters(charactersRaw);
 
 describe('data kemampuan', () => {
-  it('Neutrofil punya NET Trap, Makrofag Fagositosis, Sel T belum punya', () => {
+  it('Neutrofil punya NET Trap, Makrofag Fagositosis, Sel T Perforin', () => {
     expect(chars.neutrophil.ability?.id).toBe('net');
     expect(chars.macrophage.ability?.id).toBe('phagocytosis');
-    expect(chars.tcell.ability).toBeNull();
+    expect(chars.tcell.ability?.id).toBe('perforin');
   });
 
   it('menolak data kemampuan yang rusak', () => {

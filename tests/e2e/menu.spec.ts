@@ -182,7 +182,7 @@ test('Ensiklopedia: fokus daftar = entri di panel, dan "Kembali" bisa dicapai de
   await page.evaluate(() => window.__BD__!.goto('Codex'));
   await waitForScene(page, 'Codex');
   await waitFocus(page, 'Codex', 'btn:???');
-  for (let i = 0; i < 4; i++) await page.keyboard.press('ArrowDown');
+  for (let i = 0; i < 7; i++) await page.keyboard.press('ArrowDown'); // 7 entri, lalu Kembali
   await waitFocus(page, 'Codex', 'btn:Kembali');
   await page.waitForTimeout(300);
   await page.keyboard.press('Enter');

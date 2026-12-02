@@ -1,5 +1,5 @@
 import * as Phaser from 'phaser';
-import { FACES_MOVEMENT, SPRITES } from '../assets/manifest';
+import { ENEMY_STANDIN_TINT, FACES_MOVEMENT, SPRITES } from '../assets/manifest';
 import { HitFlashGate } from '../core/blink';
 import type { EnemyDef, EnemyKind } from '../core/data/schema';
 import { animKey } from '../managers/AnimationRegistry';
@@ -31,12 +31,14 @@ export class Enemy extends Phaser.Physics.Arcade.Sprite {
   private nextShotAt = 0;
   private phase = 0;
   private slowUntil = 0;
+  private bornAt = 0;
   private slowFactor = 1;
   private slowTinted = false;
 
   spawn(kind: EnemyKind, def: EnemyDef, x: number, y: number, now: number, phase: number): this {
     this.kind = kind;
     this.def = def;
+    this.bornAt = now;
     this.hp = def.hp;
     this.phase = phase;
     const tex = SPRITES[kind];
@@ -47,7 +49,7 @@ export class Enemy extends Phaser.Physics.Arcade.Sprite {
     body.setCircle(def.radius, this.width / 2 - def.radius, this.height / 2 - def.radius);
     body.setAllowGravity(false);
     body.setCollideWorldBounds(true);
-    this.clearTint();
+    this.resetTint();
     this.flashUntil = 0;
     this.slowUntil = 0;
     this.slowFactor = 1;
@@ -61,6 +63,13 @@ export class Enemy extends Phaser.Physics.Arcade.Sprite {
     this.nextShotAt =
       now + (def.ranged ? def.ranged.fireIntervalMs * (0.5 + phase / (Math.PI * 4)) : 0);
     return this;
+  }
+
+  /** Warna dasar: warna pengganti (bila belum ada sprite sendiri) atau tanpa warna. */
+  private resetTint(): void {
+    const standIn = ENEMY_STANDIN_TINT[this.kind];
+    if (standIn === undefined) this.clearTint();
+    else this.setTint(standIn).setTintMode(Phaser.TintModes.MULTIPLY);
   }
 
   /** Mengurangi HP; true bila musuh mati karena serangan ini. */
@@ -80,6 +89,11 @@ export class Enemy extends Phaser.Physics.Arcade.Sprite {
     this.slowUntil = Math.max(this.slowUntil, now + durationMs);
   }
 
+  /** Sisa umur (ms) bila musuh ini punya umur terbatas; null bila hidup tanpa batas. */
+  lifeLeftMs(now: number): number | null {
+    return this.def.lifetimeMs === undefined ? null : this.bornAt + this.def.lifetimeMs - now;
+  }
+
   isSlowed(now: number): boolean {
     return now < this.slowUntil;
   }
@@ -89,17 +103,17 @@ export class Enemy extends Phaser.Physics.Arcade.Sprite {
     // Warna biru selama diperlambat; kilat kena-tembak (di bawah) boleh menimpanya sebentar.
     if (ctx.now < this.slowUntil) {
       if (!this.slowTinted && !this.flashUntil) {
-        this.setTint(SLOW_TINT);
+        this.setTint(SLOW_TINT).setTintMode(Phaser.TintModes.MULTIPLY);
         this.slowTinted = true;
       }
     } else if (this.slowTinted) {
       this.slowTinted = false;
-      if (!this.flashUntil) this.clearTint();
+      if (!this.flashUntil) this.resetTint();
     }
     if (this.flashUntil && ctx.now >= this.flashUntil) {
       this.flashUntil = 0;
-      this.clearTint();
-      if (this.slowTinted) this.setTint(SLOW_TINT);
+      this.resetTint();
+      if (this.slowTinted) this.setTint(SLOW_TINT).setTintMode(Phaser.TintModes.MULTIPLY);
     }
     const dx = ctx.playerX - this.x;
     const dy = ctx.playerY - this.y;
@@ -116,6 +130,16 @@ export class Enemy extends Phaser.Physics.Arcade.Sprite {
         const c = Math.cos(a);
         const s = Math.sin(a);
         [ux, uy] = [ux * c - uy * s, ux * s + uy * c];
+        break;
+      }
+      case 'turret': {
+        // Diam di tempat dan menembak lurus ke pemain.
+        ux = 0;
+        uy = 0;
+        if (ctx.now >= this.nextShotAt) {
+          this.nextShotAt = ctx.now + this.def.ranged!.fireIntervalMs;
+          ctx.shoot(this, dx / dist, dy / dist);
+        }
         break;
       }
       case 'ranged': {

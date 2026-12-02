@@ -191,14 +191,12 @@ test('hati penuh: pemulihan Fagositosis tidak melebihi hati maksimum', async ({ 
   expect((await state(page)).hp).toBe(4);
 });
 
-test('Q tidak berbuat apa-apa untuk sel tanpa kemampuan (id asing jatuh ke Neutrofil, bukan crash)', async ({
-  page,
-}) => {
+test('sel dengan id asing jatuh ke Neutrofil (NET Trap), Q tidak crash', async ({ page }) => {
   const errors = collectErrors(page);
   await bootGame(page);
-  await start(page, 'tcell');
+  await start(page, 'hantu');
   await press(page);
   await waitGameMs(page, 100);
-  expect((await state(page)).abilityId).toBe('net'); // tcell belum tersedia -> Neutrofil
+  expect((await state(page)).abilityId).toBe('net');
   expect(errors).toEqual([]);
 });

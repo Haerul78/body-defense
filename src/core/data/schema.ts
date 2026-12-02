@@ -4,7 +4,7 @@
  */
 import type { Rank } from '../save/SaveData';
 
-export const ENEMY_KINDS = ['bacil', 'coccus', 'influenza'] as const;
+export const ENEMY_KINDS = ['bacil', 'coccus', 'influenza', 'spore', 'splitter'] as const;
 export type EnemyKind = (typeof ENEMY_KINDS)[number];
 
 export const PICKUP_KINDS = ['sayur', 'barbel', 'vitaminC', 'antibody', 'fever'] as const;
@@ -25,7 +25,8 @@ export interface PowerUpsData {
   fever: { radius: number; damage: number; tickMs: number };
 }
 
-export type EnemyBehavior = 'chase' | 'swarm' | 'ranged';
+/** `turret` = diam di tempat dan menembak (spora jamur); memakai `ranged` untuk pola tembaknya. */
+export type EnemyBehavior = 'chase' | 'swarm' | 'ranged' | 'turret';
 
 export interface DropEntry {
   item: PickupKind;
@@ -50,6 +51,10 @@ export interface EnemyDef {
   contactDamage: number;
   drops: DropEntry[];
   ranged?: RangedDef;
+  /** Layu sendiri setelah sekian ms (tanpa skor/drop); mencegah turret menahan wave tanpa akhir. */
+  lifetimeMs?: number;
+  /** Saat mati, musuh ini membelah menjadi beberapa musuh lain (virus pembelah). */
+  splitInto?: { kind: EnemyKind; count: number };
 }
 
 /** Entri Ensiklopedia: satu per jenis musuh dan boss. */
@@ -147,6 +152,8 @@ export interface MetaData {
 }
 
 export interface GameplayData {
+  /** Lendir paru-paru: pengali kecepatan di dalam genangan. */
+  mucus: { playerFactor: number; enemyFactor: number };
   meta: MetaData;
   powerups: PowerUpsData;
   player: {
@@ -173,10 +180,10 @@ export interface GameplayData {
   upgrades: UpgradesData;
 }
 
-export const BOSS_KINDS = ['sepsis'] as const;
+export const BOSS_KINDS = ['sepsis', 'influenzaPrime'] as const;
 export type BossKind = (typeof BOSS_KINDS)[number];
 
-export const BOSS_ATTACKS = ['ring', 'dash', 'summon'] as const;
+export const BOSS_ATTACKS = ['ring', 'dash', 'summon', 'spiral'] as const;
 export type BossAttack = (typeof BOSS_ATTACKS)[number];
 
 /** Telegraf minimum sebelum serangan boss (GDD §3.7). */
@@ -226,6 +233,26 @@ export interface WaveDef {
   spawns: SpawnGroup[];
 }
 
+/** Napas paru-paru (GDD §3.8): menarik ke tengah (tarik napas) lalu mendorong keluar (embus). */
+export interface BreathDef {
+  calmMs: number;
+  warningMs: number;
+  inhaleMs: number;
+  exhaleMs: number;
+  rampMs: number;
+  /** Kecepatan dorong radial dasar (px/detik). */
+  strength: number;
+  enemyFactor: number;
+  pickupFactor: number;
+}
+
+/** Genangan lendir yang memperlambat (koordinat arena logis 640x360). */
+export interface MucusPatch {
+  x: number;
+  y: number;
+  r: number;
+}
+
 export interface StageDef {
   seed: number;
   ranks: Record<Exclude<Rank, 'C'>, number>;
@@ -235,6 +262,8 @@ export interface StageDef {
   /** Boss yang muncul setelah wave terakhir. */
   boss?: BossKind;
   current?: CurrentDef;
+  breath?: BreathDef;
+  mucus?: MucusPatch[];
 }
 
 export type StagesData = Record<string, StageDef>;
@@ -253,6 +282,17 @@ export type AbilityDef =
       /** Pengali kecepatan musuh yang terkena (0..1). */
       slowFactor: number;
       durationMs: number;
+    }
+  | {
+      id: 'perforin';
+      cooldownMs: number;
+      /** Pengali damage tembakan terisi (dari damage senjata). */
+      damageFactor: number;
+      /** Jumlah musuh tambahan yang ditembus. */
+      pierce: number;
+      rangeFactor: number;
+      /** Pengali jari-jari peluru. */
+      radiusFactor: number;
     }
   | {
       id: 'phagocytosis';
@@ -289,6 +329,8 @@ export interface CharacterDef {
     spreadDeg?: number;
     /** Pengali jarak tembak (`weapon.bulletRange`). */
     rangeFactor: number;
+    /** Musuh tambahan yang ditembus tiap granula (di atas upgrade Granula Tembus). */
+    pierce: number;
     damageFactor: number;
   };
 }
@@ -497,7 +539,11 @@ function validatePowerUps(raw: unknown): PowerUpsData {
 
 function validateEnemy(raw: unknown, path: string): EnemyDef {
   const o = obj(raw, path);
-  const behavior = oneOf(o.behavior, ['chase', 'swarm', 'ranged'] as const, `${path}.behavior`);
+  const behavior = oneOf(
+    o.behavior,
+    ['chase', 'swarm', 'ranged', 'turret'] as const,
+    `${path}.behavior`,
+  );
   const drops = arr(o.drops, `${path}.drops`).map((d, i) => {
     const dd = obj(d, `${path}.drops[${i}]`);
     return {
@@ -516,7 +562,7 @@ function validateEnemy(raw: unknown, path: string): EnemyDef {
     contactDamage: num(o.contactDamage, `${path}.contactDamage`, { min: 0, int: true }),
     drops,
   };
-  if (behavior === 'ranged') {
+  if (behavior === 'ranged' || behavior === 'turret') {
     const r = obj(o.ranged, `${path}.ranged`);
     def.ranged = {
       preferredDistance: num(r.preferredDistance, `${path}.ranged.preferredDistance`, pos),
@@ -525,6 +571,16 @@ function validateEnemy(raw: unknown, path: string): EnemyDef {
       bulletRadius: num(r.bulletRadius, `${path}.ranged.bulletRadius`, pos),
       bulletDamage: num(r.bulletDamage, `${path}.ranged.bulletDamage`, { min: 1, int: true }),
       bulletLifetimeMs: num(r.bulletLifetimeMs, `${path}.ranged.bulletLifetimeMs`, pos),
+    };
+  }
+  if (o.lifetimeMs !== undefined) {
+    def.lifetimeMs = num(o.lifetimeMs, `${path}.lifetimeMs`, { min: 3000 });
+  }
+  if (o.splitInto !== undefined) {
+    const sp = obj(o.splitInto, `${path}.splitInto`);
+    def.splitInto = {
+      kind: oneOf(sp.kind, ENEMY_KINDS, `${path}.splitInto.kind`),
+      count: num(sp.count, `${path}.splitInto.count`, { min: 2, max: 4, int: true }),
     };
   }
   return def;
@@ -599,6 +655,33 @@ function validateBoss(raw: unknown, path: string): BossDef {
   };
 }
 
+function validateBreath(raw: unknown, path: string): BreathDef {
+  const o = obj(raw, path);
+  const inhaleMs = num(o.inhaleMs, `${path}.inhaleMs`, pos);
+  const exhaleMs = num(o.exhaleMs, `${path}.exhaleMs`, pos);
+  return {
+    calmMs: num(o.calmMs, `${path}.calmMs`, pos),
+    warningMs: num(o.warningMs, `${path}.warningMs`, { min: MIN_TELEGRAPH_MS }),
+    inhaleMs,
+    exhaleMs,
+    rampMs: num(o.rampMs, `${path}.rampMs`, { min: 1, max: Math.min(inhaleMs, exhaleMs) / 2 }),
+    strength: num(o.strength, `${path}.strength`, pos),
+    enemyFactor: num(o.enemyFactor, `${path}.enemyFactor`, { min: 0, max: 2 }),
+    pickupFactor: num(o.pickupFactor, `${path}.pickupFactor`, { min: 0, max: 2 }),
+  };
+}
+
+function validateMucus(raw: unknown, path: string): MucusPatch[] {
+  return arr(raw, path).map((v, i) => {
+    const m = obj(v, `${path}[${i}]`);
+    return {
+      x: num(m.x, `${path}[${i}].x`, { min: 0, max: 640 }),
+      y: num(m.y, `${path}[${i}].y`, { min: 0, max: 360 }),
+      r: num(m.r, `${path}[${i}].r`, { min: 8, max: 120 }),
+    };
+  });
+}
+
 function validateCurrent(raw: unknown, path: string): CurrentDef {
   const o = obj(raw, path);
   const direction = num(o.direction, `${path}.direction`);
@@ -643,6 +726,16 @@ export function validateGameplay(raw: unknown): GameplayData {
     bosses,
     upgrades,
     meta: validateMeta(o.meta, upgrades),
+    mucus: {
+      playerFactor: num(obj(o.mucus, 'mucus').playerFactor, 'mucus.playerFactor', {
+        min: 0.1,
+        max: 1,
+      }),
+      enemyFactor: num(obj(o.mucus, 'mucus').enemyFactor, 'mucus.enemyFactor', {
+        min: 0.1,
+        max: 1,
+      }),
+    },
     powerups: validatePowerUps(o.powerups),
     player: {
       speed: num(p.speed, 'player.speed', pos),
@@ -695,7 +788,7 @@ export function validateGameplay(raw: unknown): GameplayData {
 function validateAbility(raw: unknown, path: string): AbilityDef | null {
   if (raw === null) return null;
   const a = obj(raw, path);
-  const id = oneOf(a.id, ['net', 'phagocytosis'] as const, `${path}.id`);
+  const id = oneOf(a.id, ['net', 'phagocytosis', 'perforin'] as const, `${path}.id`);
   const cooldownMs = num(a.cooldownMs, `${path}.cooldownMs`, { min: 1000 });
   if (id === 'net') {
     return {
@@ -704,6 +797,16 @@ function validateAbility(raw: unknown, path: string): AbilityDef | null {
       radius: num(a.radius, `${path}.radius`, { min: 10, max: 200 }),
       slowFactor: num(a.slowFactor, `${path}.slowFactor`, { min: 0.05, max: 0.95 }),
       durationMs: num(a.durationMs, `${path}.durationMs`, { min: 500, max: 10_000 }),
+    };
+  }
+  if (id === 'perforin') {
+    return {
+      id,
+      cooldownMs,
+      damageFactor: num(a.damageFactor, `${path}.damageFactor`, { min: 1, max: 10 }),
+      pierce: num(a.pierce, `${path}.pierce`, { min: 1, max: 20, int: true }),
+      rangeFactor: num(a.rangeFactor, `${path}.rangeFactor`, { min: 1, max: 3 }),
+      radiusFactor: num(a.radiusFactor, `${path}.radiusFactor`, { min: 1, max: 5 }),
     };
   }
   return {
@@ -746,6 +849,7 @@ export function validateCharacters(raw: unknown): CharactersData {
           ? { spreadDeg: num(w.spreadDeg, `${path}.weapon.spreadDeg`, { min: 1, max: 60 }) }
           : {}),
         rangeFactor: num(w.rangeFactor, `${path}.weapon.rangeFactor`, { min: 0.3, max: 2 }),
+        pierce: num(w.pierce, `${path}.weapon.pierce`, { min: 0, max: 5, int: true }),
         damageFactor: num(w.damageFactor, `${path}.weapon.damageFactor`, { min: 0.5, max: 3 }),
       },
     };
@@ -808,6 +912,8 @@ export function validateStages(raw: unknown): StagesData {
       ...(s.current !== undefined
         ? { current: validateCurrent(s.current, `${path}.current`) }
         : {}),
+      ...(s.breath !== undefined ? { breath: validateBreath(s.breath, `${path}.breath`) } : {}),
+      ...(s.mucus !== undefined ? { mucus: validateMucus(s.mucus, `${path}.mucus`) } : {}),
     };
   }
   return out;

@@ -96,6 +96,63 @@
         "bulletDamage": 1,
         "bulletLifetimeMs": 3500
       }
+    },
+    "spore": {
+      "behavior": "turret",
+      "hp": 4,
+      "speed": 0,
+      "radius": 9,
+      "score": 150,
+      "contactDamage": 1,
+      "drops": [
+        {
+          "item": "sayur",
+          "chance": 0.15
+        },
+        {
+          "item": "barbel",
+          "chance": 0.1
+        },
+        {
+          "item": "antibody",
+          "chance": 0.05
+        }
+      ],
+      "ranged": {
+        "preferredDistance": 1,
+        "fireIntervalMs": 2600,
+        "bulletSpeed": 75,
+        "bulletRadius": 3,
+        "bulletDamage": 1,
+        "bulletLifetimeMs": 4500
+      },
+      "lifetimeMs": 28000
+    },
+    "splitter": {
+      "behavior": "chase",
+      "hp": 3,
+      "speed": 40,
+      "radius": 8,
+      "score": 180,
+      "contactDamage": 1,
+      "drops": [
+        {
+          "item": "sayur",
+          "chance": 0.06
+        },
+        {
+          "item": "vitaminC",
+          "chance": 0.05
+        },
+        {
+          "item": "fever",
+          "chance": 0.04
+        }
+      ],
+      "splitInto": {
+        "kind": "coccus",
+        "count": 2
+      }
     }
   },
   "pickups": {
@@ -361,6 +418,140 @@
           ]
         }
       ]
+    },
+    "influenzaPrime": {
+      "hp": 160,
+      "radius": 32,
+      "score": 6000,
+      "contactDamage": 1,
+      "introMs": 1600,
+      "transitionMs": 1400,
+      "phaseThresholds": [0.66, 0.33],
+      "dashSpeed": 250,
+      "bullet": {
+        "speed": 95,
+        "radius": 3,
+        "damage": 1,
+        "lifetimeMs": 5000
+      },
+      "summon": {
+        "enemy": "splitter",
+        "maxAlive": 6
+      },
+      "phases": [
+        {
+          "speed": 32,
+          "steps": [
+            {
+              "type": "chase",
+              "ms": 2400
+            },
+            {
+              "type": "telegraph",
+              "attack": "spiral",
+              "ms": 700
+            },
+            {
+              "type": "attack",
+              "attack": "spiral",
+              "count": 18,
+              "ms": 1200
+            },
+            {
+              "type": "rest",
+              "ms": 1400
+            }
+          ]
+        },
+        {
+          "speed": 36,
+          "steps": [
+            {
+              "type": "chase",
+              "ms": 1800
+            },
+            {
+              "type": "telegraph",
+              "attack": "summon",
+              "ms": 800
+            },
+            {
+              "type": "attack",
+              "attack": "summon",
+              "count": 2,
+              "ms": 300
+            },
+            {
+              "type": "chase",
+              "ms": 1600
+            },
+            {
+              "type": "telegraph",
+              "attack": "spiral",
+              "ms": 700
+            },
+            {
+              "type": "attack",
+              "attack": "spiral",
+              "count": 24,
+              "ms": 1400
+            },
+            {
+              "type": "rest",
+              "ms": 1300
+            }
+          ]
+        },
+        {
+          "speed": 42,
+          "steps": [
+            {
+              "type": "telegraph",
+              "attack": "dash",
+              "ms": 700
+            },
+            {
+              "type": "attack",
+              "attack": "dash",
+              "ms": 550
+            },
+            {
+              "type": "rest",
+              "ms": 400
+            },
+            {
+              "type": "telegraph",
+              "attack": "spiral",
+              "ms": 600
+            },
+            {
+              "type": "attack",
+              "attack": "spiral",
+              "count": 30,
+              "ms": 1600
+            },
+            {
+              "type": "telegraph",
+              "attack": "ring",
+              "ms": 600
+            },
+            {
+              "type": "attack",
+              "attack": "ring",
+              "count": 14,
+              "ms": 300
+            },
+            {
+              "type": "rest",
+              "ms": 1500
+            }
+          ]
+        }
+      ]
     }
+  },
+  "mucus": {
+    "playerFactor": 0.55,
+    "enemyFactor": 0.7
   }
 }
