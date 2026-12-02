@@ -34,6 +34,10 @@
         {
           "item": "barbel",
           "chance": 0.04
+        },
+        {
+          "item": "vitaminC",
+          "chance": 0.04
         }
       ]
     },
@@ -48,6 +52,10 @@
         {
           "item": "sayur",
           "chance": 0.03
+        },
+        {
+          "item": "fever",
+          "chance": 0.02
         }
       ]
     },
@@ -66,6 +74,18 @@
         {
           "item": "barbel",
           "chance": 0.1
+        },
+        {
+          "item": "antibody",
+          "chance": 0.06
+        },
+        {
+          "item": "vitaminC",
+          "chance": 0.04
+        },
+        {
+          "item": "fever",
+          "chance": 0.04
         }
       ],
       "ranged": {
@@ -141,6 +161,21 @@
         "baseCost": 40
       }
     ]
+  },
+  "powerups": {
+    "durationMs": 8000,
+    "vitaminC": {
+      "fireRateFactor": 1.5
+    },
+    "antibody": {
+      "turnRateDegPerSec": 240,
+      "seekRange": 140
+    },
+    "fever": {
+      "radius": 46,
+      "damage": 1,
+      "tickMs": 450
+    }
   },
   "upgrades": {
     "choices": 3,

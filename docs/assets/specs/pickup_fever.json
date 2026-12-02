@@ -1,0 +1,36 @@
+{
+  "id": "pickup_fever",
+  "category": "pickup",
+  "frameSize": 14,
+  "hitboxRadius": 6,
+  "outline": "2e222f",
+  "maxColors": 8,
+  "budgetKB": 3,
+  "palette": [
+    "2e222f",
+    "e83b3b",
+    "f9c22b",
+    "ffffff"
+  ],
+  "animations": [
+    {
+      "tag": "idle",
+      "frames": 4,
+      "durationsMs": [
+        150,
+        150,
+        150,
+        150
+      ],
+      "loop": true
+    }
+  ],
+  "notes": "Demam (aura melukai musuh, 8 dtk): nyala api merah-kuning, bob 1 px + kilau.",
+  "source": "art-source/sprites/pickup_fever/export/pickup_fever.png",
+  "pivot": "center",
+  "directions": 1,
+  "skip": [
+    "Q12"
+  ],
+  "skipReason": "Hitbox ambil sengaja lebih besar dari gambar; acceptance pickup di addendum A.4 (Q1,Q2,Q5,Q14,Q15 + loop) tidak mencakup Q12."
+}

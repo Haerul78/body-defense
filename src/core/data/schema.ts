@@ -7,8 +7,23 @@ import type { Rank } from '../save/SaveData';
 export const ENEMY_KINDS = ['bacil', 'coccus', 'influenza'] as const;
 export type EnemyKind = (typeof ENEMY_KINDS)[number];
 
-export const PICKUP_KINDS = ['sayur', 'barbel'] as const;
+export const PICKUP_KINDS = ['sayur', 'barbel', 'vitaminC', 'antibody', 'fever'] as const;
 export type PickupKind = (typeof PICKUP_KINDS)[number];
+
+/** Power-up sementara (GDD §3.10); sayur dan barbel efeknya langsung dan tetap. */
+export const POWERUP_KINDS = ['vitaminC', 'antibody', 'fever'] as const;
+export type PowerUpKind = (typeof POWERUP_KINDS)[number];
+
+export interface PowerUpsData {
+  /** Lama tiap power-up aktif; mengambil yang sama lagi menyegarkan, tidak menumpuk. */
+  durationMs: number;
+  /** Vitamin C: laju tembak dikali faktor ini. */
+  vitaminC: { fireRateFactor: number };
+  /** Antibodi: peluru pemain membelok ke musuh terdekat dalam jangkauan. */
+  antibody: { turnRateDegPerSec: number; seekRange: number };
+  /** Demam: aura di sekitar pemain melukai musuh tiap `tickMs`. */
+  fever: { radius: number; damage: number; tickMs: number };
+}
 
 export type EnemyBehavior = 'chase' | 'swarm' | 'ranged';
 
@@ -133,6 +148,7 @@ export interface MetaData {
 
 export interface GameplayData {
   meta: MetaData;
+  powerups: PowerUpsData;
   player: {
     speed: number;
     radius: number;
@@ -398,6 +414,31 @@ function validateMeta(raw: unknown, upgrades: UpgradesData): MetaData {
   };
 }
 
+function validatePowerUps(raw: unknown): PowerUpsData {
+  const o = obj(raw, 'powerups');
+  const vit = obj(o.vitaminC, 'powerups.vitaminC');
+  const ab = obj(o.antibody, 'powerups.antibody');
+  const fv = obj(o.fever, 'powerups.fever');
+  return {
+    durationMs: num(o.durationMs, 'powerups.durationMs', { min: 1000 }),
+    vitaminC: {
+      fireRateFactor: num(vit.fireRateFactor, 'powerups.vitaminC.fireRateFactor', {
+        min: 1,
+        max: 3,
+      }),
+    },
+    antibody: {
+      turnRateDegPerSec: num(ab.turnRateDegPerSec, 'powerups.antibody.turnRateDegPerSec', pos),
+      seekRange: num(ab.seekRange, 'powerups.antibody.seekRange', pos),
+    },
+    fever: {
+      radius: num(fv.radius, 'powerups.fever.radius', pos),
+      damage: num(fv.damage, 'powerups.fever.damage', { min: 1, int: true }),
+      tickMs: num(fv.tickMs, 'powerups.fever.tickMs', { min: 100 }),
+    },
+  };
+}
+
 function validateEnemy(raw: unknown, path: string): EnemyDef {
   const o = obj(raw, path);
   const behavior = oneOf(o.behavior, ['chase', 'swarm', 'ranged'] as const, `${path}.behavior`);
@@ -546,6 +587,7 @@ export function validateGameplay(raw: unknown): GameplayData {
     bosses,
     upgrades,
     meta: validateMeta(o.meta, upgrades),
+    powerups: validatePowerUps(o.powerups),
     player: {
       speed: num(p.speed, 'player.speed', pos),
       radius: num(p.radius, 'player.radius', pos),

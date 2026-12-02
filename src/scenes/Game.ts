@@ -15,6 +15,14 @@ import { pickFact } from '../core/codex';
 import { BossBrain, type BossEvent } from '../core/boss';
 import { currentAt, type CurrentState } from '../core/current';
 import { memoryEarned, metaBonuses, type MetaBonus } from '../core/memory';
+import {
+  auraHits,
+  nearestWithin,
+  PowerUps,
+  PulseClock,
+  steerToward,
+  type Target,
+} from '../core/powerups';
 import { shotAngles, UpgradeState, type PlayerStats } from '../core/upgrades';
 import { GAMEPLAY, STAGES } from '../config/data';
 import {
@@ -27,9 +35,12 @@ import {
 } from '../core/combat';
 import {
   ENEMY_KINDS,
+  PICKUP_KINDS,
+  POWERUP_KINDS,
   UPGRADE_IDS,
   type EnemyKind,
   type PickupKind,
+  type PowerUpKind,
   type StageDef,
   type UpgradeId,
 } from '../core/data/schema';
@@ -98,6 +109,16 @@ export class GameScene extends Phaser.Scene implements GameDebug {
   private enemyBullets!: Group;
   private enemies!: Group;
   private pickups!: Group;
+  /** Power-up sementara yang sedang aktif (jam game). */
+  private powerUps!: PowerUps;
+  private feverPulse!: PulseClock;
+  private feverGfx!: Phaser.GameObjects.Graphics;
+  private lastPowerHud = '';
+  /** Jumlah tembakan sejak stage dimulai dan alpha terakhir cincin Demam (dibaca test). */
+  private shotsFired = 0;
+  private feverAlpha = 0;
+  /** Penyangga target untuk peluru pelacak dan aura (dipakai ulang, tanpa alokasi per objek). */
+  private readonly seekTargets: Target[] = [];
   private telegraphs!: Phaser.GameObjects.Group;
   /** Sprite efek kematian ter-pool (musuh langsung kembali ke pool; animasinya diputar di sini). */
   private deathFx!: Phaser.GameObjects.Group;
@@ -197,6 +218,11 @@ export class GameScene extends Phaser.Scene implements GameDebug {
     this.health = new Health(g.player.maxHp, this.stats.hitInvulnMs);
     this.combo = new ComboScore(g.combo);
     this.director = new WaveDirector(this.stage);
+    this.powerUps = new PowerUps(g.powerups.durationMs);
+    this.feverPulse = new PulseClock(g.powerups.fever.tickMs);
+    this.lastPowerHud = '';
+    this.shotsFired = 0;
+    this.feverAlpha = 0;
 
     this.player = this.physics.add.sprite(width / 2, height / 2, PLAYER.body, '0').setDepth(3);
     const pb = this.player.body as Phaser.Physics.Arcade.Body;
@@ -272,6 +298,7 @@ export class GameScene extends Phaser.Scene implements GameDebug {
     this.physics.add.existing(this.boss);
     this.boss.disableBody(true, true);
     this.bossFx = this.add.graphics().setDepth(2.4);
+    this.feverGfx = this.add.graphics().setDepth(2.2);
     this.physics.add.overlap(this.playerBullets, this.boss, (a, b) =>
       // Urutan argumen overlap grup vs sprite tidak dijamin: ambil yang bertipe Bullet.
       this.onBulletHitsBoss((a instanceof Bullet ? a : b) as Bullet),
@@ -355,13 +382,17 @@ export class GameScene extends Phaser.Scene implements GameDebug {
     const aim = inp.aimFrom(this.player.x, this.player.y);
     if (aim) this.aim.copy(aim);
     if (inp.fireHeld && now >= this.nextFireAt) {
-      this.nextFireAt = now + this.stats.fireIntervalMs;
+      this.nextFireAt = now + this.fireIntervalNow(now);
       this.attackAnimUntil = now + PLAYER_ANIM_MS.attack;
       this.fireVolley();
+      this.shotsFired++;
       this.sfx('sfx_shoot');
     }
 
     this.updatePlayerLook(now, mv.lengthSq() > 0);
+    this.updateHoming(now, delta);
+    this.updateFever(now, calmFlashes);
+    this.emitPowerUps(now);
 
     // Musuh
     const ctx: EnemyContext = {
@@ -439,10 +470,116 @@ export class GameScene extends Phaser.Scene implements GameDebug {
     if (!e.active || this.ended || !b.claimHit(e)) return;
     const dmg = b.damage;
     b.afterHit();
+    this.damageEnemy(e, dmg);
+  }
+
+  /** Satu jalur luka untuk musuh (peluru dan aura Demam): bunyi, kilat, dan kematiannya. */
+  private damageEnemy(e: Enemy, dmg: number): void {
     if (e.hit(dmg, this.now, services(this).save.current.settings.reduceFlashes)) {
       this.sfx(`sfx_die_${e.kind}`, e.x);
       this.onEnemyKilled(e);
     } else this.sfx('sfx_hit', e.x);
+  }
+
+  // ---------- Power-up sementara ----------
+
+  /** Jeda tembak saat ini: Vitamin C mempercepatnya. */
+  private fireIntervalNow(now: number): number {
+    return this.powerUps.isActive('vitaminC', now)
+      ? this.stats.fireIntervalMs / GAMEPLAY.powerups.vitaminC.fireRateFactor
+      : this.stats.fireIntervalMs;
+  }
+
+  /** Mengisi penyangga dengan musuh hidup (lalu boss yang sedang bertarung); mengembalikan jumlahnya. */
+  private collectTargets(): number {
+    let n = 0;
+    const put = (x: number, y: number, r: number): void => {
+      const slot = this.seekTargets[n] ?? (this.seekTargets[n] = { x: 0, y: 0, r: 0 });
+      slot.x = x;
+      slot.y = y;
+      slot.r = r;
+      n++;
+    };
+    for (const child of this.enemies.getChildren()) {
+      const e = child as Enemy;
+      if (e.active) put(e.x, e.y, e.def.radius);
+    }
+    if (this.brain && this.brain.mode === 'fight') {
+      put(this.boss.x, this.boss.y, this.brain.def.radius);
+    }
+    return n;
+  }
+
+  /** Antibodi: peluru pemain yang sedang melayang membelok ke musuh terdekat dalam jangkauan. */
+  private updateHoming(now: number, delta: number): void {
+    if (!this.powerUps.isActive('antibody', now)) return;
+    const { turnRateDegPerSec, seekRange } = GAMEPLAY.powerups.antibody;
+    const maxTurn = Phaser.Math.DegToRad(turnRateDegPerSec) * (delta / 1000);
+    const n = this.collectTargets();
+    if (n === 0) return;
+    const targets = this.seekTargets.slice(0, n);
+    for (const child of this.playerBullets.getChildren()) {
+      const b = child as Bullet;
+      if (!b.active) continue;
+      const i = nearestWithin(b.x, b.y, targets, seekRange);
+      if (i < 0) continue;
+      const body = b.body as Phaser.Physics.Arcade.Body;
+      const t = targets[i]!;
+      const v = steerToward(body.velocity.x, body.velocity.y, b.x, b.y, t.x, t.y, maxTurn);
+      b.setVelocity(v.x, v.y);
+    }
+  }
+
+  /** Demam: aura di sekitar pemain melukai musuh di dalamnya tiap denyut, dan digambar sebagai cincin. */
+  private updateFever(now: number, calm: boolean): void {
+    const active = this.powerUps.isActive('fever', now);
+    this.feverGfx.clear();
+    if (!active) {
+      this.feverPulse.due(now, false);
+      this.feverAlpha = 0;
+      return;
+    }
+    const { radius, damage } = GAMEPLAY.powerups.fever;
+    if (this.feverPulse.due(now, true)) {
+      const n = this.collectTargets();
+      const list = this.seekTargets.slice(0, n);
+      const enemies = this.enemies.getChildren().filter((c) => c.active) as Enemy[];
+      // Urutan target = musuh hidup lalu boss, sama dengan collectTargets.
+      for (const i of auraHits(this.player.x, this.player.y, radius, list)) {
+        const e = enemies[i];
+        if (e) this.damageEnemy(e, damage);
+        else if (this.brain?.mode === 'fight') this.applyBossDamage(damage);
+        if (this.ended) break;
+      }
+    }
+    // Denyut lambat (sekitar 1,2 detik); 2 detik terakhir berkedip dengan aturan kedip aman.
+    const left = this.powerUps.leftMs('fever', now);
+    const base = 0.45 + 0.15 * Math.sin(now / 190);
+    const alpha = left < 2000 ? blinkAlpha(now, calm) * 0.6 : base;
+    this.feverAlpha = alpha;
+    this.feverGfx
+      .fillStyle(0xfb6b1d, alpha * 0.18)
+      .fillCircle(this.player.x, this.player.y, radius)
+      .lineStyle(1, 0xfb6b1d, alpha)
+      .strokeCircle(this.player.x, this.player.y, radius);
+  }
+
+  private activatePowerUp(kind: PowerUpKind): void {
+    this.powerUps.activate(kind, this.now);
+    services(this).events.emit('hud:banner', tr(this)(`powerup.${kind}`));
+    this.emitPowerUps(this.now, true);
+  }
+
+  /** Mengirim daftar power-up aktif ke HUD, hanya bila berubah (sisa waktu dibulatkan 1/20). */
+  private emitPowerUps(now: number, force = false): void {
+    const list = this.powerUps.active(now).map((a) => ({
+      kind: a.kind,
+      left: Math.ceil(a.left * 20) / 20,
+    }));
+    const key = list.map((a) => `${a.kind}:${a.left}`).join(',');
+    if (!force && key === this.lastPowerHud) return;
+    this.lastPowerHud = key;
+    services(this).events.emit('hud:powerups', list);
   }
 
   private fireVolley(): void {
@@ -531,11 +668,16 @@ export class GameScene extends Phaser.Scene implements GameDebug {
   private collect(p: Pickup): void {
     if (!p.active || this.ended) return;
     const svc = services(this);
-    this.sfx(p.kind === 'sayur' ? 'sfx_pickup_heal' : 'sfx_pickup_shield');
-    if (p.kind === 'sayur') {
+    const kind = p.kind;
+    if ((POWERUP_KINDS as readonly PickupKind[]).includes(kind)) {
+      this.sfx('sfx_upgrade_pick');
+      this.activatePowerUp(kind as PowerUpKind);
+    } else if (kind === 'sayur') {
+      this.sfx('sfx_pickup_heal');
       this.health.heal(1);
       svc.events.emit('hud:hp', this.health.hp, this.health.maxHp);
     } else {
+      this.sfx('sfx_pickup_shield');
       this.health.shield = true;
       svc.events.emit('hud:shield', true);
     }
@@ -965,6 +1107,20 @@ export class GameScene extends Phaser.Scene implements GameDebug {
       elapsedMs: Math.round(this.now),
       upgrades: this.upgrades.summary(this.upgradeName),
       meta: { ...this.meta },
+      powerups: this.powerUps.active(this.now).map((a) => ({
+        kind: a.kind,
+        leftMs: Math.round(this.powerUps.leftMs(a.kind, this.now)),
+      })),
+      fireIntervalNow: this.fireIntervalNow(this.now),
+      shotsFired: this.shotsFired,
+      feverAlpha: this.feverAlpha,
+      playerBulletVelocities: this.playerBullets
+        .getChildren()
+        .filter((c) => c.active)
+        .map((c) => {
+          const v = (c.body as Phaser.Physics.Arcade.Body).velocity;
+          return { x: Math.round(v.x), y: Math.round(v.y) };
+        }),
       stats: { ...this.stats },
       damageTaken: this.damageTaken,
       boss: this.brain
@@ -1023,6 +1179,34 @@ export class GameScene extends Phaser.Scene implements GameDebug {
     return n;
   }
 
+  /** Menembakkan satu peluru pemain dari posisi pemain ke arah (dx, dy). */
+  debugFireBullet(dx: number, dy: number): void {
+    const len = Math.hypot(dx, dy) || 1;
+    const b = this.playerBullets.get(this.player.x, this.player.y) as Bullet | null;
+    b?.fire(this.player.x, this.player.y, dx / len, dy / len, {
+      speed: this.stats.bulletSpeed,
+      radius: GAMEPLAY.weapon.bulletRadius,
+      damage: this.stats.damage,
+      range: GAMEPLAY.weapon.bulletRange,
+    });
+  }
+
+  /** Mengaktifkan power-up langsung, tanpa pickup. */
+  debugActivatePowerUp(kind: string): void {
+    if (!(POWERUP_KINDS as readonly string[]).includes(kind)) {
+      throw new Error(`power-up tidak dikenal: ${kind}`);
+    }
+    this.activatePowerUp(kind as PowerUpKind);
+  }
+
+  /** Memunculkan satu musuh tepat di (x, y), tanpa telegraf. */
+  debugSpawnAt(kind: string, x: number, y: number): boolean {
+    if (!ENEMY_KINDS.includes(kind as EnemyKind)) {
+      throw new Error(`jenis musuh tidak dikenal: ${kind}`);
+    }
+    return this.spawnEnemy(kind as EnemyKind, x, y, 0) !== null;
+  }
+
   debugStartBoss(): void {
     this.bossStage = true;
     this.debugKillAll();
@@ -1068,8 +1252,10 @@ export class GameScene extends Phaser.Scene implements GameDebug {
   }
 
   debugSpawnPickup(kind: string): void {
-    if (kind !== 'sayur' && kind !== 'barbel') throw new Error(`pickup tidak dikenal: ${kind}`);
-    this.spawnPickup(kind, this.player.x + 30, this.player.y);
+    if (!PICKUP_KINDS.includes(kind as PickupKind)) {
+      throw new Error(`pickup tidak dikenal: ${kind}`);
+    }
+    this.spawnPickup(kind as PickupKind, this.player.x + 30, this.player.y);
   }
 
   debugTeleportPlayer(x: number, y: number): void {

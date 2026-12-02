@@ -212,6 +212,33 @@
       "approvedBy": "pengguna (chat)",
       "note": "Disetujui pengguna di chat setelah pratinjau audio (Phase F batch 2)",
       "integratedAt": "2026-12-01T18:40:35.307Z"
+    },
+    "pickup_vitamin_c": {
+      "status": "previewed",
+      "hash": "3fa6f0126f109336",
+      "qcAt": "2026-12-02T03:23:42.991Z",
+      "errors": 0,
+      "warnings": 0,
+      "previewedAt": "2026-12-02T03:24:43.000Z",
+      "preview": "art-source/preview/powerups-sheet.png + powerups-floor.png (AssetPreview floor)"
+    },
+    "pickup_antibody": {
+      "status": "previewed",
+      "hash": "62626d1a5e8104d3",
+      "qcAt": "2026-12-02T03:23:43.004Z",
+      "errors": 0,
+      "warnings": 0,
+      "previewedAt": "2026-12-02T03:24:43.000Z",
+      "preview": "art-source/preview/powerups-sheet.png + powerups-floor.png (AssetPreview floor)"
+    },
+    "pickup_fever": {
+      "status": "previewed",
+      "hash": "f80b973ed201c24b",
+      "qcAt": "2026-12-02T03:23:43.012Z",
+      "errors": 0,
+      "warnings": 0,
+      "previewedAt": "2026-12-02T03:24:43.000Z",
+      "preview": "art-source/preview/powerups-sheet.png + powerups-floor.png (AssetPreview floor)"
     }
   }
 }

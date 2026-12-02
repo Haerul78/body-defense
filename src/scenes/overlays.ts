@@ -1,6 +1,7 @@
 import * as Phaser from 'phaser';
 import { SceneKeys } from '../config/constants';
 import { STAGE_ORDER } from '../config/data';
+import { POWERUP_KINDS, type PowerUpKind } from '../core/data/schema';
 import { findEntry } from '../core/codex';
 import type { RunResult } from '../core/EventBus';
 import { nextStage } from '../core/progress';
@@ -9,6 +10,13 @@ import { addNote, addPanel, addTitle, Button } from '../ui/Button';
 import { codexOf, tr } from '../ui/i18n';
 import { MenuNav } from '../ui/MenuNav';
 import { TextColor, textStyle } from '../ui/theme';
+
+/** Warna bilah tiap power-up di HUD (sama dengan warna aura/siluet sementara). */
+const POWERUP_COLOR: Record<PowerUpKind, number> = {
+  vitaminC: 0xfb6b1d,
+  antibody: 0xa884f3,
+  fever: 0xe83b3b,
+};
 
 const WRAP = { align: 'center', wordWrap: { width: 380 }, lineSpacing: 4 } as const;
 
@@ -26,6 +34,14 @@ export class HUDScene extends Phaser.Scene {
     const comboText = this.add.text(620, 32, '', textStyle(8, TextColor.accent)).setOrigin(1, 0);
     const wave = this.add.text(320, 20, '', style).setOrigin(0.5, 0);
     const dashBar = this.add.graphics();
+    // Power-up sementara: satu baris (bilah sisa waktu + nama) per power-up yang aktif.
+    const powerBars = this.add.graphics();
+    const powerLabels = Object.fromEntries(
+      POWERUP_KINDS.map((k) => [
+        k,
+        this.add.text(70, 0, t(`powerup.${k}`), textStyle(8, TextColor.body)).setVisible(false),
+      ]),
+    );
     const banner = this.add
       .text(320, 150, '', textStyle(16, TextColor.body))
       .setOrigin(0.5)
@@ -85,6 +101,17 @@ export class HUDScene extends Phaser.Scene {
         for (const t of b.phaseThresholds) {
           bossBar.fillStyle(0xffffff).fillRect(x + Math.round(w * t), y, 1, 7);
         }
+      }),
+      events.on('hud:powerups', (list) => {
+        powerBars.clear();
+        for (const label of Object.values(powerLabels)) label.setVisible(false);
+        list.forEach(({ kind, left }, i) => {
+          const y = 48 + i * 12;
+          const color = POWERUP_COLOR[kind as PowerUpKind] ?? 0xffffff;
+          powerBars.fillStyle(0x2e222f).fillRect(20, y, 44, 7);
+          powerBars.fillStyle(color).fillRect(21, y + 1, Math.max(1, Math.round(42 * left)), 5);
+          powerLabels[kind]?.setPosition(70, y - 1).setVisible(true);
+        });
       }),
       events.on('hud:dash', (ready) => {
         dashBar.clear();

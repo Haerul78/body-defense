@@ -348,5 +348,55 @@ baru** (memakai sel darah merah dari arena dan sprite pemain yang sudah ada).
 - Tidak ada bunyi saat fokus berpindah (hanya klik); bunyi baru butuh siklus persetujuan audio.
 - Judul belum punya logo bergambar, versi game, atau layar kredit (kredit ada di `CREDITS.md`).
 
+## Batch 8 — Power-up sementara (2026-12-02)
+
+GDD §3.10: tiga power-up yang aktif 8 detik (sayur dan barbel sudah ada sebagai efek tetap).
+
+### Yang dibuat
+| Power-up | Efek (angka di `gameplay.json` → `powerups`) | Dijatuhkan oleh |
+|---|---|---|
+| **Vitamin C** | Laju tembak ×1,5 | Basil 4%, Influenza 4% |
+| **Antibodi** | Peluru pemain membelok ke musuh/boss terdekat dalam 140 px (maks 240°/dtk, laju tetap) | Influenza 6% |
+| **Demam** | Aura radius 46 px: tiap 450 ms melukai 1 semua musuh di dalamnya (juga boss); cincin berdenyut lambat | Kokus 2%, Influenza 4% |
+
+- Mengambil yang sama lagi **menyegarkan** ke 8 detik penuh (tidak menumpuk). Ketiganya bisa aktif bersamaan.
+- Semua memakai **jam game** (berhenti saat jeda/layar upgrade). HUD: bilah sisa waktu + nama di bawah bilah dash
+  (id/en); banner nama saat diambil.
+- Kematian lewat aura tetap menghitung skor, combo, drop, dan entri Ensiklopedia (satu jalur `damageEnemy`).
+- Aksesibilitas: cincin Demam hanya berdenyut lambat; 2 detik terakhir berkedip dengan aturan kedip aman
+  (maks 3/detik, "Kurangi kilatan" = redup tetap).
+- Kode: `core/powerups.ts` (murni: `PowerUps`, `nearestWithin`, `steerToward`, `auraHits`, `PulseClock`),
+  skema `PowerUpsData`, `Game.ts` (`updateHoming`, `updateFever`, `collect`), HUD di `overlays.ts`.
+
+### Sprite: menunggu persetujuan
+Tiga sprite item baru (14×14, 4 frame, bob + kilau): **jeruk** (Vitamin C), **Y ungu** (Antibodi), **api**
+(Demam), dibuat prosedural (`tools/sprites/generate-props.ts`), warna dari Resurrect 64. QC otomatis: 0 error,
+0 peringatan; status `previewed`. Pratinjau: `art-source/preview/powerups-sheet.png` dan `powerups-floor.png`.
+**Belum ada di `public/assets/`**. Sampai disetujui, ketiganya tampil sebagai **siluet sayur/barbel berwarna**
+(`PICKUP_STANDIN_TINT` di `manifest.ts`: jingga, ungu, merah). Setelah disetujui: `integrate`, ganti kunci di
+`PICKUPS`, hapus siluet pengganti, tambah ke `CREDITS.md`.
+
+### Pemeriksaan
+- `npm run check` lulus; unit test 156 → 171 (data, penyegaran waktu, bersamaan, target terdekat ke tepi,
+  belok terpendek lewat ±180°, aura, denyut).
+- `tests/e2e/powerups.spec.ts`: 14 test — tiap jenis (ambil, banner, bilah HUD), penyegaran, bersamaan,
+  Vitamin C 1,5× (dihitung dari jumlah tembakan nyata) dan kembali normal, Antibodi (sudut peluru + dua tembakan
+  miring mematikan musuh, tanpa Antibodi melenceng), Demam (musuh dalam aura mati, di luar tidak; berhenti setelah
+  habis), cincin tidak berkedip saat "Kurangi kilatan", berhenti saat jeda, drop dari musuh, label Inggris.
+- **e2e penuh: 110/110** (96 lama + 14 baru). Run pertama gagal satu test lama (gamepad: arah ditahan) karena
+  balapan di test: game baru melihat tombol terlepas di frame berikutnya sehingga satu pengulangan masih bisa
+  lolos setelah rilis (gagal 1 dari 8). Test diberi jeda 150 ms sebelum mencatat; lulus 20 dari 20 saat diulang.
+- Mutasi sengaja (semua tertangkap): Vitamin C tidak dipakai di loop tembak; Antibodi mati; aura tidak melukai;
+  aura tidak berhenti; mengambil ulang menumpuk. Dua test tulisan awal salah (musuh alami ikut terhitung)
+  dan diperbaiki sebelum mutasi dijalankan.
+
+### Belum diuji / terbuka
+- **Keseimbangan belum dimainkan manusia, dan rank belum dikalibrasi ulang.** Power-up menaikkan skor yang
+  mungkin dicapai, jadi ambang rank 1-1…1-3 (dikalibrasi tanpa power-up) bisa jadi terlalu mudah. Bot playtest
+  belum memungut power-up.
+- Demam melukai boss juga (1 per 450 ms ≈ 2,2 DPS, jauh di bawah peluru); bila terasa curang, mudah dibatasi.
+- Bunyi ambil memakai `sfx_upgrade_pick` yang ada; bunyi khusus butuh siklus persetujuan audio.
+- Efek visual Vitamin C dan Antibodi hanya di HUD (tidak ada tanda pada sprite pemain).
+
 ## Sisa Phase F
-Power-up sementara (GDD §3.10) dan unlock karakter lewat Memori belum masuk batch mana pun.
+Unlock karakter lewat Memori belum masuk batch mana pun.

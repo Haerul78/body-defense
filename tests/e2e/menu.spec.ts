@@ -231,6 +231,9 @@ test.describe('gamepad (palsu)', () => {
     await padSet(page, PAD.DOWN, true);
     await page.waitForTimeout(1000);
     await padSet(page, PAD.DOWN, false);
+    // Game baru melihat tombol terlepas di frame berikutnya, sehingga satu pengulangan yang sudah
+    // jatuh tempo masih bisa lolos; beri beberapa frame sebelum mencatat langkah selama ditahan.
+    await page.waitForTimeout(150);
     const held = await moves();
     expect(held.length).toBeGreaterThanOrEqual(4);
     // Langkah pertama langsung; yang kedua menunggu jeda awal (350 ms), lalu tiap >= 120 ms.

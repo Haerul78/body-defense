@@ -33,6 +33,9 @@ export interface GameDebug {
   debugShootBoss(): void;
   debugSetCurrentTime(ms: number): void;
   debugGrantUpgrade(id: string): void;
+  debugFireBullet(dx: number, dy: number): void;
+  debugSpawnAt(kind: string, x: number, y: number): boolean;
+  debugActivatePowerUp(kind: string): void;
   endRun(win: boolean): void;
 }
 

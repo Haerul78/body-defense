@@ -91,6 +91,8 @@ export type GameEvents = {
   'hud:dash': [ready: number];
   /** Teks besar sementara di tengah layar (mis. "WAVE 2"). */
   'hud:banner': [text: string];
+  /** Power-up sementara yang aktif; `left` = sisa waktu 0..1. */
+  'hud:powerups': [list: { kind: string; left: number }[]];
   'game:pause': [];
   'game:resume': [];
   'upgrade:chosen': [id: string];

@@ -220,6 +220,47 @@ const BARBEL = [
   '.oo......oo.',
 ];
 
+// Power-up sementara (GDD §3.10): buah jeruk (Vitamin C), antibodi berbentuk Y, nyala api (Demam).
+const VITAMIN_C = [
+  '......oGo...',
+  '.....oGGGo..',
+  '..oooGGoooo.',
+  '.oYYOOOOOOo.',
+  'oYYOOOOOOOOo',
+  'oYOOOOOOOOOo',
+  'oOOOOOOOOOOo',
+  'oOOOOOOOOOOo',
+  '.oOOOOOOOOo.',
+  '..oOOOOOOo..',
+  '...oooooo...',
+];
+const ANTIBODY = [
+  'oo........oo',
+  'oPo......oPo',
+  'oPPo....oPPo',
+  '.oPPo..oPPo.',
+  '..oPPooPPo..',
+  '...oPPPPo...',
+  '....oPPo....',
+  '....oPHo....',
+  '....oPHo....',
+  '....oPPo....',
+  '....oooo....',
+];
+const FEVER = [
+  '.....oo.....',
+  '....oRRo....',
+  '...oRRRRo...',
+  '..oRRRYRRo..',
+  '..oRRYYYRo..',
+  '.oRRRYYYRRo.',
+  '.oRRYYYYYRo.',
+  '.oRRYYYYYRo.',
+  '.oRRRYYYRRo.',
+  '..oRRRRRRo..',
+  '...oooooo...',
+];
+
 function pickup(
   id: string,
   grid: string[],
@@ -274,6 +315,16 @@ const ALL: Record<string, () => void> = {
     pickup('pickup_sayur', SAYUR, { o: OUT, L: '91db69', G: '1ebc73', V: '165a4c' }, [7, 2]),
   pickup_barbel: () =>
     pickup('pickup_barbel', BARBEL, { o: OUT, P: '4d9be6', H: '8fd3ff', B: '9babb2' }, [2, 2]),
+  pickup_vitamin_c: () =>
+    pickup(
+      'pickup_vitamin_c',
+      VITAMIN_C,
+      { o: OUT, O: 'fb6b1d', Y: 'f9c22b', G: '1ebc73' },
+      [3, 3],
+    ),
+  pickup_antibody: () =>
+    pickup('pickup_antibody', ANTIBODY, { o: OUT, P: 'a884f3', H: 'eaaded' }, [2, 1]),
+  pickup_fever: () => pickup('pickup_fever', FEVER, { o: OUT, R: 'e83b3b', Y: 'f9c22b' }, [4, 3]),
   fx_telegraph: telegraph,
 };
 

@@ -97,10 +97,10 @@ describe('rollDrop', () => {
       { item: 'barbel' as const, chance: 0.1 },
     ];
     const rng = mulberry32(42);
-    const counts = { sayur: 0, barbel: 0, none: 0 };
-    for (let i = 0; i < 20000; i++) counts[rollDrop(rng, table) ?? 'none']++;
-    expect(counts.sayur / 20000).toBeCloseTo(0.2, 1);
-    expect(counts.barbel / 20000).toBeCloseTo(0.1, 1);
+    const counts = { sayur: 0, barbel: 0, none: 0 } as Record<string, number>;
+    for (let i = 0; i < 20000; i++) counts[rollDrop(rng, table) ?? 'none']! += 1;
+    expect(counts.sayur! / 20000).toBeCloseTo(0.2, 1);
+    expect(counts.barbel! / 20000).toBeCloseTo(0.1, 1);
     const a = mulberry32(7);
     const b = mulberry32(7);
     expect(Array.from({ length: 10 }, () => rollDrop(a, table))).toEqual(

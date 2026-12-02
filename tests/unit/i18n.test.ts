@@ -7,7 +7,13 @@ import enDict from '../../src/data/i18n/en.json';
 import idDict from '../../src/data/i18n/id.json';
 import gameplayRaw from '../../src/data/gameplay.json';
 import stagesRaw from '../../src/data/stages.json';
-import { BOSS_KINDS, META_PERK_IDS, UPGRADE_IDS, validateCodex } from '../../src/core/data/schema';
+import {
+  BOSS_KINDS,
+  META_PERK_IDS,
+  POWERUP_KINDS,
+  UPGRADE_IDS,
+  validateCodex,
+} from '../../src/core/data/schema';
 import {
   checkDicts,
   createTranslator,
@@ -85,6 +91,7 @@ describe('kamus mencakup semua data permainan', () => {
       expect(keys.has(`perk.${id}.name`), `perk.${id}.name`).toBe(true);
       expect(keys.has(`perk.${id}.desc`), `perk.${id}.desc`).toBe(true);
     }
+    for (const id of POWERUP_KINDS) expect(keys.has(`powerup.${id}`), `powerup.${id}`).toBe(true);
     for (const id of Object.keys(stagesRaw)) expect(keys.has(`stage.${id}.name`), id).toBe(true);
     for (const id of BOSS_KINDS) expect(keys.has(`boss.${id}.name`), id).toBe(true);
     for (const id of ['neutrophil', 'macrophage', 'tcell'])
@@ -108,7 +115,7 @@ describe('kamus mencakup semua data permainan', () => {
     );
     // Kunci yang dirangkai dari id (t(`upgrade.${id}.name`) dst.) dicakup test di atas.
     const dynamic =
-      /^(upgrade\.\w+\.(name|desc)|perk\.\w+\.(name|desc)|stage\.[\w-]+\.name|boss\.\w+\.name|char\.\w+|settings\.langName\.\w+|result\.(win|lose)|codex\.locked\w+)$/;
+      /^(upgrade\.\w+\.(name|desc)|perk\.\w+\.(name|desc)|powerup\.\w+|stage\.[\w-]+\.name|boss\.\w+\.name|char\.\w+|settings\.langName\.\w+|result\.(win|lose)|codex\.locked\w+)$/;
     for (const key of used) expect(keys.has(key), `dipakai tetapi tidak ada: ${key}`).toBe(true);
     const orphans = [...keys].filter((k) => !used.has(k) && !dynamic.test(k));
     expect(orphans, `kunci tidak dipakai: ${orphans.join(', ')}`).toEqual([]);

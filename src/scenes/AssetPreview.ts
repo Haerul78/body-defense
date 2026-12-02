@@ -72,6 +72,17 @@ export const PILOT_PROPS: PreviewAsset[] = [
   json: `art-source/sprites/${id}/export/${id}.json`,
 }));
 
+/** Power-up sementara (menunggu persetujuan): dibaca dari art-source lewat dev server. */
+export const PILOT_POWERUPS: PreviewAsset[] = [
+  'pickup_vitamin_c',
+  'pickup_antibody',
+  'pickup_fever',
+].map((id) => ({
+  key: `preview_${id}`,
+  png: `art-source/sprites/${id}/export/${id}.png`,
+  json: `art-source/sprites/${id}/export/${id}.json`,
+}));
+
 /** Lantai World 1 (sebelum disetujui: dibaca dari art-source lewat dev server). */
 export const PILOT_FLOOR = {
   map: 'preview_vessel_map',
@@ -123,6 +134,11 @@ export class AssetPreviewScene extends Phaser.Scene {
     // Arena mini butuh musuh yang sudah final sebagai pembanding ukuran (dimuat oleh Preload).
     for (const a of this.assets) {
       if (!this.textures.exists(a.key)) this.load.aseprite(a.key, a.png, a.json);
+    }
+    if (this.floor) {
+      for (const a of PILOT_POWERUPS) {
+        if (!this.textures.exists(a.key)) this.load.aseprite(a.key, a.png, a.json);
+      }
     }
     if (this.floor && !this.textures.exists(PILOT_FLOOR.tiles)) {
       this.load.image(PILOT_FLOOR.tiles, `${FLOOR_DIR}.png`);
@@ -300,6 +316,11 @@ export class AssetPreviewScene extends Phaser.Scene {
     loop(560, 220, SPRITES.influenza, 'idle');
     loop(250, 180, PICKUPS.sayur, 'idle');
     loop(398, 214, PICKUPS.barbel, 'idle');
+    // Power-up sementara baru (menunggu persetujuan), berdampingan dengan item lama.
+    PILOT_POWERUPS.forEach((a, i) => {
+      registerAsepriteAnimations(this, a.key);
+      loop(270 + i * 26, 232, a.key, 'idle');
+    });
     loop(30, 130, TELEGRAPH, 'pulse');
     loop(360, 30, TELEGRAPH, 'pulse');
     for (const [x, y, tx, ty] of [

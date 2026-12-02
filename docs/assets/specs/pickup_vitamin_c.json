@@ -1,0 +1,37 @@
+{
+  "id": "pickup_vitamin_c",
+  "category": "pickup",
+  "frameSize": 14,
+  "hitboxRadius": 6,
+  "outline": "2e222f",
+  "maxColors": 8,
+  "budgetKB": 3,
+  "palette": [
+    "2e222f",
+    "fb6b1d",
+    "f9c22b",
+    "1ebc73",
+    "ffffff"
+  ],
+  "animations": [
+    {
+      "tag": "idle",
+      "frames": 4,
+      "durationsMs": [
+        150,
+        150,
+        150,
+        150
+      ],
+      "loop": true
+    }
+  ],
+  "notes": "Vitamin C (laju tembak x1,5, 8 dtk): jeruk oranye berdaun, bob 1 px + kilau.",
+  "source": "art-source/sprites/pickup_vitamin_c/export/pickup_vitamin_c.png",
+  "pivot": "center",
+  "directions": 1,
+  "skip": [
+    "Q12"
+  ],
+  "skipReason": "Hitbox ambil sengaja lebih besar dari gambar; acceptance pickup di addendum A.4 (Q1,Q2,Q5,Q14,Q15 + loop) tidak mencakup Q12."
+}
