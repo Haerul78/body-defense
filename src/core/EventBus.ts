@@ -77,6 +77,8 @@ export interface RunResult {
   fact: FactPick | null;
   /** Memori Imun dari run ini dan saldo sesudahnya. */
   memory: { earned: number; total: number };
+  /** Id sel yang terbuka berkat kemenangan ini. */
+  newCharacters: string[];
 }
 
 /** Peta event game. Tambahkan event baru di sini agar tetap bertipe. */

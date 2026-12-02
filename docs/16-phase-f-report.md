@@ -414,5 +414,61 @@ Laporan lengkap: [docs/qa/2026-12-02-bot-playtest-powerups-memori.md](qa/2026-12
 - **Belum diketahui:** persentase pemain manusia per rank, dan keseimbangan power-up terhadap kesulitan (bot hampir
   tidak pernah terkena damage). Itu hanya bisa dijawab playtest manusia.
 
+## Batch 10 — Unlock karakter: Makrofag (2026-12-02)
+
+GDD §3.5/§3.11: Makrofag terbuka setelah World 1 selesai. (Catatan: GDD mengaitkan unlock dengan Memori Imun,
+tetapi tabel karakternya mengaitkan Makrofag dengan menyelesaikan World 1; yang dipakai di sini adalah syarat
+stage — Memori Imun tetap untuk peningkatan permanen.)
+
+### Yang dibuat
+| Bagian | Isi | File |
+|---|---|---|
+| Data | `characters.json`: tiap sel punya `available`, `unlockStage`, bonus hati, radius, pengali gerak/jeda tembak, pola senjata (granula, sudut, jarak, damage); divalidasi | `src/data/characters.json`, `core/data/schema.ts` |
+| Logika murni | `meetsUnlock`, `newlyUnlocked`, `isPlayable`, `BASE_CHARACTER` | `src/core/characters.ts` |
+| Stat | `UpgradeState.stats(base, meta, character)`: sel mengalikan hasil akhir dan menentukan pola dasar senjata; upgrade menambah di atasnya | `core/upgrades.ts`, `scenes/Game.ts` |
+| Unlock | Menang 1-3 → Makrofag masuk `unlockedCharacters`, diumumkan di layar hasil ("SEL BARU TERBUKA"); save lama yang sudah memenuhi syarat dibuka diam-diam di Pilih Sel | `Game.endRun`, `menus.ts`, `overlays.ts` |
+| Pilih Sel | Daftar dari data, petunjuk cara membuka tiap sel terkunci, pratinjau (sprite, peran, senjata, kelebihan) yang mengikuti fokus | `scenes/menus.ts`, kamus id/en |
+
+| | Neutrofil | **Makrofag** | Sel T |
+|---|---|---|---|
+| Status | dasar | terbuka setelah menang 1-3 | **belum tersedia** (World 2) |
+| Hati | 3 | **4** | — |
+| Gerak | 150 | **135** (×0,9) | — |
+| Senjata | 1 granula, jarak 170 | **3 granula (22°), jarak 93** (×0,55) | — |
+| Jeda tembak | 250 ms | **300 ms** (×1,2) | — |
+| Tubuh (hitbox) | r 9 | **r 11** | — |
+
+Sel yang belum tersedia atau id asing yang dikirim ke Game jatuh ke Neutrofil (tidak merusak game).
+
+### Sprite: menunggu persetujuan
+Sprite Makrofag baru (32×32, 26 frame, 7 tag sama dengan Neutrofil): sel persik besar dengan inti berlekuk dan
+vakuola, dibuat prosedural (`generate-props.ts`; animasi Neutrofil diekstrak ke fungsi bersama dan hasil Neutrofil
+terbukti identik). QC otomatis 0 error, 0 peringatan; status `previewed`. Pratinjau:
+`art-source/preview/macrophage-floor.png` dan `macrophage-sheet.png`. **Belum di `public/assets/`**: sementara
+Makrofag memakai badan Neutrofil berwarna persik (`CHARACTER_STANDIN_TINT`). Mata memakai sheet mata Neutrofil.
+
+### Tidak termasuk
+- **Kemampuan aktif** (Fagositosis untuk Makrofag, NET Trap untuk Neutrofil): tombol `ability` ada tetapi belum
+  terhubung ke apa pun; ini batch tersendiri.
+- Sel T (butuh World 2), bunyi khusus, dan potret/ilustrasi sel di Ensiklopedia.
+
+### Pemeriksaan
+- `npm run check` lulus; unit test 181 → 193 (data, syarat, `newlyUnlocked`, stat per sel, upgrade di atas pola sel).
+- `tests/e2e/characters.spec.ts`: 13 test — terkunci di awal + petunjuk, menang 1-3 membuka dan mengumumkan, menang
+  stage lain/kalah tidak, tidak mengumumkan ulang, save lama dibuka diam-diam, memilih lewat keyboard + 4 hati dan
+  stat, Neutrofil tidak berubah, sel tak tersedia jatuh ke Neutrofil, satu tembakan nyata (3 granula, jarak pendek
+  vs 1 granula, jarak jauh), "Ulangi" mempertahankan sel, bahasa Inggris.
+- **e2e penuh: 126/126 lulus** (113 + 13 baru).
+- Mutasi sengaja (semua tertangkap): unlock tidak disimpan; syarat "stage mana pun"; stat sel tidak dipakai; bonus
+  hati diabaikan; unlock save lama dihapus; sel tak tersedia boleh dimainkan; jarak tembak global.
+- Bot dengan Makrofag: [laporan QA](qa/2026-12-02-bot-playtest-makrofag.md) — skor setara Neutrofil (−2,2%…+2,4%),
+  stage 1-3 lebih lama; ambang rank tidak berubah (dikalibrasi dengan Neutrofil; test kalibrasi dibatasi ke data
+  Neutrofil).
+
+### Belum diuji / terbuka
+- **Keseimbangan Makrofag belum dimainkan manusia** (semua angkanya tebakan beralasan).
+- Layar Ensiklopedia tidak memuat entri sel pemain.
+- Pesan "SEL BARU TERBUKA" hanya muncul saat menang; tidak ada notifikasi di peta.
+
 ## Sisa Phase F
-Unlock karakter lewat Memori belum masuk batch mana pun.
+Kemampuan aktif sel (tombol `ability`), Sel T (World 2).

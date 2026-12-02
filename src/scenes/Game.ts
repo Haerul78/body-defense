@@ -1,8 +1,9 @@
 import * as Phaser from 'phaser';
 import {
   BOSS_SHEETS,
+  CHARACTER_SPRITES,
+  CHARACTER_STANDIN_TINT,
   PICKUPS,
-  PLAYER,
   PROJECTILES,
   SPRITES,
   TELEGRAPH,
@@ -14,6 +15,7 @@ import { blinkAlpha } from '../core/blink';
 import { pickFact } from '../core/codex';
 import { BossBrain, type BossEvent } from '../core/boss';
 import { currentAt, type CurrentState } from '../core/current';
+import { newlyUnlocked } from '../core/characters';
 import { memoryEarned, metaBonuses, type MetaBonus } from '../core/memory';
 import {
   auraHits,
@@ -24,7 +26,7 @@ import {
   type Target,
 } from '../core/powerups';
 import { shotAngles, UpgradeState, type PlayerStats } from '../core/upgrades';
-import { GAMEPLAY, STAGES } from '../config/data';
+import { CHARACTERS, GAMEPLAY, STAGES } from '../config/data';
 import {
   betterRank,
   ComboScore,
@@ -38,6 +40,8 @@ import {
   PICKUP_KINDS,
   POWERUP_KINDS,
   UPGRADE_IDS,
+  type CharacterDef,
+  type CharacterId,
   type EnemyKind,
   type PickupKind,
   type PowerUpKind,
@@ -91,6 +95,8 @@ type Group = Phaser.Physics.Arcade.Group;
 export class GameScene extends Phaser.Scene implements GameDebug {
   private stageId = '1-1';
   private characterId = 'neutrophil';
+  /** Sel yang dimainkan (angka dari characters.json). */
+  private character: CharacterDef = CHARACTERS.neutrophil;
   private stage!: StageDef;
   private rng!: Rng;
 
@@ -170,7 +176,10 @@ export class GameScene extends Phaser.Scene implements GameDebug {
 
   init(data: GameSceneData): void {
     this.stageId = data.stageId && STAGES[data.stageId] ? data.stageId : '1-1';
-    this.characterId = data.characterId ?? 'neutrophil';
+    // Sel yang belum tersedia (atau id asing) jatuh ke Neutrofil, bukan membuat game rusak.
+    const wanted = CHARACTERS[(data.characterId ?? 'neutrophil') as CharacterId];
+    this.character = wanted?.available ? wanted : CHARACTERS.neutrophil;
+    this.characterId = this.character.id;
     this.seedOverride = data.seed;
     this.startAtBoss = data.startAtBoss === true;
   }
@@ -182,7 +191,7 @@ export class GameScene extends Phaser.Scene implements GameDebug {
     this.upgradeDueAt = null;
     this.upgrades = new UpgradeState(GAMEPLAY.upgrades.list);
     this.meta = metaBonuses(GAMEPLAY.meta.perks, services(this).save.current.perks);
-    this.stats = this.upgrades.stats(GAMEPLAY, this.meta);
+    this.stats = this.upgrades.stats(GAMEPLAY, this.meta, this.character);
     this.upgradeRng = mulberry32((this.seedOverride ?? this.stage.seed) + 7919);
     this.ended = false;
     this.invincible = false;
@@ -215,7 +224,7 @@ export class GameScene extends Phaser.Scene implements GameDebug {
     this.currentFx = createCurrentFx(this);
     this.physics.world.setBounds(this.arena.x, this.arena.y, this.arena.width, this.arena.height);
 
-    this.health = new Health(g.player.maxHp, this.stats.hitInvulnMs);
+    this.health = new Health(g.player.maxHp + this.character.maxHpBonus, this.stats.hitInvulnMs);
     this.combo = new ComboScore(g.combo);
     this.director = new WaveDirector(this.stage);
     this.powerUps = new PowerUps(g.powerups.durationMs);
@@ -224,18 +233,18 @@ export class GameScene extends Phaser.Scene implements GameDebug {
     this.shotsFired = 0;
     this.feverAlpha = 0;
 
-    this.player = this.physics.add.sprite(width / 2, height / 2, PLAYER.body, '0').setDepth(3);
+    const look = CHARACTER_SPRITES[this.character.id];
+    this.player = this.physics.add.sprite(width / 2, height / 2, look.body, '0').setDepth(3);
+    const standIn = CHARACTER_STANDIN_TINT[this.character.id];
+    if (standIn !== undefined) this.player.setTint(standIn);
     const pb = this.player.body as Phaser.Physics.Arcade.Body;
-    pb.setCircle(
-      g.player.radius,
-      this.player.width / 2 - g.player.radius,
-      this.player.height / 2 - g.player.radius,
-    );
+    const radius = this.character.radius;
+    pb.setCircle(radius, this.player.width / 2 - radius, this.player.height / 2 - radius);
     pb.setCollideWorldBounds(true);
     this.playerAnim = 'spawn';
-    this.player.play(animKey(PLAYER.body, 'spawn'));
+    this.player.play(animKey(look.body, 'spawn'));
     this.eye = this.add
-      .image(this.player.x + 5, this.player.y, PLAYER.eye, '0')
+      .image(this.player.x + 5, this.player.y, look.eye, '0')
       .setDepth(4)
       .setVisible(false);
 
@@ -454,7 +463,7 @@ export class GameScene extends Phaser.Scene implements GameDebug {
     });
     if (next !== this.playerAnim) {
       this.playerAnim = next;
-      this.player.play(animKey(PLAYER.body, next));
+      this.player.play(animKey(CHARACTER_SPRITES[this.character.id].body, next));
     }
     this.eye
       .setFrame(String(eyeFrame(this.aim.x, this.aim.y)))
@@ -584,8 +593,8 @@ export class GameScene extends Phaser.Scene implements GameDebug {
 
   private fireVolley(): void {
     const g = GAMEPLAY;
-    const r = g.player.radius;
-    const spread = Phaser.Math.DegToRad(g.upgrades.multishotSpreadDeg);
+    const r = this.character.radius;
+    const spread = Phaser.Math.DegToRad(this.stats.spreadDeg);
     const base = Math.atan2(this.aim.y, this.aim.x);
     for (const offset of shotAngles(this.stats.shots, spread)) {
       const dx = Math.cos(base + offset);
@@ -597,7 +606,7 @@ export class GameScene extends Phaser.Scene implements GameDebug {
         speed: this.stats.bulletSpeed,
         radius: g.weapon.bulletRadius,
         damage: this.stats.damage,
-        range: g.weapon.bulletRange,
+        range: this.stats.bulletRange,
         pierce: this.stats.pierce,
       });
     }
@@ -984,7 +993,7 @@ export class GameScene extends Phaser.Scene implements GameDebug {
     this.eye.setAlpha(1);
     if (!win) {
       this.playerAnim = 'death';
-      this.player.play(animKey(PLAYER.body, 'death'));
+      this.player.play(animKey(CHARACTER_SPRITES[this.character.id].body, 'death'));
       this.eye.setVisible(false);
     }
     const svc = services(this);
@@ -1001,6 +1010,20 @@ export class GameScene extends Phaser.Scene implements GameDebug {
     const unlocked = svc.save.current.codex;
     const newEntries = kinds.filter((k) => !unlocked.includes(k));
     const memoryGain = memoryEarned(score, win, win && !prev?.cleared, GAMEPLAY.meta.earn);
+    // Sel yang syaratnya terpenuhi berkat kemenangan ini (dihitung dari progres setelah run).
+    const progressAfter = {
+      ...svc.save.current.progress,
+      [this.stageId]: {
+        cleared: (prev?.cleared ?? false) || win,
+        bestScore: prev?.bestScore ?? 0,
+        bestRank: prev?.bestRank ?? null,
+      },
+    };
+    const newCharacters = newlyUnlocked(
+      CHARACTERS,
+      progressAfter,
+      svc.save.current.unlockedCharacters,
+    );
     const result: RunResult = {
       stageId: this.stageId,
       win,
@@ -1015,6 +1038,7 @@ export class GameScene extends Phaser.Scene implements GameDebug {
         this.upgradeRng,
       ),
       memory: { earned: memoryGain, total: svc.save.current.immuneMemory + memoryGain },
+      newCharacters,
     };
     svc.events.emit('hud:banner', tr(this)(win ? 'result.win' : 'result.lose'));
     svc.events.emit('game:over', result);
@@ -1028,6 +1052,7 @@ export class GameScene extends Phaser.Scene implements GameDebug {
         };
         d.codex = [...new Set([...d.codex, ...kinds])];
         d.immuneMemory += memoryGain;
+        d.unlockedCharacters = [...new Set([...d.unlockedCharacters, ...newCharacters])];
       })
       .then(() =>
         this.time.delayedCall(this.brain && win ? BOSS_END_DELAY_MS : END_DELAY_MS, () =>
@@ -1106,6 +1131,7 @@ export class GameScene extends Phaser.Scene implements GameDebug {
       dashReady: this.now >= this.dashReadyAt,
       elapsedMs: Math.round(this.now),
       upgrades: this.upgrades.summary(this.upgradeName),
+      characterId: this.characterId,
       meta: { ...this.meta },
       powerups: this.powerUps.active(this.now).map((a) => ({
         kind: a.kind,
@@ -1187,7 +1213,7 @@ export class GameScene extends Phaser.Scene implements GameDebug {
       speed: this.stats.bulletSpeed,
       radius: GAMEPLAY.weapon.bulletRadius,
       damage: this.stats.damage,
-      range: GAMEPLAY.weapon.bulletRange,
+      range: this.stats.bulletRange,
     });
   }
 

@@ -1,5 +1,5 @@
 import type * as Phaser from 'phaser';
-import type { BossKind, EnemyKind, PickupKind } from '../core/data/schema';
+import type { BossKind, CharacterId, EnemyKind, PickupKind } from '../core/data/schema';
 
 /**
  * Daftar asset final yang sudah lolos siklus QC & disetujui (docs/assets/status.json: integrated).
@@ -14,6 +14,21 @@ export const SPRITES = {
 } as const satisfies Record<EnemyKind, string>;
 
 export const PLAYER = { body: 'char_neutrophil', eye: 'char_neutrophil_eye' } as const;
+
+/**
+ * Sprite tiap sel imun. Makrofag belum punya sprite sendiri (menunggu persetujuan pengguna):
+ * sementara memakai badan Neutrofil yang diwarnai (`CHARACTER_STANDIN_TINT`). Sel T belum bisa dimainkan.
+ */
+export const CHARACTER_SPRITES: Record<CharacterId, { body: string; eye: string }> = {
+  neutrophil: PLAYER,
+  macrophage: PLAYER,
+  tcell: PLAYER,
+};
+
+/** Warna badan pengganti (0xRRGGBB); sel yang tidak terdaftar memakai warna aslinya. */
+export const CHARACTER_STANDIN_TINT: Partial<Record<CharacterId, number>> = {
+  macrophage: 0xfca790,
+};
 
 export const PROJECTILES = { player: 'proj_player', enemy: 'proj_enemy' } as const;
 

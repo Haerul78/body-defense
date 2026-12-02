@@ -35,6 +35,8 @@ describe('UpgradeState', () => {
       damage: data.weapon.damage,
       pierce: 0,
       shots: 1,
+      spreadDeg: data.upgrades.multishotSpreadDeg,
+      bulletRange: data.weapon.bulletRange,
       bulletSpeed: data.weapon.bulletSpeed,
       moveSpeed: data.player.speed,
       magnetRadius: data.pickups.magnetRadius,

@@ -239,6 +239,36 @@ export interface StageDef {
 
 export type StagesData = Record<string, StageDef>;
 
+/** Sel imun yang bisa dimainkan (GDD §3.5). Neutrofil adalah dasar; yang lain mengubahnya lewat angka ini. */
+export const CHARACTER_IDS = ['neutrophil', 'macrophage', 'tcell'] as const;
+export type CharacterId = (typeof CHARACTER_IDS)[number];
+
+export interface CharacterDef {
+  id: CharacterId;
+  /** false = belum bisa dimainkan sama sekali (belum ada sprite/senjatanya). */
+  available: boolean;
+  /** Stage yang harus dimenangkan untuk membuka; null = terbuka sejak awal. */
+  unlockStage: string | null;
+  /** Tambahan hati maksimum di atas `player.maxHp`. */
+  maxHpBonus: number;
+  /** Jari-jari tubuh (hitbox) dalam piksel. */
+  radius: number;
+  moveSpeedFactor: number;
+  /** Pengali jeda tembak: >1 = lebih lambat. */
+  fireIntervalFactor: number;
+  weapon: {
+    /** Granula tiap tembakan sebelum upgrade Tembakan Ganda. */
+    shots: number;
+    /** Sudut antar granula (derajat); kosong = `upgrades.multishotSpreadDeg`. */
+    spreadDeg?: number;
+    /** Pengali jarak tembak (`weapon.bulletRange`). */
+    rangeFactor: number;
+    damageFactor: number;
+  };
+}
+
+export type CharactersData = Record<CharacterId, CharacterDef>;
+
 export class DataError extends Error {}
 
 type Obj = Record<string, unknown>;
@@ -634,6 +664,49 @@ export function validateGameplay(raw: unknown): GameplayData {
       pickups: num(pl.pickups, 'pools.pickups', { min: 1, int: true }),
     },
   };
+}
+
+export function validateCharacters(raw: unknown): CharactersData {
+  const o = obj(raw, 'characters');
+  const out = {} as CharactersData;
+  for (const id of CHARACTER_IDS) {
+    const path = `characters.${id}`;
+    const c = obj(o[id], path);
+    const w = obj(c.weapon, `${path}.weapon`);
+    const unlock = c.unlockStage;
+    if (unlock !== null && typeof unlock !== 'string') {
+      throw new DataError(`${path}.unlockStage: harus teks atau null`);
+    }
+    out[id] = {
+      id,
+      available: c.available === true,
+      unlockStage: unlock,
+      maxHpBonus: num(c.maxHpBonus, `${path}.maxHpBonus`, { min: 0, max: 3, int: true }),
+      radius: num(c.radius, `${path}.radius`, { min: 4, max: 14 }),
+      moveSpeedFactor: num(c.moveSpeedFactor, `${path}.moveSpeedFactor`, { min: 0.5, max: 1.5 }),
+      fireIntervalFactor: num(c.fireIntervalFactor, `${path}.fireIntervalFactor`, {
+        min: 0.5,
+        max: 2,
+      }),
+      weapon: {
+        shots: num(w.shots, `${path}.weapon.shots`, { min: 1, max: 5, int: true }),
+        ...(w.spreadDeg !== undefined
+          ? { spreadDeg: num(w.spreadDeg, `${path}.weapon.spreadDeg`, { min: 1, max: 60 }) }
+          : {}),
+        rangeFactor: num(w.rangeFactor, `${path}.weapon.rangeFactor`, { min: 0.3, max: 2 }),
+        damageFactor: num(w.damageFactor, `${path}.weapon.damageFactor`, { min: 0.5, max: 3 }),
+      },
+    };
+  }
+  if (!out.neutrophil.available || out.neutrophil.unlockStage !== null) {
+    throw new DataError('characters.neutrophil: harus tersedia dan terbuka sejak awal');
+  }
+  for (const k of Object.keys(o)) {
+    if (!CHARACTER_IDS.includes(k as CharacterId)) {
+      throw new DataError(`characters.${k}: sel tidak dikenal`);
+    }
+  }
+  return out;
 }
 
 export function validateStages(raw: unknown): StagesData {

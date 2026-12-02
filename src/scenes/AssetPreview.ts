@@ -83,6 +83,13 @@ export const PILOT_POWERUPS: PreviewAsset[] = [
   json: `art-source/sprites/${id}/export/${id}.json`,
 }));
 
+/** Sel imun baru (menunggu persetujuan): dibaca dari art-source lewat dev server. */
+export const PILOT_CHARACTERS: PreviewAsset[] = ['char_macrophage'].map((id) => ({
+  key: `preview_${id}`,
+  png: `art-source/sprites/${id}/export/${id}.png`,
+  json: `art-source/sprites/${id}/export/${id}.json`,
+}));
+
 /** Lantai World 1 (sebelum disetujui: dibaca dari art-source lewat dev server). */
 export const PILOT_FLOOR = {
   map: 'preview_vessel_map',
@@ -136,7 +143,7 @@ export class AssetPreviewScene extends Phaser.Scene {
       if (!this.textures.exists(a.key)) this.load.aseprite(a.key, a.png, a.json);
     }
     if (this.floor) {
-      for (const a of PILOT_POWERUPS) {
+      for (const a of [...PILOT_POWERUPS, ...PILOT_CHARACTERS]) {
         if (!this.textures.exists(a.key)) this.load.aseprite(a.key, a.png, a.json);
       }
     }
@@ -317,6 +324,13 @@ export class AssetPreviewScene extends Phaser.Scene {
     loop(250, 180, PICKUPS.sayur, 'idle');
     loop(398, 214, PICKUPS.barbel, 'idle');
     // Power-up sementara baru (menunggu persetujuan), berdampingan dengan item lama.
+    // Makrofag (menunggu persetujuan) di samping Neutrofil, untuk membandingkan ukuran dan warna.
+    for (const a of PILOT_CHARACTERS) {
+      registerAsepriteAnimations(this, a.key);
+      loop(400, 180, a.key, 'idle').setDepth(3);
+      this.add.sprite(405, 180, PLAYER.eye, '0').setDepth(4);
+      loop(480, 130, a.key, 'move').setDepth(3);
+    }
     PILOT_POWERUPS.forEach((a, i) => {
       registerAsepriteAnimations(this, a.key);
       loop(270 + i * 26, 232, a.key, 'idle');

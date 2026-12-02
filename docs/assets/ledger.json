@@ -223,6 +223,17 @@
       "tool": "tools/sprites/generate-props.ts (kode project)",
       "license": "Karya orisinal project (tanpa AI, tanpa asset pihak ketiga)",
       "createdAt": "2026-12-02"
+    },
+    {
+      "id": "char_macrophage",
+      "files": [
+        "art-source/sprites/char_macrophage/export/char_macrophage.png",
+        "art-source/sprites/char_macrophage/export/char_macrophage.json"
+      ],
+      "method": "procedural / renderer sel di kode",
+      "tool": "tools/sprites/generate-props.ts (kode project)",
+      "license": "Karya orisinal project (tanpa AI, tanpa asset pihak ketiga)",
+      "createdAt": "2026-12-02"
     }
   ]
 }

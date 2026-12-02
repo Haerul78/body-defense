@@ -9,32 +9,8 @@ import { drawGrid, exportSprite, type ExportFrame } from './export.ts';
 const APP = 'body-defense/tools/sprites/generate-props.ts';
 const OUT = '2e222f';
 
-// ---------- Pemain: Neutrofil (sel darah putih dengan inti bersegmen) ----------
-
-function neutrophil(): void {
-  const rng = mulberry32(501);
-  const granules = Array.from({ length: 6 }, () => {
-    const a = rng() * Math.PI * 2;
-    const d = 0.45 + rng() * 0.35;
-    return { u: Math.cos(a) * d, v: Math.sin(a) * d, r: 0.55, color: '30e1b9' };
-  });
-  const def: CellDef = {
-    size: 32,
-    shape: { kind: 'circle', radius: 9.5 },
-    ramp: { outline: OUT, shadow: '9babb2', base: 'c7dcd0', light: 'c7dcd0', highlight: 'ffffff' },
-    // Inti neutrofil bersegmen 3 lobus (ciri khas yang edukatif) + granula teal.
-    organelles: [
-      { u: -0.36, v: 0.12, r: 1.7, color: '905ea9' },
-      { u: 0, v: -0.08, r: 1.8, color: '905ea9' },
-      { u: 0.36, v: 0.12, r: 1.7, color: '905ea9' },
-      { u: -0.18, v: 0.02, r: 0.9, color: '6b3e75' },
-      { u: 0.18, v: 0.02, r: 0.9, color: '6b3e75' },
-      ...granules,
-    ],
-    eyes: [],
-    eyeWhite: 'ffffff',
-    pupil: OUT,
-  };
+/** Animasi pemain yang sama untuk semua sel imun (squash & stretch, kilat, bubar saat mati). */
+function exportPlayerCell(id: string, def: CellDef, seed: number): void {
   const s = (sx: number, sy: number, extra: Partial<FrameParams> = {}): FrameParams => ({
     sx,
     sy,
@@ -84,9 +60,63 @@ function neutrophil(): void {
   };
   const frames: ExportFrame[] = [];
   for (const [tag, list] of Object.entries(anims)) {
-    list.forEach((f, i) => frames.push({ tag, raster: renderCell(def, f.p, 501 + i), ms: f.ms }));
+    list.forEach((f, i) => frames.push({ tag, raster: renderCell(def, f.p, seed + i), ms: f.ms }));
   }
-  exportSprite('char_neutrophil', 32, frames, APP);
+  exportSprite(id, 32, frames, APP);
+}
+
+// ---------- Pemain: Makrofag (sel besar berwarna persik dengan inti bersungut dan vakuola) ----------
+
+function macrophage(): void {
+  const def: CellDef = {
+    size: 32,
+    shape: { kind: 'circle', radius: 11.5 },
+    ramp: { outline: OUT, shadow: 'f68181', base: 'fca790', light: 'fdcbb0', highlight: 'ffffff' },
+    // Inti besar berlekuk (ginjal) + vakuola fagosit terang: ciri makrofag yang "menelan" patogen.
+    organelles: [
+      { u: -0.3, v: 0.05, r: 2.7, color: 'a24b6f' },
+      { u: 0.18, v: -0.05, r: 2.5, color: 'a24b6f' },
+      { u: 0, v: 0.3, r: 1.9, color: 'a24b6f' },
+      { u: -0.05, v: 0.08, r: 1.2, color: '753c54' },
+      { u: 0.5, v: 0.45, r: 1.2, color: 'fbff86' },
+      { u: -0.55, v: -0.5, r: 1.1, color: 'fbff86' },
+      { u: 0.55, v: -0.4, r: 1, color: 'cf657f' },
+      { u: -0.45, v: 0.55, r: 1, color: 'cf657f' },
+    ],
+    eyes: [],
+    eyeWhite: 'ffffff',
+    pupil: OUT,
+  };
+  exportPlayerCell('char_macrophage', def, 601);
+}
+
+// ---------- Pemain: Neutrofil (sel darah putih dengan inti bersegmen) ----------
+
+function neutrophil(): void {
+  const rng = mulberry32(501);
+  const granules = Array.from({ length: 6 }, () => {
+    const a = rng() * Math.PI * 2;
+    const d = 0.45 + rng() * 0.35;
+    return { u: Math.cos(a) * d, v: Math.sin(a) * d, r: 0.55, color: '30e1b9' };
+  });
+  const def: CellDef = {
+    size: 32,
+    shape: { kind: 'circle', radius: 9.5 },
+    ramp: { outline: OUT, shadow: '9babb2', base: 'c7dcd0', light: 'c7dcd0', highlight: 'ffffff' },
+    // Inti neutrofil bersegmen 3 lobus (ciri khas yang edukatif) + granula teal.
+    organelles: [
+      { u: -0.36, v: 0.12, r: 1.7, color: '905ea9' },
+      { u: 0, v: -0.08, r: 1.8, color: '905ea9' },
+      { u: 0.36, v: 0.12, r: 1.7, color: '905ea9' },
+      { u: -0.18, v: 0.02, r: 0.9, color: '6b3e75' },
+      { u: 0.18, v: 0.02, r: 0.9, color: '6b3e75' },
+      ...granules,
+    ],
+    eyes: [],
+    eyeWhite: 'ffffff',
+    pupil: OUT,
+  };
+  exportPlayerCell('char_neutrophil', def, 501);
 }
 
 // ---------- Mata pemain: 8 arah (E, SE, S, SW, W, NW, N, NE) ----------
@@ -309,6 +339,7 @@ function telegraph(): void {
 
 const ALL: Record<string, () => void> = {
   char_neutrophil: neutrophil,
+  char_macrophage: macrophage,
   char_neutrophil_eye: eye,
   proj: bullets,
   pickup_sayur: () =>

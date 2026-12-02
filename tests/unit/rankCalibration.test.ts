@@ -10,6 +10,8 @@ import { validateStages } from '../../src/core/data/schema';
  * S di antara 75% dan 100% rata-rata skor bot, dan semua run bot yang menang mendapat S.
  */
 interface BotRun {
+  /** Data lama tidak punya field ini: berarti Neutrofil. */
+  character?: string;
   stageId: string;
   win: boolean;
   score: number;
@@ -23,7 +25,9 @@ const runs: BotRun[] = readdirSync(DIR)
       .split('\n')
       .filter((l) => l.trim() !== '')
       .map((l) => JSON.parse(l) as BotRun),
-  );
+  )
+  // Ambang rank dikalibrasi dengan Neutrofil (sel dasar); sel lain diukur terpisah.
+  .filter((r) => (r.character ?? 'neutrophil') === 'neutrophil');
 const stages = validateStages(stagesRaw);
 
 describe('kalibrasi rank terhadap bot playtest', () => {

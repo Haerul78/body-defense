@@ -155,7 +155,9 @@ test('pilih sel: pratinjau Neutrofil tampil saat difokuskan dan hilang di tombol
   let texts = await visibleTexts(page, 'CharacterSelect');
   expect(texts).toContain('Seimbang');
   expect(texts).toContain('Menembakkan granula dengan cepat');
-  expect(texts).toContain('Sel imun lain segera hadir');
+  expect(
+    texts.some((t) => t.includes('Makrofag: menangkan 1-3') && t.includes('Sel T: segera hadir')),
+  ).toBe(true);
 
   await page.keyboard.press('ArrowDown'); // Makrofag & Sel T terkunci -> "Kembali"
   await expect.poll(() => focusedButton(page, 'CharacterSelect')).toBe('btn:Kembali');

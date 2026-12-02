@@ -2,7 +2,8 @@
  * Upgrade antar-wave (GDD §3.10) — logika murni (tanpa Phaser). Berlaku selama satu stage.
  * Angkanya ada di `src/data/gameplay.json`; di sini hanya cara menerapkannya.
  */
-import type { GameplayData, UpgradeDef, UpgradeId } from './data/schema';
+import { BASE_CHARACTER } from './characters';
+import type { CharacterDef, GameplayData, UpgradeDef, UpgradeId } from './data/schema';
 import { NO_META, type MetaBonus } from './memory';
 import type { Rng } from './rng';
 
@@ -13,6 +14,10 @@ export interface PlayerStats {
   pierce: number;
   /** Jumlah granula tiap tembakan. */
   shots: number;
+  /** Sudut antar granula (derajat). */
+  spreadDeg: number;
+  /** Jarak tembak maksimum (px). */
+  bulletRange: number;
   bulletSpeed: number;
   moveSpeed: number;
   magnetRadius: number;
@@ -72,18 +77,28 @@ export class UpgradeState {
   /**
    * Stat akhir. `meta` = bonus permanen dari Memori Imun; dijumlahkan dengan bonus upgrade
    * stage ini (bukan dikalikan), sehingga tiap sumber tetap terbaca sebagai persentase sendiri.
+   * `character` = sel yang dimainkan: ia mengalikan hasil akhir (kecepatan, jeda tembak, damage) dan
+   * menentukan pola dasar senjata (jumlah granula, sudut, jarak); upgrade menambah di atasnya.
    */
   stats(
-    base: Pick<GameplayData, 'player' | 'weapon' | 'pickups'>,
+    base: Pick<GameplayData, 'player' | 'weapon' | 'pickups' | 'upgrades'>,
     meta: Readonly<MetaBonus> = NO_META,
+    character: CharacterDef = BASE_CHARACTER,
   ): PlayerStats {
     return {
-      fireIntervalMs: base.weapon.fireIntervalMs / (1 + this.bonus('fireRate') + meta.fireRate),
-      damage: base.weapon.damage * (1 + this.bonus('damage')),
+      fireIntervalMs:
+        (base.weapon.fireIntervalMs / (1 + this.bonus('fireRate') + meta.fireRate)) *
+        character.fireIntervalFactor,
+      damage: base.weapon.damage * (1 + this.bonus('damage')) * character.weapon.damageFactor,
       pierce: this.bonus('pierce'),
-      shots: 1 + this.bonus('multishot'),
+      shots: character.weapon.shots + this.bonus('multishot'),
+      spreadDeg: character.weapon.spreadDeg ?? base.upgrades.multishotSpreadDeg,
+      bulletRange: base.weapon.bulletRange * character.weapon.rangeFactor,
       bulletSpeed: base.weapon.bulletSpeed * (1 + this.bonus('bulletSpeed')),
-      moveSpeed: base.player.speed * (1 + this.bonus('moveSpeed') + meta.moveSpeed),
+      moveSpeed:
+        base.player.speed *
+        (1 + this.bonus('moveSpeed') + meta.moveSpeed) *
+        character.moveSpeedFactor,
       magnetRadius: base.pickups.magnetRadius * (1 + this.bonus('magnet') + meta.magnet),
       dashCooldownMs:
         base.player.dash.cooldownMs * (1 - this.bonus('dashCooldown') - meta.dashCooldown),

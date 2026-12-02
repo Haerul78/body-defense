@@ -226,16 +226,32 @@ export class ResultScene extends Phaser.Scene {
       .setOrigin(0.5)
       .setName('result-memory');
     const next = r.win ? nextStage(STAGE_ORDER, r.stageId) : null;
+    // Baris pengumuman bertumpuk dari atas; tiap baris hanya ada bila relevan.
+    let y = 164;
+    const announce = (text: string, color: string, name: string): void => {
+      this.add
+        .text(320, y, text, textStyle(8, color, WRAP))
+        .setOrigin(0.5)
+        .setName(name);
+      y += 16;
+    };
     if (r.newEntries.length > 0) {
       const names = r.newEntries.map((id) => findEntry(codexOf(this), id)?.name ?? id).join(', ');
-      this.add
-        .text(320, 164, t('result.newEntries', { names }), textStyle(8, TextColor.gold, WRAP))
-        .setOrigin(0.5);
+      announce(t('result.newEntries', { names }), TextColor.gold, 'result-entries');
     }
-    if (r.win && !next) addNote(this, t('result.world1Done'), 180);
+    if (r.newCharacters.length > 0) {
+      const names = r.newCharacters.map((id) => t(`char.${id}`)).join(', ');
+      announce(t('result.newCharacters', { names }), TextColor.gold, 'result-characters');
+    }
+    if (r.win && !next) announce(t('result.world1Done'), TextColor.dim, 'result-world');
     if (r.fact) {
       const text = this.add
-        .text(320, 198, `${r.fact.entryName}: ${r.fact.text}`, textStyle(8, TextColor.body, WRAP))
+        .text(
+          320,
+          Math.max(198, y + 6),
+          `${r.fact.entryName}: ${r.fact.text}`,
+          textStyle(8, TextColor.body, WRAP),
+        )
         .setOrigin(0.5, 0);
       this.add
         .text(

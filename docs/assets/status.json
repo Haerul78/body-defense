@@ -60,7 +60,7 @@
     "char_neutrophil": {
       "status": "integrated",
       "hash": "fba2c102b37e7c1c",
-      "qcAt": "2026-12-01T15:11:34.370Z",
+      "qcAt": "2026-12-02T07:29:31.850Z",
       "errors": 0,
       "warnings": 0,
       "previewedAt": "2026-12-01T14:36:06.394Z",
@@ -251,6 +251,15 @@
       "approvedBy": "pengguna (chat)",
       "note": "Disetujui pengguna di chat setelah pratinjau powerups-sheet/floor (2026-12-02)",
       "integratedAt": "2026-12-02T03:39:41.304Z"
+    },
+    "char_macrophage": {
+      "status": "previewed",
+      "hash": "3fa17fcd4afabc3e",
+      "qcAt": "2026-12-02T07:29:31.827Z",
+      "errors": 0,
+      "warnings": 0,
+      "previewedAt": "2026-12-02T07:30:42.000Z",
+      "preview": "art-source/preview/macrophage-floor.png + macrophage-sheet.png (AssetPreview floor)"
     }
   }
 }

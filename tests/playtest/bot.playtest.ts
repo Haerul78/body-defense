@@ -9,7 +9,7 @@ import { test, type Page } from '@playwright/test';
  *
  * Variabel lingkungan `BOT_META=max` memberi bot semua peningkatan Memori Imun pada tingkat maksimal
  * (pemain veteran); tanpa itu bot memulai dengan save kosong (pemain baru). Bot selalu memungut
- * power-up sementara yang lewat di dekatnya.
+ * power-up sementara yang lewat di dekatnya. `BOT_CHAR=macrophage` memainkan sel itu (bawaan: neutrophil).
  */
 
 interface BotResult {
@@ -27,6 +27,8 @@ interface BotResult {
   upgrades: string[];
   /** Tingkat Memori Imun yang dipakai bot: 'none' atau 'max'. */
   meta: string;
+  /** Sel imun yang dimainkan bot. */
+  character: string;
   /** Berapa kali tiap power-up sementara diaktifkan (diambil atau diperbarui). */
   powerups: Record<string, number>;
   /** null bila stage tidak sampai ke boss. */
@@ -38,6 +40,7 @@ async function playStage(page: Page, stageId: string, seed: number): Promise<Bot
   await page.waitForFunction(() => window.__BD__?.ready === true);
   await page.waitForFunction(() => window.__BD__?.activeScenes().includes('Title') ?? false);
   const meta = process.env.BOT_META === 'max' ? 'max' : 'none';
+  const character = process.env.BOT_CHAR ?? 'neutrophil';
   if (meta === 'max') {
     await page.evaluate(async () => {
       const save = window.__BD__!.game.registry.get('saveManager') as {
@@ -50,16 +53,16 @@ async function playStage(page: Page, stageId: string, seed: number): Promise<Bot
     });
   }
   await page.evaluate(
-    ([id, s]) => {
+    ([id, s, c]) => {
       const w = window as unknown as { __botResult?: unknown };
       w.__botResult = undefined;
       const bus = window.__BD__!.game.registry.get('events') as {
         on(e: string, fn: (r: unknown) => void): void;
       };
       bus.on('game:over', (r) => (w.__botResult = r));
-      window.__BD__!.goto('Game', { stageId: id, seed: s });
+      window.__BD__!.goto('Game', { stageId: id, seed: s, characterId: c });
     },
-    [stageId, seed] as const,
+    [stageId, seed, character] as const,
   );
   await page.waitForFunction(() => window.__BD__?.play() != null);
 
@@ -217,7 +220,7 @@ async function playStage(page: Page, stageId: string, seed: number): Promise<Bot
     { timeout: 300_000, polling: 500 },
   );
   return page.evaluate(
-    ([id, s, metaLevel]) => {
+    ([id, s, metaLevel, charId]) => {
       const w = window as unknown as {
         __botResult: { win: boolean; score: number; rank: string | null; bestCombo: number };
         __botLast: { wave: number; damageTaken: number; elapsedMs: number; upgrades: string[] };
@@ -240,6 +243,7 @@ async function playStage(page: Page, stageId: string, seed: number): Promise<Bot
         minFps: w.__botMinFps,
         upgrades: w.__botLast.upgrades,
         meta: metaLevel,
+        character: charId,
         powerups: w.__botPower,
         boss: w.__botBoss
           ? {
@@ -252,7 +256,7 @@ async function playStage(page: Page, stageId: string, seed: number): Promise<Bot
           : null,
       };
     },
-    [stageId, seed, meta] as const,
+    [stageId, seed, meta, character] as const,
   );
 }
 
@@ -269,7 +273,10 @@ for (const [stageId, seed] of RUNS) {
   test(`bot ${stageId} seed ${seed}`, async ({ page }) => {
     const r = await playStage(page, stageId, seed);
     mkdirSync('test-results', { recursive: true });
-    appendFileSync(`test-results/bot-playtest-${r.meta}.jsonl`, JSON.stringify(r) + '\n');
+    appendFileSync(
+      `test-results/bot-playtest-${r.character}-${r.meta}.jsonl`,
+      JSON.stringify(r) + '\n',
+    );
     console.log(JSON.stringify(r));
   });
 }

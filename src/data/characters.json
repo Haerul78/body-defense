@@ -1,0 +1,42 @@
+{
+  "neutrophil": {
+    "available": true,
+    "unlockStage": null,
+    "maxHpBonus": 0,
+    "radius": 9,
+    "moveSpeedFactor": 1,
+    "fireIntervalFactor": 1,
+    "weapon": {
+      "shots": 1,
+      "rangeFactor": 1,
+      "damageFactor": 1
+    }
+  },
+  "macrophage": {
+    "available": true,
+    "unlockStage": "1-3",
+    "maxHpBonus": 1,
+    "radius": 11,
+    "moveSpeedFactor": 0.9,
+    "fireIntervalFactor": 1.2,
+    "weapon": {
+      "shots": 3,
+      "spreadDeg": 22,
+      "rangeFactor": 0.55,
+      "damageFactor": 1
+    }
+  },
+  "tcell": {
+    "available": false,
+    "unlockStage": null,
+    "maxHpBonus": 0,
+    "radius": 9,
+    "moveSpeedFactor": 1,
+    "fireIntervalFactor": 1,
+    "weapon": {
+      "shots": 1,
+      "rangeFactor": 1,
+      "damageFactor": 1
+    }
+  }
+}
