@@ -14,6 +14,7 @@ import { blinkAlpha } from '../core/blink';
 import { pickFact } from '../core/codex';
 import { BossBrain, type BossEvent } from '../core/boss';
 import { currentAt, type CurrentState } from '../core/current';
+import { memoryEarned, metaBonuses, type MetaBonus } from '../core/memory';
 import { shotAngles, UpgradeState, type PlayerStats } from '../core/upgrades';
 import { CODEX, GAMEPLAY, STAGES } from '../config/data';
 import {
@@ -131,6 +132,8 @@ export class GameScene extends Phaser.Scene implements GameDebug {
    */
   private now = 0;
   private upgrades!: UpgradeState;
+  /** Bonus permanen Memori Imun, dibaca dari save saat stage dimulai. */
+  private meta!: MetaBonus;
   private stats!: PlayerStats;
   /** Aliran acak terpisah agar tawaran upgrade tidak menggeser pola spawn. */
   private upgradeRng!: Rng;
@@ -154,7 +157,8 @@ export class GameScene extends Phaser.Scene implements GameDebug {
     this.now = 0;
     this.upgradeDueAt = null;
     this.upgrades = new UpgradeState(GAMEPLAY.upgrades.list);
-    this.stats = this.upgrades.stats(GAMEPLAY);
+    this.meta = metaBonuses(GAMEPLAY.meta.perks, services(this).save.current.perks);
+    this.stats = this.upgrades.stats(GAMEPLAY, this.meta);
     this.upgradeRng = mulberry32((this.seedOverride ?? this.stage.seed) + 7919);
     this.ended = false;
     this.invincible = false;
@@ -187,7 +191,7 @@ export class GameScene extends Phaser.Scene implements GameDebug {
     this.currentFx = createCurrentFx(this);
     this.physics.world.setBounds(this.arena.x, this.arena.y, this.arena.width, this.arena.height);
 
-    this.health = new Health(g.player.maxHp, g.player.hitInvulnMs);
+    this.health = new Health(g.player.maxHp, this.stats.hitInvulnMs);
     this.combo = new ComboScore(g.combo);
     this.director = new WaveDirector(this.stage);
 
@@ -814,7 +818,7 @@ export class GameScene extends Phaser.Scene implements GameDebug {
   private applyUpgrade(id: string): void {
     if (!UPGRADE_IDS.includes(id as UpgradeId) || !this.upgrades.take(id as UpgradeId)) return;
     const before = this.stats.bonusHp;
-    this.stats = this.upgrades.stats(GAMEPLAY);
+    this.stats = this.upgrades.stats(GAMEPLAY, this.meta);
     const events = services(this).events;
     if (this.stats.bonusHp > before) {
       this.health.raiseMaxHp(this.stats.bonusHp - before);
@@ -849,6 +853,7 @@ export class GameScene extends Phaser.Scene implements GameDebug {
     const kinds = [...this.defeatedKinds];
     const unlocked = svc.save.current.codex;
     const newEntries = kinds.filter((k) => !unlocked.includes(k));
+    const memoryGain = memoryEarned(score, win, win && !prev?.cleared, GAMEPLAY.meta.earn);
     const result: RunResult = {
       stageId: this.stageId,
       win,
@@ -858,6 +863,7 @@ export class GameScene extends Phaser.Scene implements GameDebug {
       newBest,
       newEntries,
       fact: pickFact(CODEX, { newIds: newEntries, defeated: kinds, unlocked }, this.upgradeRng),
+      memory: { earned: memoryGain, total: svc.save.current.immuneMemory + memoryGain },
     };
     svc.events.emit('hud:banner', win ? 'ORGAN PULIH!' : 'INFEKSI MENYEBAR');
     svc.events.emit('game:over', result);
@@ -870,6 +876,7 @@ export class GameScene extends Phaser.Scene implements GameDebug {
           bestRank: rank ? betterRank(p.bestRank, rank) : p.bestRank,
         };
         d.codex = [...new Set([...d.codex, ...kinds])];
+        d.immuneMemory += memoryGain;
       })
       .then(() =>
         this.time.delayedCall(this.brain && win ? BOSS_END_DELAY_MS : END_DELAY_MS, () =>
@@ -914,6 +921,7 @@ export class GameScene extends Phaser.Scene implements GameDebug {
       stageId: this.stageId,
       hp: this.health.hp,
       maxHp: this.health.maxHp,
+      hitInvulnMs: this.health.hitInvulnMs,
       shield: this.health.shield,
       score: this.combo.score,
       combo: this.combo.combo,
@@ -947,6 +955,7 @@ export class GameScene extends Phaser.Scene implements GameDebug {
       dashReady: this.now >= this.dashReadyAt,
       elapsedMs: Math.round(this.now),
       upgrades: this.upgrades.summary(),
+      meta: { ...this.meta },
       stats: { ...this.stats },
       damageTaken: this.damageTaken,
       boss: this.brain

@@ -3,6 +3,7 @@
  * Angkanya ada di `src/data/gameplay.json`; di sini hanya cara menerapkannya.
  */
 import type { GameplayData, UpgradeDef, UpgradeId } from './data/schema';
+import { NO_META, type MetaBonus } from './memory';
 import type { Rng } from './rng';
 
 export interface PlayerStats {
@@ -18,6 +19,8 @@ export interface PlayerStats {
   dashCooldownMs: number;
   /** Tambahan hati maksimum. */
   bonusHp: number;
+  /** Lama kebal setelah terkena serangan. */
+  hitInvulnMs: number;
 }
 
 export class UpgradeState {
@@ -63,17 +66,26 @@ export class UpgradeState {
     return this.count(id) * (this.defs.find((d) => d.id === id)?.amount ?? 0);
   }
 
-  stats(base: Pick<GameplayData, 'player' | 'weapon' | 'pickups'>): PlayerStats {
+  /**
+   * Stat akhir. `meta` = bonus permanen dari Memori Imun; dijumlahkan dengan bonus upgrade
+   * stage ini (bukan dikalikan), sehingga tiap sumber tetap terbaca sebagai persentase sendiri.
+   */
+  stats(
+    base: Pick<GameplayData, 'player' | 'weapon' | 'pickups'>,
+    meta: Readonly<MetaBonus> = NO_META,
+  ): PlayerStats {
     return {
-      fireIntervalMs: base.weapon.fireIntervalMs / (1 + this.bonus('fireRate')),
+      fireIntervalMs: base.weapon.fireIntervalMs / (1 + this.bonus('fireRate') + meta.fireRate),
       damage: base.weapon.damage * (1 + this.bonus('damage')),
       pierce: this.bonus('pierce'),
       shots: 1 + this.bonus('multishot'),
       bulletSpeed: base.weapon.bulletSpeed * (1 + this.bonus('bulletSpeed')),
-      moveSpeed: base.player.speed * (1 + this.bonus('moveSpeed')),
-      magnetRadius: base.pickups.magnetRadius * (1 + this.bonus('magnet')),
-      dashCooldownMs: base.player.dash.cooldownMs * (1 - this.bonus('dashCooldown')),
+      moveSpeed: base.player.speed * (1 + this.bonus('moveSpeed') + meta.moveSpeed),
+      magnetRadius: base.pickups.magnetRadius * (1 + this.bonus('magnet') + meta.magnet),
+      dashCooldownMs:
+        base.player.dash.cooldownMs * (1 - this.bonus('dashCooldown') - meta.dashCooldown),
       bonusHp: this.bonus('maxHp'),
+      hitInvulnMs: base.player.hitInvulnMs * (1 + meta.hitInvuln),
     };
   }
 }

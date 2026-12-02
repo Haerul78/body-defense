@@ -75,6 +75,8 @@ export interface RunResult {
   newEntries: string[];
   /** Satu fakta kesehatan bersumber untuk layar hasil. */
   fact: FactPick | null;
+  /** Memori Imun dari run ini dan saldo sesudahnya. */
+  memory: { earned: number; total: number };
 }
 
 /** Peta event game. Tambahkan event baru di sini agar tetap bertipe. */

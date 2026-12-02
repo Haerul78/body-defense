@@ -2,7 +2,7 @@
  * Skema save & migrasi (logika murni, tanpa Phaser/DOM) — TDR-09.
  * Naikkan SAVE_VERSION dan tambahkan langkah di `migrateSave` setiap kali skema berubah.
  */
-export const SAVE_VERSION = 1;
+export const SAVE_VERSION = 2;
 
 export type Language = 'id' | 'en';
 export type Rank = 'S' | 'A' | 'B' | 'C';
@@ -25,7 +25,10 @@ export interface SaveData {
   version: typeof SAVE_VERSION;
   settings: Settings;
   progress: Record<string, StageProgress>;
+  /** Saldo Memori Imun yang belum dibelanjakan. */
   immuneMemory: number;
+  /** Tingkat tiap peningkatan permanen (id -> tingkat); yang belum dibeli tidak ada. Sejak v2. */
+  perks: Record<string, number>;
   unlockedCharacters: string[];
   codex: string[];
 }
@@ -49,6 +52,7 @@ export function createDefaultSave(): SaveData {
     },
     progress: {},
     immuneMemory: 0,
+    perks: {},
     unlockedCharacters: ['neutrophil'],
     codex: [],
   };
@@ -80,7 +84,8 @@ export function migrateSave(raw: unknown): MigrateResult {
     return { data: def, status: 'reset' };
   }
 
-  // Langkah migrasi v1 -> v2 dst. ditambahkan di sini.
+  // v1 -> v2: field `perks` ditambahkan. Save v1 tidak punya, sehingga terisi `{}` di bawah.
+  // Langkah migrasi berikutnya ditambahkan di sini.
 
   const s = isRecord(raw.settings) ? raw.settings : {};
   const settings: Settings = {
@@ -104,6 +109,14 @@ export function migrateSave(raw: unknown): MigrateResult {
     }
   }
 
+  const perks: Record<string, number> = {};
+  if (isRecord(raw.perks)) {
+    for (const [id, level] of Object.entries(raw.perks)) {
+      const n = nonNegInt(level, 0);
+      if (n > 0) perks[id] = n;
+    }
+  }
+
   const unlocked = stringArray(raw.unlockedCharacters, def.unlockedCharacters);
   if (!unlocked.includes('neutrophil')) unlocked.unshift('neutrophil');
 
@@ -112,6 +125,7 @@ export function migrateSave(raw: unknown): MigrateResult {
     settings,
     progress,
     immuneMemory: nonNegInt(raw.immuneMemory, 0),
+    perks,
     unlockedCharacters: unlocked,
     codex: stringArray(raw.codex, []),
   };

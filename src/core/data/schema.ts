@@ -99,7 +99,44 @@ export interface UpgradesData {
   list: UpgradeDef[];
 }
 
+/** Peningkatan permanen yang dibeli dengan Memori Imun (GDD §3.11). */
+export const META_PERK_IDS = [
+  'fireRate',
+  'moveSpeed',
+  'dashCooldown',
+  'magnet',
+  'hitInvuln',
+] as const;
+export type MetaPerkId = (typeof META_PERK_IDS)[number];
+
+/** Batas total bonus permanen per stat (GDD §3.11: maks +15%). */
+export const META_CAP = 0.15;
+
+export interface MetaPerkDef {
+  id: MetaPerkId;
+  name: string;
+  description: string;
+  /** Bonus per tingkat sebagai pecahan (0.03 = 3%). */
+  amount: number;
+  maxLevel: number;
+  /** Harga tingkat pertama; tingkat ke-n berharga `baseCost * n`. */
+  baseCost: number;
+}
+
+export interface MetaData {
+  earn: {
+    /** Skor per 1 Memori Imun. */
+    perScore: number;
+    /** Faktor skor bila kalah (0..1). */
+    lossFactor: number;
+    /** Bonus sekali per stage, saat pertama kali dimenangkan. */
+    firstClearBonus: number;
+  };
+  perks: MetaPerkDef[];
+}
+
 export interface GameplayData {
+  meta: MetaData;
   player: {
     speed: number;
     radius: number;
@@ -330,6 +367,47 @@ function validateUpgrades(raw: unknown): UpgradesData {
   };
 }
 
+function validateMeta(raw: unknown, upgrades: UpgradesData): MetaData {
+  const o = obj(raw, 'meta');
+  const e = obj(o.earn, 'meta.earn');
+  const perks = arr(o.perks, 'meta.perks').map((v, i): MetaPerkDef => {
+    const path = `meta.perks[${i}]`;
+    const p = obj(v, path);
+    const def: MetaPerkDef = {
+      id: oneOf(p.id, META_PERK_IDS, `${path}.id`),
+      name: text(p.name, `${path}.name`),
+      description: text(p.description, `${path}.description`),
+      amount: num(p.amount, `${path}.amount`, pos),
+      maxLevel: num(p.maxLevel, `${path}.maxLevel`, { min: 1, int: true }),
+      baseCost: num(p.baseCost, `${path}.baseCost`, { min: 1, int: true }),
+    };
+    // 1e-9: selisih pembulatan desimal (0.03 x 5 = 0.15000000000000002).
+    if (def.amount * def.maxLevel > META_CAP + 1e-9) {
+      throw new DataError(`${path}: total bonus maksimal ${META_CAP * 100}%`);
+    }
+    return def;
+  });
+  const ids = perks.map((p) => p.id);
+  if (new Set(ids).size !== ids.length) throw new DataError('meta.perks: id tidak boleh ganda');
+  for (const k of META_PERK_IDS) {
+    if (!ids.includes(k)) throw new DataError(`meta.perks: peningkatan "${k}" belum ada`);
+  }
+  // Jeda dash memotong sebagian; gabungan upgrade antar-wave dan permanen harus < 100%.
+  const dash = upgrades.list.find((d) => d.id === 'dashCooldown');
+  const metaDash = perks.find((p) => p.id === 'dashCooldown')!;
+  if (dash && dash.amount * dash.maxStacks + metaDash.amount * metaDash.maxLevel >= 1) {
+    throw new DataError('meta.perks: gabungan pengurangan jeda dash harus < 1');
+  }
+  return {
+    earn: {
+      perScore: num(e.perScore, 'meta.earn.perScore', { min: 1, int: true }),
+      lossFactor: num(e.lossFactor, 'meta.earn.lossFactor', { min: 0, max: 1 }),
+      firstClearBonus: num(e.firstClearBonus, 'meta.earn.firstClearBonus', { min: 0, int: true }),
+    },
+    perks,
+  };
+}
+
 function validateEnemy(raw: unknown, path: string): EnemyDef {
   const o = obj(raw, path);
   const behavior = oneOf(o.behavior, ['chase', 'swarm', 'ranged'] as const, `${path}.behavior`);
@@ -474,9 +552,11 @@ export function validateGameplay(raw: unknown): GameplayData {
   const bo = obj(o.bosses, 'bosses');
   const bosses = {} as Record<BossKind, BossDef>;
   for (const k of BOSS_KINDS) bosses[k] = validateBoss(bo[k], `bosses.${k}`);
+  const upgrades = validateUpgrades(o.upgrades);
   return {
     bosses,
-    upgrades: validateUpgrades(o.upgrades),
+    upgrades,
+    meta: validateMeta(o.meta, upgrades),
     player: {
       speed: num(p.speed, 'player.speed', pos),
       radius: num(p.radius, 'player.radius', pos),

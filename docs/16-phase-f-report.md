@@ -213,6 +213,63 @@ dijaga).
   dan tidak ditangkap sebagai error halaman. Dugaan: sisa saat halaman ditutup di akhir test; penyebabnya
   belum dipastikan.
 
+## Batch 5 — Memori Imun (2026-12-02)
+
+GDD §3.11: mata uang meta dari skor, dibelanjakan untuk peningkatan permanen kecil (maks +15% per stat).
+
+### Yang dibuat
+| Bagian | Isi | File |
+|---|---|---|
+| Data | `meta.earn` (cara dapat) dan `meta.perks` (5 peningkatan); divalidasi: tiap peningkatan ≤ +15%, semua id ada, gabungan jeda dash (upgrade stage + permanen) < 100% | `src/data/gameplay.json`, `core/data/schema.ts` |
+| Logika murni | `memoryEarned`, `nextCost`, `buyPerk`, `refundAll`, `metaBonuses` (tingkat dibatasi 0..maks, id asing diabaikan) | `src/core/memory.ts` |
+| Save | **Versi 2**: field `perks` (id → tingkat). Save v1 bermigrasi dengan saldo dan data lain utuh | `core/save/SaveData.ts` |
+| Stat | Bonus permanen **dijumlahkan** dengan bonus upgrade stage (bukan dikalikan); stat baru `hitInvulnMs` | `core/upgrades.ts`, `scenes/Game.ts` |
+| Layar | "Memori Imun" dari menu judul: beli dengan Enter/klik/A, "Atur Ulang" mengembalikan semuanya | `src/scenes/memory.ts` |
+| Hasil | Layar hasil menampilkan `+N Memori Imun (saldo T)`; peta menampilkan saldo | `scenes/overlays.ts`, `menus.ts` |
+
+### Aturan dan angka (semua di `gameplay.json`, belum diuji manusia)
+- **Dapat:** 1 Memori per 100 skor; kalah dapat separuhnya; bonus +40 sekali saat stage pertama kali dimenangkan
+  (tidak pernah saat kalah). Skor stage 1-1 sekitar 6.000–14.000, jadi satu run ≈ 60–140 Memori.
+- **Harga:** tingkat ke-n berharga `harga dasar × n` (Laju Tembak: 30, 60, 90, 120, 150 = 450 sampai maksimal).
+
+| Peningkatan | Efek per tingkat | Tingkat maks | Total maks | Harga dasar |
+|---|---|---|---|---|
+| Laju Tembak | +3% kecepatan tembak | 5 | +15% | 30 |
+| Langkah Ringan | +3% kecepatan gerak | 5 | +15% | 25 |
+| Dash Pulih | −3% jeda dash | 5 | −15% | 30 |
+| Daya Pikat | +5% jangkauan ambil item | 3 | +15% | 20 |
+| Kulit Sigap | +3% waktu kebal setelah terkena | 5 | +15% | 40 |
+
+Membeli semuanya sampai maksimal butuh 450 + 375 + 450 + 120 + 600 = **1.995 Memori** (±15–30 run).
+Damage sengaja tidak dijadikan peningkatan: +15% damage tidak mengubah jumlah tembakan untuk musuh mana pun
+(HP 1, 2, 3) sehingga tidak terasa.
+
+### Keputusan
+- **Atur Ulang mengembalikan 100%.** Tidak ada penyesalan salah beli; harga dihitung ulang dari tingkat yang
+  dimiliki, jadi bila harga di `gameplay.json` diubah, pengembaliannya mengikuti harga baru.
+- **Dijumlahkan, bukan dikalikan:** upgrade stage maks +45% laju tembak + permanen maks +15% = +60%, bukan ×1,67.
+- **Save dibuat v2** (bukan menambah field diam-diam di v1) sesuai aturan migrasi di `SaveData.ts`.
+- **Karakter terbuka (Makrofag, Sel T) belum dikerjakan:** GDD menyebut unlock karakter lewat Memori, tetapi
+  kedua karakter itu belum punya sprite maupun senjata. Tombolnya tetap terkunci.
+
+### Pemeriksaan
+- `npm run check` lulus; unit test 115 → 140 (data, rumus dapat, harga, batas, beli/kembalikan, migrasi save).
+- `tests/e2e/memory.spec.ts`: 9 test (keyboard, uang kurang, maksimal + atur ulang, klik + muat ulang,
+  efek di game, save melebihi batas, dapat dari skor + bonus sekali, kalah separuh, saldo di peta).
+- **e2e penuh: 83/83 lulus** (3,5 menit; 74 lama + 9 baru). Tidak ada pesan `drawImage` di keluaran run ini.
+- Mutasi sengaja (semua tertangkap, lalu dipulihkan): Memori kurang satu masih bisa membeli; pengembalian salah
+  hitung; bonus menang pertama juga saat kalah; tingkat tanpa batas maksimum; Health tidak memakai
+  bonus Kulit Sigap; saldo tidak bertambah setelah run; bonus pertama selalu; pembelian tidak disimpan.
+- Tangkapan layar menemukan label "-" untuk tingkat 0 yang ambigu (terbaca minus pada Dash Pulih) → diganti
+  "belum ada".
+
+### Belum diuji / terbuka
+- **Keseimbangan ekonomi belum dimainkan manusia.** Angka (1 per 100 skor, 1.995 untuk semua) adalah tebakan
+  beralasan; perlu dirasakan lewat beberapa run.
+- Pembelian hanya lewat menu judul; belum ada tombol pintasan di layar hasil atau peta (hanya teks saldo).
+- Bonus permanen belum ikut dimasukkan ke bot playtest, jadi kalibrasi rank dan boss masih tanpa Memori.
+- Efek Kulit Sigap/Dash Pulih diuji lewat stat dan `hitInvulnMs`, belum lewat perilaku nyata di layar.
+
 ## Sisa Phase F
-Memori Imun · bahasa
-(id/en) · poles Title dan menu. Power-up sementara (GDD §3.10) belum masuk batch mana pun.
+Bahasa (id/en) · poles Title dan menu. Power-up sementara (GDD §3.10) dan unlock karakter lewat Memori belum
+masuk batch mana pun.

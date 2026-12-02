@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import gameplayRaw from '../../src/data/gameplay.json';
 import { Health } from '../../src/core/combat';
 import { UPGRADE_IDS, validateGameplay } from '../../src/core/data/schema';
+import { NO_META } from '../../src/core/memory';
 import { mulberry32 } from '../../src/core/rng';
 import { shotAngles, UpgradeState } from '../../src/core/upgrades';
 
@@ -39,7 +40,27 @@ describe('UpgradeState', () => {
       magnetRadius: data.pickups.magnetRadius,
       dashCooldownMs: data.player.dash.cooldownMs,
       bonusHp: 0,
+      hitInvulnMs: data.player.hitInvulnMs,
     });
+  });
+
+  it('bonus permanen dijumlahkan dengan upgrade stage, bukan dikalikan', () => {
+    const u = fresh();
+    u.take('fireRate'); // +15%
+    const meta = {
+      ...NO_META,
+      fireRate: 0.15,
+      moveSpeed: 0.09,
+      dashCooldown: 0.06,
+      hitInvuln: 0.15,
+    };
+    const s = u.stats(data, meta);
+    expect(s.fireIntervalMs).toBeCloseTo(250 / 1.3); // 1 + 0.15 + 0.15, bukan 1.15 x 1.15
+    expect(s.moveSpeed).toBeCloseTo(150 * 1.09);
+    expect(s.dashCooldownMs).toBeCloseTo(800 * 0.94);
+    expect(s.hitInvulnMs).toBeCloseTo(1150);
+    // Tanpa bonus permanen, hasilnya sama dengan sebelum fitur ini ada.
+    expect(u.stats(data, NO_META)).toEqual(u.stats(data));
   });
 
   it('tiap upgrade mengubah tepat statistiknya, menumpuk, dan berhenti di batas', () => {

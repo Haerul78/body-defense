@@ -27,7 +27,11 @@ test('Title: panah/WASD memindahkan fokus, berputar di ujung, Enter membuka, Esc
   await page.keyboard.press('ArrowDown');
   await waitFocus(page, 'Title', 'btn:Ensiklopedia');
   await page.keyboard.press('s');
+  await waitFocus(page, 'Title', 'btn:Memori Imun');
+  await page.keyboard.press('s');
   await waitFocus(page, 'Title', 'btn:Pengaturan');
+  await page.keyboard.press('ArrowUp');
+  await waitFocus(page, 'Title', 'btn:Memori Imun');
   await page.keyboard.press('ArrowUp');
   await waitFocus(page, 'Title', 'btn:Ensiklopedia');
   await page.keyboard.press('ArrowUp');

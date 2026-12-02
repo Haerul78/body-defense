@@ -54,7 +54,7 @@ test('pause, lanjut, selesai stage, progres tersimpan setelah reload', async ({ 
 test('semua scene menu dapat dibuka tanpa error', async ({ page }) => {
   const errors = collectErrors(page);
   await bootGame(page);
-  for (const key of ['Settings', 'Codex', 'CharacterSelect', 'WorldMap', 'Title']) {
+  for (const key of ['Settings', 'Codex', 'ImmuneMemory', 'CharacterSelect', 'WorldMap', 'Title']) {
     await page.evaluate((k) => window.__BD__?.goto(k), key);
     await waitForScene(page, key);
   }

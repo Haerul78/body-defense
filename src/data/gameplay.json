@@ -103,6 +103,55 @@
     "enemies": 200,
     "pickups": 24
   },
+  "meta": {
+    "earn": {
+      "perScore": 100,
+      "lossFactor": 0.5,
+      "firstClearBonus": 40
+    },
+    "perks": [
+      {
+        "id": "fireRate",
+        "name": "Laju Tembak",
+        "description": "kecepatan tembak",
+        "amount": 0.03,
+        "maxLevel": 5,
+        "baseCost": 30
+      },
+      {
+        "id": "moveSpeed",
+        "name": "Langkah Ringan",
+        "description": "kecepatan gerak",
+        "amount": 0.03,
+        "maxLevel": 5,
+        "baseCost": 25
+      },
+      {
+        "id": "dashCooldown",
+        "name": "Dash Pulih",
+        "description": "jeda dash lebih singkat",
+        "amount": 0.03,
+        "maxLevel": 5,
+        "baseCost": 30
+      },
+      {
+        "id": "magnet",
+        "name": "Daya Pikat",
+        "description": "jangkauan ambil item",
+        "amount": 0.05,
+        "maxLevel": 3,
+        "baseCost": 20
+      },
+      {
+        "id": "hitInvuln",
+        "name": "Kulit Sigap",
+        "description": "waktu kebal setelah terkena",
+        "amount": 0.03,
+        "maxLevel": 5,
+        "baseCost": 40
+      }
+    ]
+  },
   "upgrades": {
     "choices": 3,
     "multishotSpreadDeg": 12,

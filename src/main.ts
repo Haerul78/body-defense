@@ -11,6 +11,7 @@ import {
   TitleScene,
   WorldMapScene,
 } from './scenes/menus';
+import { ImmuneMemoryScene } from './scenes/memory';
 import { HUDScene, PauseScene, ResultScene } from './scenes/overlays';
 import { PreloadScene } from './scenes/Preload';
 import { UpgradePickScene } from './scenes/upgradePick';
@@ -45,6 +46,7 @@ const config: Phaser.Types.Core.GameConfig = {
     ResultScene,
     SettingsScene,
     CodexScene,
+    ImmuneMemoryScene,
     AssetPreviewScene,
   ],
 };

@@ -17,7 +17,7 @@ export class Health {
 
   constructor(
     maxHp: number,
-    private readonly hitInvulnMs: number,
+    readonly hitInvulnMs: number,
   ) {
     this.max = maxHp;
     this.hp = maxHp;

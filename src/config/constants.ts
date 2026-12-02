@@ -15,6 +15,7 @@ export const SceneKeys = {
   Result: 'Result',
   Settings: 'Settings',
   Codex: 'Codex',
+  ImmuneMemory: 'ImmuneMemory',
   AssetPreview: 'AssetPreview',
 } as const;
 

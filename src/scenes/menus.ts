@@ -32,10 +32,10 @@ export class TitleScene extends Phaser.Scene {
         .play({ key: animKey(key, 'idle'), delay: i * 120 });
     });
     const dev = import.meta.env.DEV;
-    addPanel(this, 320, dev ? 238 : 224, 184, dev ? 160 : 104);
     const items: [string, () => void][] = [
       ['Main', () => this.scene.start(SceneKeys.CharacterSelect)],
       ['Ensiklopedia', () => this.scene.start(SceneKeys.Codex)],
+      ['Memori Imun', () => this.scene.start(SceneKeys.ImmuneMemory)],
       ['Pengaturan', () => this.scene.start(SceneKeys.Settings)],
     ];
     if (dev) {
@@ -50,9 +50,14 @@ export class TitleScene extends Phaser.Scene {
         () => this.scene.start(SceneKeys.Game, { stageId: '1-3', startAtBoss: true }),
       ]);
     }
-    const buttons = buttonColumn(this, 182, items);
+    // Menu dev lebih panjang: jarak dirapatkan agar tetap muat di bawah dekorasi dan di atas catatan.
+    const gap = dev ? 24 : 28;
+    const startY = dev ? 178 : 182;
+    const lastY = startY + (items.length - 1) * gap;
+    addPanel(this, 320, (startY + lastY) / 2, 184, lastY - startY + 44);
+    const buttons = buttonColumn(this, startY, items, gap);
     new MenuNav(this, buttons);
-    addNote(this, 'Mouse, atau panah/WASD + Enter. Gamepad: D-pad + A.', 346);
+    addNote(this, 'Mouse, atau panah/WASD + Enter. Gamepad: D-pad + A.', 350);
   }
 }
 
@@ -133,6 +138,11 @@ export class WorldMapScene extends Phaser.Scene {
         .setOrigin(0, 0.5);
     });
     addNote(this, 'World 2 - Paru-paru: segera hadir', 244);
+    addNote(
+      this,
+      `Memori Imun: ${services(this).save.current.immuneMemory} (belanja di menu utama)`,
+      266,
+    );
     const back = (): void => void this.scene.start(SceneKeys.CharacterSelect);
     buttons.push(new Button(this, 320, 300, 'Kembali', back));
     // Fokus awal: stage terbuka pertama yang belum dimenangkan, atau yang terakhir terbuka.

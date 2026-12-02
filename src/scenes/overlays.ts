@@ -179,17 +179,26 @@ export class ResultScene extends Phaser.Scene {
         .setOrigin(0.5);
     }
     addNote(this, `Combo terbaik ${r.bestCombo}${r.newBest ? '  REKOR BARU!' : ''}`, 134);
+    this.add
+      .text(
+        320,
+        148,
+        `+${r.memory.earned} Memori Imun (saldo ${r.memory.total})`,
+        textStyle(8, TextColor.accent),
+      )
+      .setOrigin(0.5)
+      .setName('result-memory');
     const next = r.win ? nextStage(STAGE_ORDER, r.stageId) : null;
     if (r.newEntries.length > 0) {
       const names = r.newEntries.map((id) => findEntry(CODEX, id)?.name ?? id).join(', ');
       this.add
-        .text(320, 156, `ENTRI BARU: ${names}`, textStyle(8, TextColor.gold, WRAP))
+        .text(320, 164, `ENTRI BARU: ${names}`, textStyle(8, TextColor.gold, WRAP))
         .setOrigin(0.5);
     }
-    if (r.win && !next) addNote(this, 'World 1 selesai! World 2 segera hadir.', 172);
+    if (r.win && !next) addNote(this, 'World 1 selesai! World 2 segera hadir.', 180);
     if (r.fact) {
       const text = this.add
-        .text(320, 190, `${r.fact.entryName}: ${r.fact.text}`, textStyle(8, TextColor.body, WRAP))
+        .text(320, 198, `${r.fact.entryName}: ${r.fact.text}`, textStyle(8, TextColor.body, WRAP))
         .setOrigin(0.5, 0);
       this.add
         .text(
