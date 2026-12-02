@@ -1,19 +1,19 @@
 {
   "common.back": "Kembali",
-
   "title.tagline": "Pertahankan tubuh dari infeksi",
   "title.play": "Main",
   "title.codex": "Ensiklopedia",
   "title.memory": "Memori Imun",
   "title.settings": "Pengaturan",
   "title.hint": "Mouse, atau panah/WASD + Enter. Gamepad: D-pad + A.",
-
   "select.title": "Pilih Sel Imun",
   "select.locked": "{name} (terkunci)",
   "char.neutrophil": "Neutrofil",
   "char.macrophage": "Makrofag",
   "char.tcell": "Sel T",
-
+  "select.soon": "Sel imun lain segera hadir",
+  "char.neutrophil.role": "Seimbang",
+  "char.neutrophil.weapon": "Menembakkan granula dengan cepat",
   "map.title": "World 1 - Pembuluh Darah",
   "map.winFirst": "Menangkan {stage} dulu",
   "map.rankScore": "rank {rank} - skor {score}",
@@ -21,14 +21,12 @@
   "map.locked": "{stage} (terkunci)",
   "map.world2": "World 2 - Paru-paru: segera hadir",
   "map.memory": "Memori Imun: {memory} (belanja di menu utama)",
-
   "codex.title": "Ensiklopedia Patogen",
   "codex.count": "{count}/{total} entri terbuka",
   "codex.lockedBoss": "Kalahkan boss ini sekali untuk membuka entrinya.",
   "codex.lockedKind": "Kalahkan jenis ini sekali untuk membuka entrinya.",
   "codex.inGame": "Di game: {text}",
   "codex.sources": "Sumber: {list}",
-
   "settings.title": "Pengaturan",
   "settings.music": "Musik : {value}",
   "settings.sfx": "SFX   : {value}",
@@ -37,7 +35,6 @@
   "settings.language": "Bahasa : {value}",
   "settings.langName.id": "Bahasa Indonesia",
   "settings.langName.en": "English",
-
   "memory.title": "Memori Imun",
   "memory.balance": "Saldo: {memory} Memori Imun",
   "memory.note": "Didapat dari skor tiap run. Tiap peningkatan maksimal +{cap}%.",
@@ -61,13 +58,11 @@
   "perk.magnet.desc": "jangkauan ambil item",
   "perk.hitInvuln.name": "Kulit Sigap",
   "perk.hitInvuln.desc": "waktu kebal setelah terkena",
-
   "pause.title": "JEDA",
   "pause.resume": "Lanjutkan",
   "pause.retry": "Ulangi",
   "pause.toMap": "Ke Peta",
   "pause.loadout": "Upgrade: {list}",
-
   "result.win": "ORGAN PULIH!",
   "result.lose": "INFEKSI MENYEBAR",
   "result.line": "Stage {stage}   Skor {score}",
@@ -80,7 +75,6 @@
   "result.retry": "Ulangi",
   "result.toMap": "Ke Peta",
   "result.next": "Lanjut ke {stage}",
-
   "upgrade.title": "PILIH UPGRADE",
   "upgrade.level": "Tingkat {level}/{max}",
   "upgrade.choose": "Pilih {n}",
@@ -103,7 +97,6 @@
   "upgrade.maxHp.desc": "+1 hati maksimum dan pulih 1",
   "upgrade.dashCooldown.name": "Dash Segar",
   "upgrade.dashCooldown.desc": "Jeda dash 20% lebih singkat",
-
   "hud.score": "SKOR {score}",
   "hud.combo": "COMBO {combo}  x{multiplier}",
   "hud.wave": "WAVE {wave}/{total}",
@@ -113,7 +106,6 @@
   "banner.phase": "FASE {phase}",
   "banner.wave": "WAVE {wave}/{total}",
   "banner.noHit": "TANPA LUKA +{bonus}",
-
   "stage.1-1.name": "Pembuluh Darah - Infeksi Awal",
   "stage.1-2.name": "Pembuluh Darah - Arus Deras",
   "stage.1-3.name": "Pembuluh Darah - Sarang Koloni",

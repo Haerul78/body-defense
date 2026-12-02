@@ -6,6 +6,7 @@ import { META_CAP, type MetaPerkDef } from '../core/data/schema';
 import { services } from '../managers/services';
 import { addNote, addTitle, Button } from '../ui/Button';
 import { tr } from '../ui/i18n';
+import { enterMenu } from '../ui/MenuBackdrop';
 import { MenuNav } from '../ui/MenuNav';
 import { TextColor, textStyle } from '../ui/theme';
 
@@ -27,6 +28,7 @@ export class ImmuneMemoryScene extends Phaser.Scene {
   create(): void {
     const svc = services(this);
     const t = tr(this);
+    enterMenu(this);
     svc.audio.playMusic('music_title');
     const perks = GAMEPLAY.meta.perks;
     const perkName = (def: MetaPerkDef): string => t(`perk.${def.id}.name`);

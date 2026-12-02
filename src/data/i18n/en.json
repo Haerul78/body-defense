@@ -1,19 +1,19 @@
 {
   "common.back": "Back",
-
   "title.tagline": "Defend the body from infection",
   "title.play": "Play",
   "title.codex": "Codex",
   "title.memory": "Immune Memory",
   "title.settings": "Settings",
   "title.hint": "Mouse, or arrows/WASD + Enter. Gamepad: D-pad + A.",
-
   "select.title": "Choose Your Immune Cell",
   "select.locked": "{name} (locked)",
   "char.neutrophil": "Neutrophil",
   "char.macrophage": "Macrophage",
   "char.tcell": "T Cell",
-
+  "select.soon": "More immune cells coming soon",
+  "char.neutrophil.role": "Balanced",
+  "char.neutrophil.weapon": "Fires granules rapidly",
   "map.title": "World 1 - Bloodstream",
   "map.winFirst": "Win {stage} first",
   "map.rankScore": "rank {rank} - score {score}",
@@ -21,14 +21,12 @@
   "map.locked": "{stage} (locked)",
   "map.world2": "World 2 - Lungs: coming soon",
   "map.memory": "Immune Memory: {memory} (spend it in the main menu)",
-
   "codex.title": "Pathogen Codex",
   "codex.count": "{count}/{total} entries unlocked",
   "codex.lockedBoss": "Defeat this boss once to unlock its entry.",
   "codex.lockedKind": "Defeat this kind once to unlock its entry.",
   "codex.inGame": "In game: {text}",
   "codex.sources": "Sources: {list}",
-
   "settings.title": "Settings",
   "settings.music": "Music : {value}",
   "settings.sfx": "SFX   : {value}",
@@ -37,7 +35,6 @@
   "settings.language": "Language : {value}",
   "settings.langName.id": "Bahasa Indonesia",
   "settings.langName.en": "English",
-
   "memory.title": "Immune Memory",
   "memory.balance": "Balance: {memory} Immune Memory",
   "memory.note": "Earned from your score each run. Each boost caps at +{cap}%.",
@@ -61,13 +58,11 @@
   "perk.magnet.desc": "item pickup range",
   "perk.hitInvuln.name": "Quick Skin",
   "perk.hitInvuln.desc": "invulnerability after a hit",
-
   "pause.title": "PAUSED",
   "pause.resume": "Resume",
   "pause.retry": "Retry",
   "pause.toMap": "To Map",
   "pause.loadout": "Upgrades: {list}",
-
   "result.win": "ORGAN RESTORED!",
   "result.lose": "INFECTION SPREADS",
   "result.line": "Stage {stage}   Score {score}",
@@ -80,7 +75,6 @@
   "result.retry": "Retry",
   "result.toMap": "To Map",
   "result.next": "Next: {stage}",
-
   "upgrade.title": "CHOOSE UPGRADE",
   "upgrade.level": "Level {level}/{max}",
   "upgrade.choose": "Pick {n}",
@@ -103,7 +97,6 @@
   "upgrade.maxHp.desc": "+1 max heart and heal 1",
   "upgrade.dashCooldown.name": "Fresh Dash",
   "upgrade.dashCooldown.desc": "Dash cooldown 20% shorter",
-
   "hud.score": "SCORE {score}",
   "hud.combo": "COMBO {combo}  x{multiplier}",
   "hud.wave": "WAVE {wave}/{total}",
@@ -113,7 +106,6 @@
   "banner.phase": "PHASE {phase}",
   "banner.wave": "WAVE {wave}/{total}",
   "banner.noHit": "NO DAMAGE +{bonus}",
-
   "stage.1-1.name": "Bloodstream - Early Infection",
   "stage.1-2.name": "Bloodstream - Rapid Current",
   "stage.1-3.name": "Bloodstream - Colony Nest",

@@ -313,6 +313,40 @@ berpengaruh; sekarang seluruh teks permainan mengikutinya.
 - Kata yang berubah panjang (Inggris umumnya lebih pendek) hanya diperiksa pada resolusi 640×360 dan font
   yang sama; bahasa lain (mis. yang lebih panjang) belum dipertimbangkan.
 
+## Batch 7 — Poles judul dan menu (2026-12-02)
+
+Menu sebelumnya berlatar hampir hitam polos dan satu tampilan Pilih Sel yang kosong. Poles ini **tanpa asset
+baru** (memakai sel darah merah dari arena dan sprite pemain yang sudah ada).
+
+### Yang dibuat
+| Bagian | Isi | File |
+|---|---|---|
+| Latar bersama | Pita warna marun → gelap, 12 sel darah di 3 lapis (jauh kecil/redup/lambat, dekat besar), hanyut pelan; kamera memudar masuk 200 ms. Dipasang di judul, pilih sel, peta, Ensiklopedia, Memori Imun, Pengaturan | `src/ui/MenuBackdrop.ts`, `core/color.ts` |
+| Judul | Logo naik-turun ±3 px dan tiga musuh mengambang bergantian (gerak pelan berkelanjutan) | `scenes/menus.ts` |
+| Pilih sel | Tombol dilebarkan (teks "Makrofag (terkunci)" sebelumnya **meluber dari tombolnya**), panel pratinjau Neutrofil (sprite + mata, peran, senjata) yang mengikuti fokus, catatan "sel imun lain segera hadir" | `scenes/menus.ts`, kamus |
+
+- **Aksesibilitas:** tidak ada kedip. Semua gerak lambat dan kontinu; memudar masuk hanya dari warna latar ke
+  scene (bukan putih). Sel darah dibatasi redup (alpha ≤ 0,3) supaya teks tetap terbaca.
+- **Pratinjau hanya untuk Neutrofil** karena Makrofag dan Sel T belum punya sprite maupun senjata; tombolnya
+  tetap terkunci sehingga tidak bisa difokuskan. Teks peran/senjata hanya ditulis untuk yang benar-benar ada.
+
+### Pemeriksaan
+- `npm run check` lulus; unit test 153 → 156 (campur warna).
+- `tests/e2e/polish.spec.ts`: 6 test — latar tidak menumpuk listener saat berpindah layar 15×, semua menu
+  memakai latar redup di bawah isi, logo bergerak dalam rentang kecil tanpa melompat, **label tombol muat di
+  dalam tombolnya di semua layar dan dua bahasa**, pratinjau sel mengikuti fokus (dan Inggris).
+- **e2e penuh: 96/96 lulus** (90 lama + 6 baru).
+- Mutasi sengaja (semua tertangkap): listener latar tidak dilepas; tombol pilih sel kembali sempit (meluber);
+  pratinjau selalu tampil; logo bergoyang 30 px; sel darah terlalu terang.
+- Cek label-muat-tombol adalah celah lama: test bahasa sebelumnya hanya memeriksa batas layar, sehingga
+  tombol yang teksnya meluber lolos.
+
+### Belum diuji / terbuka
+- Tampilan baru dinilai dari tangkapan layar oleh Claude, belum oleh pemain; selera warna/kerapatan sel darah
+  bisa disetel di `LAYERS` (`MenuBackdrop.ts`).
+- Layar hasil, jeda, dan pilih upgrade (overlay) tidak ikut diubah.
+- Tidak ada bunyi saat fokus berpindah (hanya klik); bunyi baru butuh siklus persetujuan audio.
+- Judul belum punya logo bergambar, versi game, atau layar kredit (kredit ada di `CREDITS.md`).
+
 ## Sisa Phase F
-Poles Title dan menu. Power-up sementara (GDD §3.10) dan unlock karakter lewat Memori belum masuk batch
-mana pun.
+Power-up sementara (GDD §3.10) dan unlock karakter lewat Memori belum masuk batch mana pun.

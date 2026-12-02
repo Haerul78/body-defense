@@ -7,10 +7,11 @@ import { sourceLabel } from '../core/codex';
 import { BOSS_KINDS } from '../core/data/schema';
 import { isStageOpen } from '../core/progress';
 import { services } from '../managers/services';
-import { ENTRY_SPRITE, SPRITES } from '../assets/manifest';
+import { ENTRY_SPRITE, PLAYER, SPRITES } from '../assets/manifest';
 import { animKey } from '../managers/AnimationRegistry';
 import { addNote, addPanel, addTitle, Button, buttonColumn } from '../ui/Button';
 import { applyDocumentLang, codexOf, tr } from '../ui/i18n';
+import { enterMenu } from '../ui/MenuBackdrop';
 import { MenuNav } from '../ui/MenuNav';
 import { TextColor, textStyle } from '../ui/theme';
 
@@ -22,16 +23,30 @@ export class TitleScene extends Phaser.Scene {
   }
 
   create(): void {
+    enterMenu(this);
     services(this).audio.playMusic('music_title');
     const t = tr(this);
-    addTitle(this, 'BODY DEFENSE', 64);
+    const logo = addTitle(this, 'BODY DEFENSE', 64);
     addNote(this, t('title.tagline'), 88);
+    // Gerak pelan dan berkelanjutan (bukan kedip): logo naik-turun, musuh mengambang bergantian.
+    const bob = (target: Phaser.GameObjects.Components.Transform, amount: number, delay = 0) =>
+      this.tweens.add({
+        targets: target,
+        y: `+=${amount}`,
+        duration: 1700,
+        delay,
+        yoyo: true,
+        repeat: -1,
+        ease: 'Sine.easeInOut',
+      });
+    bob(logo, 3);
     // Dekorasi: musuh World 1 beranimasi idle.
     [SPRITES.bacil, SPRITES.coccus, SPRITES.influenza].forEach((key, i) => {
-      this.add
+      const sprite = this.add
         .sprite(240 + i * 80, 122, key, '0')
         .setScale(2)
         .play({ key: animKey(key, 'idle'), delay: i * 120 });
+      bob(sprite, 4, i * 350);
     });
     const dev = import.meta.env.DEV;
     const items: [string, () => void][] = [
@@ -69,6 +84,7 @@ export class CharacterSelectScene extends Phaser.Scene {
   }
 
   create(): void {
+    enterMenu(this);
     services(this).audio.playMusic('music_title');
     const t = tr(this);
     addTitle(this, t('select.title'));
@@ -81,19 +97,48 @@ export class CharacterSelectScene extends Phaser.Scene {
       const open = unlocked.includes(id);
       const b = new Button(
         this,
-        320,
+        190,
         110 + i * 32,
         open ? label : t('select.locked', { name: label }),
         () => {
           if (open) this.scene.start(SceneKeys.WorldMap, { characterId: id });
         },
+        { width: 210 },
       );
       if (!open) b.setEnabled(false);
       return b;
     });
+    this.add
+      .text(
+        190,
+        214,
+        t('select.soon'),
+        textStyle(8, TextColor.dim, { align: 'center', wordWrap: { width: 200 }, lineSpacing: 4 }),
+      )
+      .setOrigin(0.5, 0);
+
+    // Pratinjau sel yang difokuskan: sprite, peran, dan senjata (hanya Neutrofil yang bisa dimainkan).
+    addPanel(this, 470, 152, 250, 100);
+    const body = this.add
+      .sprite(392, 152, PLAYER.body, '0')
+      .setScale(2)
+      .play({ key: animKey(PLAYER.body, 'idle') });
+    const eye = this.add.image(392 + 10, 152, PLAYER.eye, '0').setScale(2);
+    const role = this.add.text(430, 130, t('char.neutrophil.role'), textStyle(8, TextColor.gold));
+    const weapon = this.add.text(
+      430,
+      144,
+      t('char.neutrophil.weapon'),
+      textStyle(8, TextColor.body, { wordWrap: { width: 150 }, lineSpacing: 4 }),
+    );
+    const preview = [body, eye, role, weapon];
     const back = (): void => void this.scene.start(SceneKeys.Title);
     buttons.push(new Button(this, 320, 300, t('common.back'), back));
-    new MenuNav(this, buttons, { back });
+    new MenuNav(this, buttons, {
+      back,
+      onFocus: (i) =>
+        preview.forEach((o) => o.setVisible(i < chars.length && chars[i]![0] === 'neutrophil')),
+    });
   }
 }
 
@@ -109,6 +154,7 @@ export class WorldMapScene extends Phaser.Scene {
   }
 
   create(): void {
+    enterMenu(this);
     services(this).audio.playMusic('music_title');
     const t = tr(this);
     addTitle(this, t('map.title'));
@@ -172,6 +218,7 @@ export class CodexScene extends Phaser.Scene {
 
   create(): void {
     const svc = services(this);
+    enterMenu(this);
     svc.audio.playMusic('music_title');
     const t = tr(this);
     addTitle(this, t('codex.title'), 24);
@@ -304,6 +351,7 @@ export class SettingsScene extends Phaser.Scene {
   }
 
   create(): void {
+    enterMenu(this);
     services(this).audio.playMusic('music_title');
     const t = tr(this);
     addTitle(this, t('settings.title'));
