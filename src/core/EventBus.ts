@@ -92,6 +92,8 @@ export type GameEvents = {
   /** Kesiapan dash 0..1 (1 = siap). */
   'hud:dash': [ready: number];
   /** Teks besar sementara di tengah layar (mis. "WAVE 2"). */
+  /** Kesiapan kemampuan aktif 0..1; `id` kosong bila sel tidak punya kemampuan. */
+  'hud:ability': [ready: number, id: string];
   'hud:banner': [text: string];
   /** Power-up sementara yang aktif; `left` = sisa waktu 0..1. */
   'hud:powerups': [list: { kind: string; left: number }[]];

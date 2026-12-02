@@ -472,5 +472,35 @@ tanpa tint (mutasi: kembali ke sprite Neutrofil → tertangkap).
 - Layar Ensiklopedia tidak memuat entri sel pemain.
 - Pesan "SEL BARU TERBUKA" hanya muncul saat menang; tidak ada notifikasi di peta.
 
+## Batch 11 — Kemampuan aktif sel (2026-12-02)
+
+Tombol Q / klik kanan / RB (sudah ada di `InputManager`, sebelumnya belum terhubung) kini menjalankan kemampuan sel.
+Angka di `characters.json` → `ability`; logika murni di `src/core/abilities.ts`.
+
+| Sel | Kemampuan | Cara kerja | Jeda |
+|---|---|---|---|
+| Neutrofil | **NET Trap** | Musuh dalam radius 70 px melambat ke 30% selama 3 detik (berwarna biru) | 10 dtk |
+| Makrofag | **Fagositosis** | Menelan sampai 3 musuh kecil (HP ≤ 2, bukan penembak) di busur 140° sejauh 56 px di depan bidikan; skor/combo/drop berjalan normal; **pulih 1 hati bila ≥ 2 tertelan** | 8 dtk |
+
+- Fagositosis **tidak terpakai (jeda tidak berjalan)** bila tidak ada mangsa. NET Trap selalu terpakai.
+- Boss tidak diperlambat dan tidak bisa ditelan. Pemulihan tidak melebihi hati maksimum.
+- GDD menulis "pulihkan ½ hati"; hati di game bilangan bulat, jadi diterjemahkan menjadi 1 hati untuk ≥ 2 mangsa.
+- HUD: bilah kesiapan di sebelah bilah dash (biru = NET, persik = Fagositosis). Efek visual: cincin/kipas yang memudar
+  sekali dalam 350 ms (bukan kedip). Pilih Sel menampilkan kemampuannya (id/en); tata letak pratinjau dirapikan.
+- Bunyi memakai efek yang sudah ada (belum ada bunyi khusus).
+
+### Pemeriksaan
+- Unit test 193 → 206 (jeda, target busur/jangkauan/HP/urutan/batas, pemulihan, validasi data).
+- `tests/e2e/abilities.spec.ts`: 6 test — NET (di dalam vs di luar radius, kecepatan 30%, jeda 10 dtk, habis setelah 3 dtk),
+  Fagositosis (3 ditelan + pulih + skor, 1 ditelan tanpa pulih, tanpa mangsa tidak memakai jeda, tidak melebihi hati
+  maksimum), sel tak tersedia tidak crash.
+- Mutasi sengaja: faktor lambat diabaikan, tanpa batas radius, NET tanpa jeda, tanpa pemulihan, jeda terpakai tanpa mangsa,
+  busur diabaikan — semua tertangkap. **Satu mutan tidak tertangkap e2e:** "penembak boleh ditelan", karena semua penembak
+  saat ini berHP 3 sehingga sudah ditolak oleh batas HP (flag `edible` hanya terjaga oleh unit test).
+
+### Belum diuji / terbuka
+- **Keseimbangan** (radius, jeda, 3 mangsa, pulih 1 hati) tebakan; belum dimainkan manusia dan bot tidak memakai kemampuan.
+- Kemampuan belum tampil di layar Jeda atau petunjuk kontrol dalam game (petunjuk "WASD mouse Space Esc" belum menyebut Q).
+
 ## Sisa Phase F
-Kemampuan aktif sel (tombol `ability`), Sel T (World 2).
+Sel T dan World 2.

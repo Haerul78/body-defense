@@ -243,6 +243,30 @@ export type StagesData = Record<string, StageDef>;
 export const CHARACTER_IDS = ['neutrophil', 'macrophage', 'tcell'] as const;
 export type CharacterId = (typeof CHARACTER_IDS)[number];
 
+/** Kemampuan aktif (tombol Q / klik kanan / RB). */
+export type AbilityDef =
+  | {
+      id: 'net';
+      cooldownMs: number;
+      /** Musuh dalam radius ini diperlambat. */
+      radius: number;
+      /** Pengali kecepatan musuh yang terkena (0..1). */
+      slowFactor: number;
+      durationMs: number;
+    }
+  | {
+      id: 'phagocytosis';
+      cooldownMs: number;
+      range: number;
+      /** Lebar busur di depan arah bidik (derajat). */
+      arcDeg: number;
+      /** Hanya musuh dengan HP sampai segini yang bisa ditelan. */
+      maxEnemyHp: number;
+      maxTargets: number;
+      /** Hati pulih 1 bila yang ditelan sedikitnya segini. */
+      healAtLeast: number;
+    };
+
 export interface CharacterDef {
   id: CharacterId;
   /** false = belum bisa dimainkan sama sekali (belum ada sprite/senjatanya). */
@@ -253,6 +277,8 @@ export interface CharacterDef {
   maxHpBonus: number;
   /** Jari-jari tubuh (hitbox) dalam piksel. */
   radius: number;
+  /** Kemampuan aktif; null = belum punya. */
+  ability: AbilityDef | null;
   moveSpeedFactor: number;
   /** Pengali jeda tembak: >1 = lebih lambat. */
   fireIntervalFactor: number;
@@ -666,6 +692,31 @@ export function validateGameplay(raw: unknown): GameplayData {
   };
 }
 
+function validateAbility(raw: unknown, path: string): AbilityDef | null {
+  if (raw === null) return null;
+  const a = obj(raw, path);
+  const id = oneOf(a.id, ['net', 'phagocytosis'] as const, `${path}.id`);
+  const cooldownMs = num(a.cooldownMs, `${path}.cooldownMs`, { min: 1000 });
+  if (id === 'net') {
+    return {
+      id,
+      cooldownMs,
+      radius: num(a.radius, `${path}.radius`, { min: 10, max: 200 }),
+      slowFactor: num(a.slowFactor, `${path}.slowFactor`, { min: 0.05, max: 0.95 }),
+      durationMs: num(a.durationMs, `${path}.durationMs`, { min: 500, max: 10_000 }),
+    };
+  }
+  return {
+    id,
+    cooldownMs,
+    range: num(a.range, `${path}.range`, { min: 10, max: 150 }),
+    arcDeg: num(a.arcDeg, `${path}.arcDeg`, { min: 30, max: 360 }),
+    maxEnemyHp: num(a.maxEnemyHp, `${path}.maxEnemyHp`, { min: 1, int: true }),
+    maxTargets: num(a.maxTargets, `${path}.maxTargets`, { min: 1, max: 10, int: true }),
+    healAtLeast: num(a.healAtLeast, `${path}.healAtLeast`, { min: 1, int: true }),
+  };
+}
+
 export function validateCharacters(raw: unknown): CharactersData {
   const o = obj(raw, 'characters');
   const out = {} as CharactersData;
@@ -681,6 +732,7 @@ export function validateCharacters(raw: unknown): CharactersData {
       id,
       available: c.available === true,
       unlockStage: unlock,
+      ability: validateAbility(c.ability, `${path}.ability`),
       maxHpBonus: num(c.maxHpBonus, `${path}.maxHpBonus`, { min: 0, max: 3, int: true }),
       radius: num(c.radius, `${path}.radius`, { min: 4, max: 14 }),
       moveSpeedFactor: num(c.moveSpeedFactor, `${path}.moveSpeedFactor`, { min: 0.5, max: 1.5 }),

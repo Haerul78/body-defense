@@ -19,7 +19,7 @@ const cleared = (...ids: string[]) =>
 describe('data sel imun', () => {
   it('memuat semua sel; Neutrofil terbuka sejak awal dan sama dengan sel dasar', () => {
     expect(Object.keys(chars)).toEqual([...CHARACTER_IDS]);
-    expect(chars.neutrophil).toEqual(BASE_CHARACTER);
+    expect({ ...chars.neutrophil, ability: null }).toEqual(BASE_CHARACTER);
   });
 
   it('syarat stage menunjuk stage yang benar-benar ada', () => {

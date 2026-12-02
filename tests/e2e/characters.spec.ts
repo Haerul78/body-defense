@@ -182,6 +182,7 @@ test('memilih Makrofag lewat keyboard: pratinjau, lalu bermain dengan 4 hati dan
         'Tank jarak dekat',
         'Semburan 3 arah, jarak pendek',
         '4 hati, gerak lebih lambat',
+        'Q: Fagositosis, telan musuh kecil di depan; pulih 1 hati bila dapat 2',
       ]),
     );
   expect(await texts(page, 'CharacterSelect')).not.toContain('Seimbang');
@@ -286,7 +287,13 @@ test('bahasa Inggris: petunjuk membuka, pengumuman, dan pratinjau Makrofag', asy
   await page.keyboard.press('ArrowDown');
   await expect
     .poll(async () => await texts(page, 'CharacterSelect'))
-    .toEqual(expect.arrayContaining(['Close-range tank', '3-way spray, short range']));
+    .toEqual(
+      expect.arrayContaining([
+        'Close-range tank',
+        '3-way spray, short range',
+        'Q: Phagocytosis, swallow small enemies ahead; heal 1 heart if 2+',
+      ]),
+    );
 });
 
 test('Makrofag memakai sprite finalnya sendiri (bukan Neutrofil berwarna), di game dan pratinjau', async ({

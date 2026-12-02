@@ -14,6 +14,7 @@ import { blinkAlpha } from '../core/blink';
 import { pickFact } from '../core/codex';
 import { BossBrain, type BossEvent } from '../core/boss';
 import { currentAt, type CurrentState } from '../core/current';
+import { AbilityClock, phagocytosisHeal, phagocytosisTargets } from '../core/abilities';
 import { newlyUnlocked } from '../core/characters';
 import { memoryEarned, metaBonuses, type MetaBonus } from '../core/memory';
 import {
@@ -119,6 +120,9 @@ export class GameScene extends Phaser.Scene implements GameDebug {
   private feverPulse!: PulseClock;
   private feverGfx!: Phaser.GameObjects.Graphics;
   private lastPowerHud = '';
+  private abilityClock!: AbilityClock;
+  private lastAbilityHud = -1;
+  private abilityGfx!: Phaser.GameObjects.Graphics;
   /** Jumlah tembakan sejak stage dimulai dan alpha terakhir cincin Demam (dibaca test). */
   private shotsFired = 0;
   private feverAlpha = 0;
@@ -229,6 +233,8 @@ export class GameScene extends Phaser.Scene implements GameDebug {
     this.powerUps = new PowerUps(g.powerups.durationMs);
     this.feverPulse = new PulseClock(g.powerups.fever.tickMs);
     this.lastPowerHud = '';
+    this.abilityClock = new AbilityClock(this.character.ability?.cooldownMs ?? 0);
+    this.lastAbilityHud = -1;
     this.shotsFired = 0;
     this.feverAlpha = 0;
 
@@ -305,6 +311,7 @@ export class GameScene extends Phaser.Scene implements GameDebug {
     this.boss.disableBody(true, true);
     this.bossFx = this.add.graphics().setDepth(2.4);
     this.feverGfx = this.add.graphics().setDepth(2.2);
+    this.abilityGfx = this.add.graphics().setDepth(2.3);
     this.physics.add.overlap(this.playerBullets, this.boss, (a, b) =>
       // Urutan argumen overlap grup vs sprite tidak dijamin: ambil yang bertipe Bullet.
       this.onBulletHitsBoss((a instanceof Bullet ? a : b) as Bullet),
@@ -396,6 +403,8 @@ export class GameScene extends Phaser.Scene implements GameDebug {
     }
 
     this.updatePlayerLook(now, mv.lengthSq() > 0);
+    if (inp.justPressed('ability')) this.useAbility(now);
+    this.emitAbilityHud(now);
     this.updateHoming(now, delta);
     this.updateFever(now, calmFlashes);
     this.emitPowerUps(now);
@@ -485,6 +494,94 @@ export class GameScene extends Phaser.Scene implements GameDebug {
       this.sfx(`sfx_die_${e.kind}`, e.x);
       this.onEnemyKilled(e);
     } else this.sfx('sfx_hit', e.x);
+  }
+
+  // ---------- Kemampuan aktif ----------
+
+  /** Menjalankan kemampuan sel (Q / klik kanan / RB) bila sudah siap. */
+  private useAbility(now: number): void {
+    const def = this.character.ability;
+    if (!def || this.ended || !this.abilityClock.ready(now)) return;
+    const enemies = this.enemies.getChildren().filter((c) => c.active) as Enemy[];
+    if (def.id === 'net') {
+      this.abilityClock.use(now);
+      const targets = enemies.map((e) => ({ x: e.x, y: e.y, r: e.def.radius }));
+      for (const i of auraHits(this.player.x, this.player.y, def.radius, targets)) {
+        enemies[i]!.slow(now, def.durationMs, def.slowFactor);
+      }
+      this.sfx('sfx_pickup_shield');
+      this.playAbilityFx(0x8fd3ff, def.radius, 0);
+      return;
+    }
+    const aim = Math.atan2(this.aim.y, this.aim.x);
+    const eatable = enemies.map((e) => ({
+      x: e.x,
+      y: e.y,
+      r: e.def.radius,
+      hp: e.hp,
+      edible: e.def.behavior !== 'ranged',
+    }));
+    const picks = phagocytosisTargets(
+      this.player.x,
+      this.player.y,
+      this.aim.x,
+      this.aim.y,
+      def.range,
+      def.arcDeg,
+      def.maxEnemyHp,
+      def.maxTargets,
+      eatable,
+    );
+    // Tidak ada yang bisa ditelan: kemampuan tidak terpakai (jeda tidak berjalan).
+    if (picks.length === 0) return;
+    this.abilityClock.use(now);
+    this.playAbilityFx(0xfca790, def.range + this.character.radius, aim, def.arcDeg);
+    for (const i of picks) {
+      const e = enemies[i]!;
+      this.sfx(`sfx_die_${e.kind}`, e.x);
+      this.onEnemyKilled(e);
+    }
+    const heal = phagocytosisHeal(picks.length, def.healAtLeast);
+    if (heal > 0 && this.health.heal(heal) > 0) {
+      this.sfx('sfx_pickup_heal');
+      services(this).events.emit('hud:hp', this.health.hp, this.health.maxHp);
+    }
+  }
+
+  /** Cincin (NET) atau kipas (fagositosis) yang memudar sekali dalam 350 ms; bukan kedip. */
+  private playAbilityFx(color: number, radius: number, angle: number, arcDeg = 360): void {
+    const arc = Phaser.Math.DegToRad(arcDeg);
+    this.tweens.addCounter({
+      from: 0,
+      to: 1,
+      duration: 350,
+      onUpdate: (tw) => {
+        const v = tw.getValue() ?? 1;
+        const g = this.abilityGfx.clear();
+        g.fillStyle(color, 0.28 * (1 - v));
+        g.lineStyle(1, color, 0.9 * (1 - v));
+        const r = radius * (0.4 + 0.6 * v);
+        if (arcDeg >= 360) {
+          g.fillCircle(this.player.x, this.player.y, r).strokeCircle(
+            this.player.x,
+            this.player.y,
+            r,
+          );
+        } else {
+          g.slice(this.player.x, this.player.y, r, angle - arc / 2, angle + arc / 2).fillPath();
+        }
+      },
+      onComplete: () => this.abilityGfx.clear(),
+    });
+  }
+
+  /** Kesiapan kemampuan ke HUD, hanya bila berubah (dibulatkan 1/20). */
+  private emitAbilityHud(now: number, force = false): void {
+    const id = this.character.ability?.id ?? '';
+    const ready = id === '' ? 0 : Math.round(this.abilityClock.fraction(now) * 20) / 20;
+    if (!force && ready === this.lastAbilityHud) return;
+    this.lastAbilityHud = ready;
+    services(this).events.emit('hud:ability', ready, id);
   }
 
   // ---------- Power-up sementara ----------
@@ -1073,6 +1170,7 @@ export class GameScene extends Phaser.Scene implements GameDebug {
     ev.emit('hud:shield', this.health.shield);
     ev.emit('hud:wave', 0, this.director.totalWaves);
     ev.emit('hud:dash', 1);
+    this.emitAbilityHud(this.now, true);
     this.emitScore();
   }
 
@@ -1135,6 +1233,18 @@ export class GameScene extends Phaser.Scene implements GameDebug {
         leftMs: Math.round(this.powerUps.leftMs(a.kind, this.now)),
       })),
       fireIntervalNow: this.fireIntervalNow(this.now),
+      abilityId: this.character.ability?.id ?? null,
+      abilityReady: this.abilityClock.fraction(this.now),
+      enemySlowed: this.enemies
+        .getChildren()
+        .filter((c) => c.active)
+        .map((c) => (c as Enemy).isSlowed(this.now)),
+      enemySpeeds: this.enemies
+        .getChildren()
+        .filter((c) => c.active)
+        .map((c) =>
+          Math.round(((c as Enemy).body as Phaser.Physics.Arcade.Body).velocity.length()),
+        ),
       shotsFired: this.shotsFired,
       feverAlpha: this.feverAlpha,
       playerBulletVelocities: this.playerBullets

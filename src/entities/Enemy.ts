@@ -16,6 +16,7 @@ export interface EnemyContext {
 const FLASH_MS = 80;
 const SWARM_WOBBLE_RAD = 0.7;
 const RANGED_BAND = 14;
+const SLOW_TINT = 0x8fd3ff;
 
 /**
  * Musuh ter-pool. Gerak memakai arah ternormalisasi (memperbaiki bug Java: gerak sumbu X/Y terpisah
@@ -29,6 +30,9 @@ export class Enemy extends Phaser.Physics.Arcade.Sprite {
   private readonly flashGate = new HitFlashGate();
   private nextShotAt = 0;
   private phase = 0;
+  private slowUntil = 0;
+  private slowFactor = 1;
+  private slowTinted = false;
 
   spawn(kind: EnemyKind, def: EnemyDef, x: number, y: number, now: number, phase: number): this {
     this.kind = kind;
@@ -45,6 +49,9 @@ export class Enemy extends Phaser.Physics.Arcade.Sprite {
     body.setCollideWorldBounds(true);
     this.clearTint();
     this.flashUntil = 0;
+    this.slowUntil = 0;
+    this.slowFactor = 1;
+    this.slowTinted = false;
     this.flashGate.reset();
     this.setAlpha(1);
     this.setDepth(2);
@@ -67,18 +74,39 @@ export class Enemy extends Phaser.Physics.Arcade.Sprite {
     return this.hp <= 0;
   }
 
+  /** Memperlambat gerak (NET Trap); yang lebih kuat atau lebih lama menang, tidak menumpuk. */
+  slow(now: number, durationMs: number, factor: number): void {
+    this.slowFactor = now < this.slowUntil ? Math.min(this.slowFactor, factor) : factor;
+    this.slowUntil = Math.max(this.slowUntil, now + durationMs);
+  }
+
+  isSlowed(now: number): boolean {
+    return now < this.slowUntil;
+  }
+
   think(ctx: EnemyContext): void {
     if (!this.active) return;
+    // Warna biru selama diperlambat; kilat kena-tembak (di bawah) boleh menimpanya sebentar.
+    if (ctx.now < this.slowUntil) {
+      if (!this.slowTinted && !this.flashUntil) {
+        this.setTint(SLOW_TINT);
+        this.slowTinted = true;
+      }
+    } else if (this.slowTinted) {
+      this.slowTinted = false;
+      if (!this.flashUntil) this.clearTint();
+    }
     if (this.flashUntil && ctx.now >= this.flashUntil) {
       this.flashUntil = 0;
       this.clearTint();
+      if (this.slowTinted) this.setTint(SLOW_TINT);
     }
     const dx = ctx.playerX - this.x;
     const dy = ctx.playerY - this.y;
     const dist = Math.hypot(dx, dy) || 1;
     let ux = dx / dist;
     let uy = dy / dist;
-    const speed = this.def.speed;
+    const speed = this.def.speed * (ctx.now < this.slowUntil ? this.slowFactor : 1);
 
     switch (this.def.behavior) {
       case 'chase':

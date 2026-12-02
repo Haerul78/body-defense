@@ -10,6 +10,7 @@ export const BASE_CHARACTER: CharacterDef = {
   id: 'neutrophil',
   available: true,
   unlockStage: null,
+  ability: null,
   maxHpBonus: 0,
   radius: 9,
   moveSpeedFactor: 1,

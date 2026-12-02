@@ -136,27 +136,24 @@ export class CharacterSelectScene extends Phaser.Scene {
       )
       .setOrigin(0.5, 0);
 
-    // Pratinjau sel yang difokuskan: sprite, peran, senjata, dan kelebihannya.
-    addPanel(this, 470, 152, 250, 130);
+    // Pratinjau sel yang difokuskan: sprite + peran + kelebihan di atas; senjata dan kemampuan di bawah.
+    addPanel(this, 470, 150, 250, 164);
     const body = this.add
-      .sprite(392, 152, PLAYER.body, '0')
+      .sprite(392, 112, PLAYER.body, '0')
       .setScale(2)
       .play({ key: animKey(PLAYER.body, 'idle') });
-    const eye = this.add.image(392 + 10, 152, PLAYER.eye, '0').setScale(2);
-    const role = this.add.text(430, 122, '', textStyle(8, TextColor.gold));
-    const weapon = this.add.text(
-      430,
-      138,
-      '',
-      textStyle(8, TextColor.body, { wordWrap: { width: 150 }, lineSpacing: 4 }),
-    );
+    const eye = this.add.image(392 + 10, 112, PLAYER.eye, '0').setScale(2);
+    const role = this.add.text(430, 96, '', textStyle(8, TextColor.gold));
     const perk = this.add.text(
       430,
-      176,
+      112,
       '',
       textStyle(8, TextColor.dim, { wordWrap: { width: 150 }, lineSpacing: 4 }),
     );
-    const preview = [body, eye, role, weapon, perk];
+    const wrapped = { wordWrap: { width: 226 }, lineSpacing: 4 };
+    const weapon = this.add.text(358, 150, '', textStyle(8, TextColor.body, wrapped));
+    const ability = this.add.text(358, 182, '', textStyle(8, TextColor.accent, wrapped));
+    const preview = [body, eye, role, weapon, perk, ability];
     const show = (i: number): void => {
       const def = defs[i];
       const visible = def !== undefined && isPlayable(def, unlocked);
@@ -167,6 +164,7 @@ export class CharacterSelectScene extends Phaser.Scene {
       role.setText(t(`char.${def.id}.role`));
       weapon.setText(t(`char.${def.id}.weapon`));
       perk.setText(t(`char.${def.id}.perk`));
+      ability.setText(t(`char.${def.id}.ability`));
     };
     const back = (): void => void this.scene.start(SceneKeys.Title);
     buttons.push(new Button(this, 320, 300, t('common.back'), back));

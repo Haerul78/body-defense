@@ -34,6 +34,7 @@ export class HUDScene extends Phaser.Scene {
     const comboText = this.add.text(620, 32, '', textStyle(8, TextColor.accent)).setOrigin(1, 0);
     const wave = this.add.text(320, 20, '', style).setOrigin(0.5, 0);
     const dashBar = this.add.graphics();
+    const abilityBar = this.add.graphics();
     // Power-up sementara: satu baris (bilah sisa waktu + nama) per power-up yang aktif.
     const powerBars = this.add.graphics();
     const powerLabels = Object.fromEntries(
@@ -112,6 +113,13 @@ export class HUDScene extends Phaser.Scene {
           powerBars.fillStyle(color).fillRect(21, y + 1, Math.max(1, Math.round(42 * left)), 5);
           powerLabels[kind]?.setPosition(70, y - 1).setVisible(true);
         });
+      }),
+      events.on('hud:ability', (ready, id) => {
+        abilityBar.clear();
+        if (id === '') return;
+        const color = id === 'net' ? 0x8fd3ff : 0xfca790;
+        abilityBar.fillStyle(0x2e222f).fillRect(70, 36, 44, 5);
+        abilityBar.fillStyle(ready >= 1 ? color : 0x4d6a73).fillRect(71, 37, 42 * ready, 3);
       }),
       events.on('hud:dash', (ready) => {
         dashBar.clear();

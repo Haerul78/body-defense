@@ -115,7 +115,7 @@ describe('kamus mencakup semua data permainan', () => {
     );
     // Kunci yang dirangkai dari id (t(`upgrade.${id}.name`) dst.) dicakup test di atas.
     const dynamic =
-      /^(upgrade\.\w+\.(name|desc)|perk\.\w+\.(name|desc)|powerup\.\w+|stage\.[\w-]+\.name|boss\.\w+\.name|char\.\w+(\.(role|weapon|perk))?|settings\.langName\.\w+|result\.(win|lose)|codex\.locked\w+)$/;
+      /^(upgrade\.\w+\.(name|desc)|perk\.\w+\.(name|desc)|powerup\.\w+|stage\.[\w-]+\.name|boss\.\w+\.name|char\.\w+(\.(role|weapon|perk|ability))?|settings\.langName\.\w+|result\.(win|lose)|codex\.locked\w+)$/;
     for (const key of used) expect(keys.has(key), `dipakai tetapi tidak ada: ${key}`).toBe(true);
     const orphans = [...keys].filter((k) => !used.has(k) && !dynamic.test(k));
     expect(orphans, `kunci tidak dipakai: ${orphans.join(', ')}`).toEqual([]);
