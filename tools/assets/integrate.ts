@@ -3,6 +3,7 @@
 //   node tools/assets/integrate.ts approve <id...> --note "<catatan>"   (setelah pengguna menyetujui di chat)
 //   node tools/assets/integrate.ts integrate                            (salin semua asset 'approved' ke public/)
 // Hanya asset berstatus 'approved' yang disalin; sprite diverifikasi hash-nya sama dengan saat disetujui.
+import { createHash } from 'node:crypto';
 import {
   copyFileSync,
   existsSync,
@@ -20,8 +21,14 @@ const statusPath = join(root, 'docs', 'assets', 'status.json');
 type Entry = Record<string, unknown> & { status: string; hash?: string };
 const status = JSON.parse(readFileSync(statusPath, 'utf8')) as { assets: Record<string, Entry> };
 
+const APP_ICON: [string, string][] = [48, 192].map((size) => [
+  `art-source/marketing/export/icon-${size}.png`,
+  `public/assets/icons/icon-${size}.png`,
+]);
+
 /** Peta asset -> pasangan [sumber, tujuan] relatif terhadap root. */
 function filesFor(id: string): [string, string][] {
+  if (id === 'app_icon') return APP_ICON;
   if (existsSync(join(root, 'art-source', 'sprites', id, 'export'))) {
     const src = `art-source/sprites/${id}/export`;
     return [
@@ -61,6 +68,12 @@ function filesFor(id: string): [string, string][] {
 }
 
 function currentHash(id: string): string | undefined {
+  // Ikon tidak lewat QC sprite: sidik jarinya diambil langsung dari berkasnya.
+  if (id === 'app_icon') {
+    const hash = createHash('sha256');
+    for (const [src] of APP_ICON) hash.update(readFileSync(join(root, src)));
+    return hash.digest('hex').slice(0, 16);
+  }
   const kind =
     ['tiles', 'audio'].find((k) => existsSync(join(root, 'art-source', k, id))) ?? 'sprites';
   const qc = join(root, 'art-source', kind, id, 'preview', 'qc.json');

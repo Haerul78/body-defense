@@ -77,6 +77,21 @@ test('build menyertakan teks lisensi pustaka dan font', async ({ request }) => {
   expect(font).toContain('SIL OPEN FONT LICENSE');
 });
 
+test('ikon halaman terpasang dengan jalur relatif', async ({ page }) => {
+  await page.goto('/');
+  const hrefs = await page
+    .locator('link[rel="icon"]')
+    .evaluateAll((links) => links.map((l) => l.getAttribute('href') ?? ''));
+  expect(hrefs).toHaveLength(2);
+  for (const href of hrefs) {
+    // Jalur absolut akan gagal saat disajikan dari subfolder.
+    expect(href.startsWith('/')).toBe(false);
+    const res = await page.request.get(new URL(href, page.url()).href);
+    expect(res.status(), href).toBe(200);
+    expect(res.headers()['content-type'], href).toContain('image/png');
+  }
+});
+
 test('menu produksi tidak menampilkan tombol pengembang', async ({ page }) => {
   await bootGame(page, '/?debug');
   const labels = await texts(page, 'Title');

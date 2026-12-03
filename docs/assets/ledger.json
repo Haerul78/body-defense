@@ -289,6 +289,17 @@
       "tool": "tools/tiles/generate-tiles.ts (TILE_THEME=lung, kode project)",
       "license": "Karya orisinal project (tanpa AI, tanpa asset pihak ketiga)",
       "createdAt": "2026-12-02"
+    },
+    {
+      "id": "app_icon",
+      "files": [
+        "art-source/marketing/export/icon-48.png",
+        "art-source/marketing/export/icon-192.png"
+      ],
+      "method": "disusun dari sprite project",
+      "tool": "tools/marketing/art.ts (kode project)",
+      "license": "Karya orisinal project (tanpa AI, tanpa asset pihak ketiga)",
+      "createdAt": "2026-12-03"
     }
   ]
 }
