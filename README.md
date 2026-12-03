@@ -37,7 +37,8 @@ Jadilah sel imun dan pertahankan tubuh dari infeksi. Shooter twin-stick pixel ar
 ## Tentang
 
 Remake web dari tugas besar Pemrograman Berorientasi Objek (Java Swing). Dibangun dengan Phaser 4, TypeScript, dan
-Vite. Repo ini hanya berisi **hasil build** yang disajikan GitHub Pages; kode sumbernya tidak ada di sini.
+Vite. Cabang ini berisi **hasil build** yang disajikan GitHub Pages; kode sumbernya ada di cabang
+[`main`](https://github.com/Haerul78/body-defense/tree/main).
 
 ## Kredit & lisensi
 
@@ -52,4 +53,4 @@ palet [Resurrect 64](https://lospec.com/palette-list/resurrect-64) oleh Kerrie L
 Play as an immune cell and defend the body from infection — a pixel-art twin-stick shooter in your browser
 ([play it here](https://haerul78.github.io/body-defense/)). The game is available in English via Settings
 ("Pengaturan"). Keyboard and mouse or a gamepad required; phones and tablets are not supported. The health facts are
-general information, not medical advice. This repository only contains the web build.
+general information, not medical advice. This branch contains the web build; the source is on `main`.
