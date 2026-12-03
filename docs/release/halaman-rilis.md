@@ -1,6 +1,7 @@
 # Teks halaman rilis (draf)
 
-Siap tempel ke itch.io atau tempat lain. **Belum dipublikasikan.** Ganti `[NAMA PEMBUAT]` sebelum dipakai, dan
+Game sudah terbit di https://haerul78.github.io/body-defense/ (hanya game, tanpa teks halaman ini). Teks di bawah
+siap tempel bila kelak dibuatkan halaman, misalnya di itch.io. Ganti `[NAMA PEMBUAT]` sebelum dipakai, dan
 putuskan apakah anggota kelompok tugas besar aslinya perlu disebut.
 
 ## Isian formulir (itch.io)

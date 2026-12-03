@@ -1,7 +1,24 @@
-# Laporan Phase H — persiapan rilis (tanpa publikasi)
+# Laporan Phase H — persiapan rilis dan terbit
 
-Tanggal: 2026-12-03. Menyiapkan bahan rilis di [roadmap](07-development-roadmap.md) Phase H. **Tidak ada yang
-dipublikasikan, diunggah, atau di-push**; tidak ada akun atau repo yang dibuat.
+Tanggal: 2026-12-03. Menyiapkan bahan rilis di [roadmap](07-development-roadmap.md) Phase H, lalu menerbitkannya
+di web setelah disetujui pengguna.
+
+## Terbit (2026-12-03)
+**https://haerul78.github.io/body-defense/**
+
+Pengguna memilih terbit di web sendiri (bukan itch.io) dan menyetujui di chat pembuatan repo publik
+`Haerul78/body-defense` dengan GitHub Pages. Repo itu **hanya berisi hasil build** (115 berkas dari commit
+`4d0e5b1`, ditambah `.nojekyll`), dengan email `noreply` GitHub di catatan commit. Kode sumber, `docs/`, dan proyek
+Java lama tidak diunggah; repo project ini tetap tanpa remote.
+
+Diperiksa di alamat publik:
+- 115 berkas sama persis (SHA-256) dengan `dist/`.
+- Chromium dan Firefox: menu tampil dalam 2,1 dan 2,5 detik di mesin dan jaringan pengembang, 29 bunyi termuat, tanpa
+  tombol pengembang, stage 2-1 berjalan 58,7 dan 59,4 FPS, 0 error.
+- Tanpa `?debug`, API debug tidak terpasang.
+
+Memperbarui versi publik berarti mengunggah hasil `npm run build` yang baru ke repo itu; perlu persetujuan
+pengguna setiap kali.
 
 ## Bahan yang tersedia
 | Bahan | Lokasi | Cara membuat ulang |
@@ -33,10 +50,8 @@ Pengguna menyetujui keduanya di chat. Ikon dipasang lewat siklus asset (`app_ico
 `public/assets/icons/` dan dirujuk di `index.html`; sampul tetap di `art-source/marketing/export/` karena hanya
 dipakai di halaman rilis.
 
-## Menunggu keputusan pengguna
-- **Nama pembuat** di halaman rilis, dan apakah anggota kelompok tugas besar aslinya disebut.
-- **Tempat terbit** (itch.io atau GitHub Pages). Keduanya perlu akun milik pengguna; unggah dan publikasi dilakukan
-  atau disetujui pengguna.
+## Belum diputuskan (tidak menghalangi versi web)
+- **Nama pembuat** dan penyebutan anggota kelompok tugas besar aslinya: game tidak menampilkan nama siapa pun.
 - **Nomor versi:** `package.json` masih 0.1.0; roadmap menyebut rilis v1.0.
 
 ## Batasan yang sebaiknya tetap tertulis di halaman rilis
