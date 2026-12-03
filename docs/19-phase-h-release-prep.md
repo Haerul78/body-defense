@@ -11,6 +11,19 @@ Pengguna memilih terbit di web sendiri (bukan itch.io) dan menyetujui di chat pe
 `4d0e5b1`, ditambah `.nojekyll`), dengan email `noreply` GitHub di catatan commit. Kode sumber, `docs/`, dan proyek
 Java lama tidak diunggah; repo project ini tetap tanpa remote.
 
+### Kode sumber ikut diunggah (2026-12-03)
+Pengguna lalu meminta kode sumber beserta riwayatnya diunggah ke repo yang sama. Susunannya sekarang:
+
+| Cabang | Isi |
+|---|---|
+| `main` | Kode sumber dengan riwayat commit |
+| `gh-pages` | Hasil build yang disajikan GitHub Pages |
+
+Yang diunggah adalah **salinan yang dibersihkan**: email commit diganti email `noreply` GitHub, jalur folder komputer
+pengembang diganti penanda (juga satu jalur yang tersimpan di dalam `art-source/spike/spike.pxo`). Akibatnya hash
+commit di repo publik berbeda dari repo lokal, termasuk hash yang disebut di dokumen. Repo lokal tetap tanpa remote:
+**jangan di-push langsung**; unggahan berikutnya harus dibersihkan lagi dan disetujui pengguna.
+
 Diperiksa di alamat publik:
 - 115 berkas sama persis (SHA-256) dengan `dist/`.
 - Chromium dan Firefox: menu tampil dalam 2,1 dan 2,5 detik di mesin dan jaringan pengembang, 29 bunyi termuat, tanpa
