@@ -63,6 +63,7 @@
   "perk.magnet.desc": "jangkauan ambil item",
   "perk.hitInvuln.name": "Kulit Sigap",
   "perk.hitInvuln.desc": "waktu kebal setelah terkena",
+  "game.controls": "WASD gerak | klik tembak | Space dash | Q jurus | Esc jeda",
   "pause.title": "JEDA",
   "pause.resume": "Lanjutkan",
   "pause.retry": "Ulangi",

@@ -63,6 +63,7 @@
   "perk.magnet.desc": "item pickup range",
   "perk.hitInvuln.name": "Quick Skin",
   "perk.hitInvuln.desc": "invulnerability after a hit",
+  "game.controls": "WASD move | click shoot | Space dash | Q skill | Esc pause",
   "pause.title": "PAUSED",
   "pause.resume": "Resume",
   "pause.retry": "Retry",

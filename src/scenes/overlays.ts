@@ -181,6 +181,8 @@ export class PauseScene extends Phaser.Scene {
         this.scene.start(SceneKeys.WorldMap, { characterId: this.data_.characterId });
       }),
     ];
+    // Petunjuk di bawah layar game memudar; di layar jeda kontrol bisa dibaca lagi.
+    addNote(this, t('game.controls'), 272);
     const loadout = this.data_.upgrades;
     if (loadout.length > 0)
       addNote(this, t('pause.loadout', { list: loadout.join(', ') }), 296).setWordWrapWidth(560);

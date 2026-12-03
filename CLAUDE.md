@@ -17,16 +17,17 @@ Resolusi logis 640×360, `pixelArt: true`, `Scale.FIT`.
 
 ## Perintah
 
-| Tujuan                        | Perintah                                                    |
-| ----------------------------- | ----------------------------------------------------------- |
-| Dev server                    | `npm run dev` (http://localhost:5173, debug API aktif)      |
-| Semua pemeriksaan             | `npm run check` (typecheck, lint, format, unit test, build) |
-| Unit test                     | `npm test`                                                  |
-| E2E + spike                   | `npm run test:e2e`                                          |
-| Cek tool CLI pipeline         | `npm run doctor` (`-- --json` untuk mesin)                  |
-| Konversi .pxo → JSON Aseprite | `npm run asset:export -- <file.pxo> --png <sheet.png>`      |
-| Buat semua sprite prosedural  | `npm run asset:sprites` (lalu `npm run asset:qc -- --all`)  |
-| Setujui/integrasikan asset    | `node tools/assets/integrate.ts approve <id> \| integrate`  |
+| Tujuan                        | Perintah                                                      |
+| ----------------------------- | ------------------------------------------------------------- |
+| Dev server                    | `npm run dev` (http://localhost:5173, debug API aktif)        |
+| Semua pemeriksaan             | `npm run check` (typecheck, lint, format, unit test, build)   |
+| Unit test                     | `npm test`                                                    |
+| E2E + spike                   | `npm run test:e2e`                                            |
+| Uji kandidat rilis            | `npm run test:release` (build produksi, Chromium/Chrome/Edge) |
+| Cek tool CLI pipeline         | `npm run doctor` (`-- --json` untuk mesin)                    |
+| Konversi .pxo → JSON Aseprite | `npm run asset:export -- <file.pxo> --png <sheet.png>`        |
+| Buat semua sprite prosedural  | `npm run asset:sprites` (lalu `npm run asset:qc -- --all`)    |
+| Setujui/integrasikan asset    | `node tools/assets/integrate.ts approve <id> \| integrate`    |
 
 ## Aturan kerja
 

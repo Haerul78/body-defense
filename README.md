@@ -3,7 +3,7 @@
 Top-down twin-stick shooter pixel art bertema sistem imun — remake web dari tugas besar PBO (Java Swing).
 Stack: Phaser 4.2.1 · TypeScript 6.0 · Vite 8 · Arcade Physics.
 
-Status: **Phase F (berjalan)** — World 1 bisa dimainkan sampai boss Koloni Sepsis, sekarang dengan upgrade antar-wave. Musuh, boss, pemain, peluru, item, lantai pembuluh darah, dan UI memakai pixel art final; efek suara, musik, Ensiklopedia Patogen, navigasi keyboard/gamepad, Memori Imun (peningkatan permanen kecil), dan bahasa Indonesia/Inggris (Pengaturan), dua sel imun dengan kemampuan aktif, dan World 2 (Paru-paru) sudah terpasang. Lihat [docs/17-phase-g-report.md](docs/17-phase-g-report.md) dan [docs/16-phase-f-report.md](docs/16-phase-f-report.md).
+Status: **Phase G (kandidat rilis)** — World 1 bisa dimainkan sampai boss Koloni Sepsis, sekarang dengan upgrade antar-wave. Musuh, boss, pemain, peluru, item, lantai pembuluh darah, dan UI memakai pixel art final; efek suara, musik, Ensiklopedia Patogen, navigasi keyboard/gamepad, Memori Imun (peningkatan permanen kecil), dan bahasa Indonesia/Inggris (Pengaturan), dua sel imun dengan kemampuan aktif, dan World 2 (Paru-paru) sudah terpasang. Lihat [docs/18-release-candidate.md](docs/18-release-candidate.md), [docs/17-phase-g-report.md](docs/17-phase-g-report.md), dan [docs/16-phase-f-report.md](docs/16-phase-f-report.md).
 
 ## Menjalankan
 
@@ -13,6 +13,7 @@ npm run dev          # http://localhost:5173
 npm run check        # typecheck + lint + format + unit test + build
 npx playwright install chromium   # sekali saja
 npm run test:e2e
+npm run test:release   # build produksi di Chromium, Chrome, dan Edge
 ```
 
 ## Dokumen

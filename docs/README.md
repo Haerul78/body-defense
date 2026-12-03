@@ -30,6 +30,8 @@ Keputusan tetap: **Phaser + TypeScript + Vite + Arcade Physics, 2D pixel art, we
 - [Laporan Phase C (pilot gratis)](14-phase-c-pilot-report.md)
 - [Laporan Phase E (boss & arus darah)](15-phase-e-report.md)
 - [Laporan Phase F (UI, audio & progression)](16-phase-f-report.md)
+- [Laporan Phase G (World 2)](17-phase-g-report.md)
+- [Laporan Phase G (kandidat rilis)](18-release-candidate.md)
 
 
 ---

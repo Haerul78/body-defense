@@ -24,6 +24,7 @@
     "tools",
     "vite.config.ts",
     "playwright.config.ts",
-    "playwright.playtest.config.ts"
+    "playwright.playtest.config.ts",
+    "playwright.release.config.ts"
   ]
 }

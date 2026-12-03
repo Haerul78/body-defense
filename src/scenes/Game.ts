@@ -336,17 +336,19 @@ export class GameScene extends Phaser.Scene implements GameDebug {
 
     this.inputs = new InputManager(this);
 
-    const hint = this.add
-      .text(
-        width / 2,
-        height - 4,
-        `${this.stageId} ${tr(this)(`stage.${this.stageId}.name`)} | WASD mouse Space Esc`,
-        textStyle(8, TextColor.body),
-      )
-      .setOrigin(0.5, 1)
-      .setStroke('#2e222f', 3)
-      .setDepth(10);
+    // Nama stage di atas daftar kontrol; keduanya memudar bersama.
+    const hint = [
+      `${this.stageId} ${tr(this)(`stage.${this.stageId}.name`)}`,
+      tr(this)('game.controls'),
+    ].map((line, i) =>
+      this.add
+        .text(width / 2, height - 16 + i * 12, line, textStyle(8, TextColor.body))
+        .setOrigin(0.5, 1)
+        .setStroke('#2e222f', 3)
+        .setDepth(10),
+    );
     this.tweens.add({ targets: hint, alpha: 0, delay: HINT_VISIBLE_MS, duration: 600 });
+    this.pauseWhenUnfocused();
 
     const offUpgrade = services(this).events.on('upgrade:chosen', (id) => this.applyUpgrade(id));
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, offUpgrade);
@@ -1222,6 +1224,19 @@ export class GameScene extends Phaser.Scene implements GameDebug {
       upgrades: this.upgrades.summary(this.upgradeName),
     });
     this.scene.pause();
+  }
+
+  /** Pindah tab atau jendela di tengah permainan: jeda, supaya pemain tidak diserang tanpa melihat. */
+  private pauseWhenUnfocused(): void {
+    const pause = (): void => {
+      // Scene yang sudah dijeda (jeda, pilih upgrade) atau stage yang sudah selesai dibiarkan.
+      if (!this.ended && this.scene.isActive()) this.openPause();
+    };
+    const events = [Phaser.Core.Events.BLUR, Phaser.Core.Events.HIDDEN];
+    for (const e of events) this.game.events.on(e, pause);
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      for (const e of events) this.game.events.off(e, pause);
+    });
   }
 
   /** Menjeda game dan menawarkan upgrade; false bila semua upgrade sudah mentok. */
