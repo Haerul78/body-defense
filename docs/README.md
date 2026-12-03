@@ -32,6 +32,7 @@ Keputusan tetap: **Phaser + TypeScript + Vite + Arcade Physics, 2D pixel art, we
 - [Laporan Phase F (UI, audio & progression)](16-phase-f-report.md)
 - [Laporan Phase G (World 2)](17-phase-g-report.md)
 - [Laporan Phase G (kandidat rilis)](18-release-candidate.md)
+- [Laporan Phase H (persiapan rilis)](19-phase-h-release-prep.md) · [teks halaman rilis](release/halaman-rilis.md)
 
 
 ---

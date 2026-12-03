@@ -8,3 +8,6 @@ test-results/
 .DS_Store
 # Asset build scratch
 art-source/**/raw/*.tmp
+
+# Bahan rilis yang bisa dibuat ulang (zip, screenshot, GIF)
+/release/

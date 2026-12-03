@@ -24,6 +24,7 @@ Resolusi logis 640×360, `pixelArt: true`, `Scale.FIT`.
 | Unit test                     | `npm test`                                                  |
 | E2E + spike                   | `npm run test:e2e`                                          |
 | Uji kandidat rilis            | `npm run test:release` (build produksi, sampai 5 browser)   |
+| Bahan rilis (tanpa unggah)    | `npm run release:zip` · `release:media` · `release:art`     |
 | Cek tool CLI pipeline         | `npm run doctor` (`-- --json` untuk mesin)                  |
 | Konversi .pxo → JSON Aseprite | `npm run asset:export -- <file.pxo> --png <sheet.png>`      |
 | Buat semua sprite prosedural  | `npm run asset:sprites` (lalu `npm run asset:qc -- --all`)  |

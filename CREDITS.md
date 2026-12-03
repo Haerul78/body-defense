@@ -5,6 +5,8 @@ Sumber kebenaran: `docs/assets/ledger.json`. Berkas ini dirangkum dari ledger te
 ## Kode
 
 - **Phaser 4.2.1** — Phaser Studio Inc., lisensi MIT.
+- **idb-keyval 6.3.0** — Jake Archibald, lisensi Apache-2.0.
+- Teks lisensi kedua pustaka ikut dalam build sebagai `THIRD-PARTY-LICENSES.txt`.
 - Skill resmi Phaser (referensi pengembangan, tidak ikut build) — MIT, `docs/vendor/phaser-skills/`.
 
 ## Grafis
@@ -17,6 +19,8 @@ Sumber kebenaran: `docs/assets/ledger.json`. Berkas ini dirangkum dari ledger te
 - **Tileset & peta pembuluh darah, sel darah merah** — karya orisinal project, dibuat oleh `tools/tiles/generate-tiles.ts`.
 - **Sprite boss Koloni Sepsis** — karya orisinal project, dibuat oleh `tools/sprites/generate-boss.ts`.
 - **World 2 (Paru-paru)** — karya orisinal project: Spora Jamur dan Virus Pembelah (`tools/sprites/generate.ts`), Sel T (`tools/sprites/generate-props.ts`), boss Influenza Prime (`tools/sprites/generate-boss-prime.ts`), tileset & peta paru-paru (`tools/tiles/generate-tiles.ts` dengan `TILE_THEME=lung`).
+
+- **Sampul dan ikon halaman rilis** — disusun dari sprite di atas oleh `tools/marketing/art.ts`.
 
 ## Audio
 

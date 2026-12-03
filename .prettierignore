@@ -7,3 +7,5 @@ public/assets
 package-lock.json
 .claude
 art-source
+
+tools/marketing/apache-2.0.txt

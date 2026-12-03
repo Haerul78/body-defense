@@ -69,6 +69,14 @@ test('tanpa ?debug: API debug tidak terpasang dan game tetap tampil', async ({ p
   expect(errors).toEqual([]);
 });
 
+test('build menyertakan teks lisensi pustaka dan font', async ({ request }) => {
+  const libs = await (await request.get('/THIRD-PARTY-LICENSES.txt')).text();
+  for (const needed of ['Phaser Studio Inc.', 'Jake Archibald', 'END OF TERMS AND CONDITIONS'])
+    expect(libs).toContain(needed);
+  const font = await (await request.get('/assets/fonts/PressStart2P-OFL.txt')).text();
+  expect(font).toContain('SIL OPEN FONT LICENSE');
+});
+
 test('menu produksi tidak menampilkan tombol pengembang', async ({ page }) => {
   await bootGame(page, '/?debug');
   const labels = await texts(page, 'Title');
