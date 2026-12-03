@@ -54,6 +54,10 @@ const shootAndWatch = (page: Page, texture: string) =>
       const looks = new Set<string>();
       let tinted = false;
       const t0 = performance.now();
+      // Lama pengamatan memakai jam game: saat mesin tersendat, peluru yang kena tetap cukup.
+      // Waktu kedip tetap jam dinding, sebab batas 3 per detik menyangkut mata pemain.
+      const gameMs = () => (play.debugState() as unknown as { elapsedMs: number }).elapsedMs;
+      const g0 = gameMs();
       await new Promise<void>((done) => {
         const tick = () => {
           const t = performance.now() - t0;
@@ -64,7 +68,7 @@ const shootAndWatch = (page: Page, texture: string) =>
           if (now) looks.add(`${target.tintMode}:${target.tintTopLeft.toString(16)}`);
           if (now && !tinted) onsets.push(Math.round(t));
           tinted = now;
-          if (t < (ms as number)) requestAnimationFrame(tick);
+          if (gameMs() - g0 < (ms as number)) requestAnimationFrame(tick);
           else done();
         };
         tick();

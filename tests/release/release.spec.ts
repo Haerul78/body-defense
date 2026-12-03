@@ -12,6 +12,8 @@ function watchNetwork(page: Page): { failed: string[]; paths: string[]; bytes():
   const paths: string[] = [];
   const sizes: Promise<number>[] = [];
   page.on('response', (r) => {
+    // WebKit ikut melaporkan URL blob buatan loader; itu bukan unduhan dari server.
+    if (r.url().startsWith('blob:')) return;
     paths.push(new URL(r.url()).pathname);
     if (r.status() >= 400) failed.push(`${r.status()} ${r.url()}`);
     else

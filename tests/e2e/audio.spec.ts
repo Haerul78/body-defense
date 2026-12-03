@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { bootGame, clickButton, collectErrors, waitForScene } from './helpers';
+import { bootGame, clickButton, collectErrors, waitForScene, waitGameMs } from './helpers';
 
 /** Phase F batch 2: pemuatan audio serta pemicu SFX & musik. */
 
@@ -169,4 +169,30 @@ test('volume SFX 0: tidak ada SFX yang diputar', async ({ page }) => {
   );
   await page.waitForTimeout(800);
   expect((await audio(page)).log.filter((k) => k.startsWith('sfx_'))).toEqual([]);
+});
+
+test('browser tanpa Web Audio: tidak macet di layar muat, game berjalan tanpa suara', async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    for (const name of ['AudioContext', 'webkitAudioContext'])
+      Object.defineProperty(window, name, { value: undefined });
+  });
+  const errors = collectErrors(page);
+  const requests = audioRequests(page);
+  await bootGame(page);
+  expect(requests).toEqual([]);
+  await enterStageByClicking(page);
+  await page.evaluate(() =>
+    window.__BD__!.play()!.debugSetVirtualInput({
+      moveX: 0,
+      moveY: 0,
+      aimX: 1,
+      aimY: 0,
+      fire: true,
+    }),
+  );
+  await waitGameMs(page, 800);
+  expect((await audio(page)).log).toEqual([]);
+  expect(errors).toEqual([]);
 });

@@ -12,6 +12,9 @@ const folder = (pack: 'audio_sfx' | 'audio_music'): string =>
   audioPreview() ? `art-source/audio/${pack}/export/` : 'assets/audio/';
 
 export function loadAudio(load: Phaser.Loader.LoaderPlugin): void {
+  // Tanpa Web Audio, Phaser beralih ke HTML5 Audio yang bisa tidak pernah selesai memuat (terjadi
+  // di WebKit uji): layar muat macet. Lebih baik game berjalan tanpa suara.
+  if (!load.scene.sys.game.device.audio.webAudio) return;
   for (const [pack, keys] of [
     ['audio_sfx', Object.keys(SFX)],
     ['audio_music', MUSIC_KEYS],

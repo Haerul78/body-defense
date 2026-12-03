@@ -13,6 +13,7 @@ interface AbilityState {
   enemyPositions: { x: number; y: number }[];
   enemySlowed: boolean[];
   enemySpeeds: number[];
+  elapsedMs: number;
 }
 
 const state = (page: Page): Promise<AbilityState> =>
@@ -62,7 +63,12 @@ test('NET Trap: musuh dalam radius melambat ke 30%, yang di luar tidak; lalu ber
     g.debugSpawnAt('bacil', 350, 180); // jarak 50: di dalam radius 70
     g.debugSpawnAt('bacil', 300, 290); // jarak 110: di luar
   });
-  await press(page);
+  const pressedAt = await page.evaluate(() => {
+    const g = window.__BD__!.play()!;
+    const now = (g.debugState() as unknown as { elapsedMs: number }).elapsedMs;
+    g.debugPress('ability');
+    return now;
+  });
   await waitGameMs(page, 120);
   const s = await state(page);
   const inside = nearest(s, 345, 180);
@@ -83,8 +89,11 @@ test('NET Trap: musuh dalam radius melambat ke 30%, yang di luar tidak; lalu ber
 
   // Perlambatan habis setelah 3 detik; kemampuan siap lagi setelah 10 detik.
   await waitGameMs(page, 3200);
-  expect((await state(page)).enemySlowed.some(Boolean)).toBe(false);
-  expect((await state(page)).abilityReady).toBeLessThan(0.7);
+  const later = await state(page);
+  expect(later.enemySlowed.some(Boolean)).toBe(false);
+  // Dibandingkan dengan jam game pada cuplikan yang sama: saat mesin tersendat, game bisa maju
+  // jauh lebih lama daripada yang ditunggu.
+  expect(later.abilityReady).toBeCloseTo(Math.min(1, (later.elapsedMs - pressedAt) / 10_000), 1);
   await waitGameMs(page, 7000);
   expect((await state(page)).abilityReady).toBe(1);
   expect(errors).toEqual([]);

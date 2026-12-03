@@ -13,7 +13,8 @@ npm run dev          # http://localhost:5173
 npm run check        # typecheck + lint + format + unit test + build
 npx playwright install chromium   # sekali saja
 npm run test:e2e
-npm run test:release   # build produksi di Chromium, Chrome, dan Edge
+npx playwright install firefox webkit   # opsional, agar ikut diuji di bawah
+npm run test:release   # build produksi di Chromium (+ Chrome, Edge, Firefox, WebKit bila ada)
 ```
 
 ## Dokumen
