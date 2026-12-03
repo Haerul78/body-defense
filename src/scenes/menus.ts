@@ -8,13 +8,7 @@ import { sourceLabel } from '../core/codex';
 import { BOSS_KINDS, CHARACTER_IDS } from '../core/data/schema';
 import { isStageOpen, worldOf, worldsOf } from '../core/progress';
 import { services } from '../managers/services';
-import {
-  CHARACTER_SPRITES,
-  CHARACTER_STANDIN_TINT,
-  ENTRY_SPRITE,
-  PLAYER,
-  SPRITES,
-} from '../assets/manifest';
+import { CHARACTER_SPRITES, ENTRY_SPRITE, PLAYER, SPRITES } from '../assets/manifest';
 import { animKey } from '../managers/AnimationRegistry';
 import { addNote, addPanel, addTitle, Button, buttonColumn } from '../ui/Button';
 import { applyDocumentLang, codexOf, tr } from '../ui/i18n';
@@ -167,9 +161,6 @@ export class CharacterSelectScene extends Phaser.Scene {
       if (!visible) return;
       const look = CHARACTER_SPRITES[def.id];
       body.setTexture(look.body, '0').play(animKey(look.body, 'idle'));
-      const standIn = CHARACTER_STANDIN_TINT[def.id];
-      if (standIn === undefined) body.clearTint();
-      else body.setTint(standIn);
       role.setText(t(`char.${def.id}.role`));
       weapon.setText(t(`char.${def.id}.weapon`));
       perk.setText(t(`char.${def.id}.perk`));

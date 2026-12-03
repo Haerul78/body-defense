@@ -7,34 +7,23 @@ import type { BossKind, CharacterId, EnemyKind, PickupKind } from '../core/data/
  */
 export const FONT_FAMILY = 'PressStart2P';
 
-/**
- * Sprite tiap musuh. Spora jamur dan virus pembelah (World 2) belum punya sprite sendiri (menunggu
- * persetujuan pengguna): sementara memakai sheet musuh lama yang diwarnai (`ENEMY_STANDIN_TINT`).
- */
+/** Sprite tiap musuh. */
 export const SPRITES = {
   bacil: 'enemy_bacil',
   coccus: 'enemy_coccus',
   influenza: 'enemy_influenza',
-  spore: 'enemy_influenza',
-  splitter: 'enemy_bacil',
+  spore: 'enemy_spore',
+  splitter: 'enemy_splitter',
 } as const satisfies Record<EnemyKind, string>;
-
-export const ENEMY_STANDIN_TINT: Partial<Record<EnemyKind, number>> = {
-  spore: 0xa884f3,
-  splitter: 0xfb6b1d,
-};
 
 export const PLAYER = { body: 'char_neutrophil', eye: 'char_neutrophil_eye' } as const;
 
-/** Sprite tiap sel imun. Mata memakai satu sheet bersama. Sel T belum punya sprite sendiri (menunggu persetujuan): sementara badan Neutrofil berwarna (`CHARACTER_STANDIN_TINT`). */
+/** Sprite tiap sel imun. Mata memakai satu sheet bersama. */
 export const CHARACTER_SPRITES: Record<CharacterId, { body: string; eye: string }> = {
   neutrophil: PLAYER,
   macrophage: { body: 'char_macrophage', eye: PLAYER.eye },
-  tcell: PLAYER,
+  tcell: { body: 'char_tcell', eye: PLAYER.eye },
 };
-
-/** Warna badan pengganti (0xRRGGBB); sel yang tidak terdaftar memakai warna aslinya. */
-export const CHARACTER_STANDIN_TINT: Partial<Record<CharacterId, number>> = { tcell: 0x8fd3ff };
 
 export const PROJECTILES = { player: 'proj_player', enemy: 'proj_enemy' } as const;
 
@@ -48,13 +37,10 @@ export const PICKUPS = {
 
 export const TELEGRAPH = 'fx_telegraph';
 
-/** Influenza Prime belum punya sprite sendiri: sementara sheet Koloni Sepsis berwarna ungu. */
 export const BOSS_SHEETS = {
   sepsis: 'boss_sepsis',
-  influenzaPrime: 'boss_sepsis',
+  influenzaPrime: 'boss_influenza_prime',
 } as const satisfies Record<BossKind, string>;
-
-export const BOSS_STANDIN_TINT: Partial<Record<BossKind, number>> = { influenzaPrime: 0xa884f3 };
 
 /** Sprite ilustrasi tiap entri Ensiklopedia. */
 export const ENTRY_SPRITE: Record<EnemyKind | BossKind, string> = { ...SPRITES, ...BOSS_SHEETS };
@@ -65,6 +51,18 @@ export const VESSEL_ARENA = {
   tiles: 'tiles_world1_vessel',
   rbc: 'deco_rbc',
 } as const;
+
+/** Arena World 2: lantai dan dinding paru-paru; sel darah merah dekoratifnya sama. */
+export const LUNG_ARENA = {
+  map: 'map_world2_lung',
+  tiles: 'tiles_world2_lung',
+  rbc: VESSEL_ARENA.rbc,
+} as const;
+
+/** Arena yang dipakai stage di world tertentu; world yang belum punya arena sendiri memakai World 1. */
+export function arenaFor(world: number): typeof VESSEL_ARENA | typeof LUNG_ARENA {
+  return world === 2 ? LUNG_ARENA : VESSEL_ARENA;
+}
 
 /** Tag animasi yang diputar berulang; tag lain diputar sekali. */
 export const LOOP_TAGS: readonly string[] = ['idle', 'move', 'fly', 'pulse', 'telegraph'];
@@ -102,8 +100,10 @@ export function loadCoreAssets(load: Phaser.Loader.LoaderPlugin): void {
   for (const key of ALL_SHEETS) {
     load.aseprite(key, `assets/sprites/${key}.png`, `assets/sprites/${key}.json`);
   }
-  load.image(VESSEL_ARENA.tiles, `assets/tiles/${VESSEL_ARENA.tiles}.png`);
-  load.tilemapTiledJSON(VESSEL_ARENA.map, `assets/tiles/${VESSEL_ARENA.tiles}.tmj`);
+  for (const arena of [VESSEL_ARENA, LUNG_ARENA]) {
+    load.image(arena.tiles, `assets/tiles/${arena.tiles}.png`);
+    load.tilemapTiledJSON(arena.map, `assets/tiles/${arena.tiles}.tmj`);
+  }
   for (const key of Object.values(UI)) load.image(key, `assets/ui/${key}.png`);
   load.font(FONT_FAMILY, 'assets/fonts/PressStart2P-Regular.ttf', 'truetype');
 }

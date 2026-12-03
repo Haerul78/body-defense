@@ -92,7 +92,7 @@ export const PILOT_CHARACTERS: PreviewAsset[] = ['char_macrophage'].map((id) => 
   json: `art-source/sprites/${id}/export/${id}.json`,
 }));
 
-/** Aktor World 2 (menunggu persetujuan): dibaca dari art-source lewat dev server. */
+/** Aktor World 2: pratinjau dibaca dari art-source lewat dev server. */
 export const PILOT_WORLD2: PreviewAsset[] = [
   'enemy_spore',
   'enemy_splitter',
@@ -104,7 +104,7 @@ export const PILOT_WORLD2: PreviewAsset[] = [
   json: `art-source/sprites/${id}/export/${id}.json`,
 }));
 
-/** Lantai paru-paru World 2 (menunggu persetujuan). */
+/** Lantai paru-paru World 2 (pratinjau dari art-source). */
 export const PILOT_LUNG = {
   map: 'preview_lung_map',
   tiles: 'preview_lung_tiles',

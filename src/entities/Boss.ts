@@ -16,18 +16,7 @@ const THEN_IDLE: ReadonlySet<BossAnim> = new Set(['spawn', 'transition']);
  */
 export class Boss extends Phaser.Physics.Arcade.Sprite {
   private flashUntil = 0;
-  private standInTint: number | undefined;
   private readonly flashGate = new HitFlashGate();
-
-  /** Warna pengganti selama boss belum punya sprite sendiri. */
-  setStandIn(tint: number | undefined): void {
-    this.standInTint = tint;
-  }
-
-  private resetTint(): void {
-    if (this.standInTint === undefined) this.clearTint();
-    else this.setTint(this.standInTint).setTintMode(Phaser.TintModes.MULTIPLY);
-  }
 
   appear(x: number, y: number, radius: number): this {
     this.enableBody(true, x, y, true, true);
@@ -35,7 +24,7 @@ export class Boss extends Phaser.Physics.Arcade.Sprite {
     body.setCircle(radius, this.width / 2 - radius, this.height / 2 - radius);
     body.setAllowGravity(false);
     body.setCollideWorldBounds(true);
-    this.resetTint();
+    this.clearTint();
     this.setAlpha(1).setDepth(2.5);
     return this;
   }
@@ -56,7 +45,7 @@ export class Boss extends Phaser.Physics.Arcade.Sprite {
   tickFlash(now: number): void {
     if (this.flashUntil && now >= this.flashUntil) {
       this.flashUntil = 0;
-      this.resetTint();
+      this.clearTint();
     }
   }
 }

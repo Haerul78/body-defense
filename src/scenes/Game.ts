@@ -1,14 +1,12 @@
 import * as Phaser from 'phaser';
 import {
+  arenaFor,
   BOSS_SHEETS,
-  BOSS_STANDIN_TINT,
   CHARACTER_SPRITES,
-  CHARACTER_STANDIN_TINT,
   PICKUPS,
   PROJECTILES,
   SPRITES,
   TELEGRAPH,
-  VESSEL_ARENA,
 } from '../assets/manifest';
 import { SceneKeys } from '../config/constants';
 import { BOSS_TELE_SFX, ENEMY_DIE_SFX, panFor, type SfxKey } from '../core/audioMix';
@@ -234,7 +232,7 @@ export class GameScene extends Phaser.Scene implements GameDebug {
       height: height - ARENA_MARGIN * 2,
     };
     this.cameras.main.setBackgroundColor(0x2a0d14);
-    this.arenaView = createVesselArena(this, VESSEL_ARENA);
+    this.arenaView = createVesselArena(this, arenaFor(worldOf(this.stageId)));
     this.currentFx = createCurrentFx(this);
     this.physics.world.setBounds(this.arena.x, this.arena.y, this.arena.width, this.arena.height);
 
@@ -254,8 +252,6 @@ export class GameScene extends Phaser.Scene implements GameDebug {
 
     const look = CHARACTER_SPRITES[this.character.id];
     this.player = this.physics.add.sprite(width / 2, height / 2, look.body, '0').setDepth(3);
-    const standIn = CHARACTER_STANDIN_TINT[this.character.id];
-    if (standIn !== undefined) this.player.setTint(standIn);
     const pb = this.player.body as Phaser.Physics.Arcade.Body;
     const radius = this.character.radius;
     pb.setCircle(radius, this.player.width / 2 - radius, this.player.height / 2 - radius);
@@ -322,7 +318,6 @@ export class GameScene extends Phaser.Scene implements GameDebug {
 
     const bossKey = BOSS_SHEETS[this.stage.boss ?? 'sepsis'];
     this.boss = new Boss(this, -200, -200, bossKey);
-    this.boss.setStandIn(this.stage.boss ? BOSS_STANDIN_TINT[this.stage.boss] : undefined);
     this.add.existing(this.boss);
     this.physics.add.existing(this.boss);
     this.boss.disableBody(true, true);
@@ -331,10 +326,6 @@ export class GameScene extends Phaser.Scene implements GameDebug {
     this.abilityGfx = this.add.graphics().setDepth(2.3);
     this.breathGfx = this.add.graphics().setDepth(0.7);
     this.drawMucus();
-    // World 2: semburat merah muda di atas lantai pembuluh darah (sementara, sampai lantai paru-paru disetujui).
-    if (worldOf(this.stageId) === 2) {
-      this.add.rectangle(width / 2, height / 2, width, height, 0xed8099, 0.2).setDepth(0.9);
-    }
     this.physics.add.overlap(this.playerBullets, this.boss, (a, b) =>
       // Urutan argumen overlap grup vs sprite tidak dijamin: ambil yang bertipe Bullet.
       this.onBulletHitsBoss((a instanceof Bullet ? a : b) as Bullet),

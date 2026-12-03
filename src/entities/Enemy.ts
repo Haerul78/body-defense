@@ -1,5 +1,5 @@
 import * as Phaser from 'phaser';
-import { ENEMY_STANDIN_TINT, FACES_MOVEMENT, SPRITES } from '../assets/manifest';
+import { FACES_MOVEMENT, SPRITES } from '../assets/manifest';
 import { HitFlashGate } from '../core/blink';
 import type { EnemyDef, EnemyKind } from '../core/data/schema';
 import { animKey } from '../managers/AnimationRegistry';
@@ -49,7 +49,7 @@ export class Enemy extends Phaser.Physics.Arcade.Sprite {
     body.setCircle(def.radius, this.width / 2 - def.radius, this.height / 2 - def.radius);
     body.setAllowGravity(false);
     body.setCollideWorldBounds(true);
-    this.resetTint();
+    this.clearTint();
     this.flashUntil = 0;
     this.slowUntil = 0;
     this.slowFactor = 1;
@@ -63,13 +63,6 @@ export class Enemy extends Phaser.Physics.Arcade.Sprite {
     this.nextShotAt =
       now + (def.ranged ? def.ranged.fireIntervalMs * (0.5 + phase / (Math.PI * 4)) : 0);
     return this;
-  }
-
-  /** Warna dasar: warna pengganti (bila belum ada sprite sendiri) atau tanpa warna. */
-  private resetTint(): void {
-    const standIn = ENEMY_STANDIN_TINT[this.kind];
-    if (standIn === undefined) this.clearTint();
-    else this.setTint(standIn).setTintMode(Phaser.TintModes.MULTIPLY);
   }
 
   /** Mengurangi HP; true bila musuh mati karena serangan ini. */
@@ -108,11 +101,11 @@ export class Enemy extends Phaser.Physics.Arcade.Sprite {
       }
     } else if (this.slowTinted) {
       this.slowTinted = false;
-      if (!this.flashUntil) this.resetTint();
+      if (!this.flashUntil) this.clearTint();
     }
     if (this.flashUntil && ctx.now >= this.flashUntil) {
       this.flashUntil = 0;
-      this.resetTint();
+      this.clearTint();
       if (this.slowTinted) this.setTint(SLOW_TINT).setTintMode(Phaser.TintModes.MULTIPLY);
     }
     const dx = ctx.playerX - this.x;

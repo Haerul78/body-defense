@@ -457,3 +457,117 @@ test('Spora Jamur layu sendiri setelah 28 detik (tanpa skor), sehingga tidak men
     .toBe(false);
   expect((await state(page)).score).toBe(score0); // layu bukan dibunuh: tanpa skor
 });
+
+// ---------- Sprite dan arena final ----------
+
+interface Look {
+  texture: string;
+  tinted: boolean;
+  anim: string | null;
+}
+
+/** Tampilan sprite aktif dengan salah satu tekstur ini (cari di seluruh isi scene). */
+const looks = (page: Page, scene: string, prefix: string): Promise<Look[]> =>
+  page.evaluate(
+    ([key, p]) => {
+      const list = window.__BD__!.game.scene.getScene(key!)!.children.list as unknown as {
+        active: boolean;
+        visible: boolean;
+        texture?: { key: string };
+        isTinted?: boolean;
+        anims?: { currentAnim: { key: string } | null };
+      }[];
+      return list
+        .filter((c) => c.active && c.visible && c.texture?.key.startsWith(p!))
+        .map((c) => ({
+          texture: c.texture!.key,
+          tinted: c.isTinted === true,
+          anim: c.anims?.currentAnim?.key ?? null,
+        }));
+    },
+    [scene, prefix] as const,
+  );
+
+/** Tileset yang dipakai tiap layer peta arena di Game. */
+const arenaTiles = (page: Page): Promise<string[]> =>
+  page.evaluate(() => {
+    const list = window.__BD__!.game.scene.getScene('Game')!.children.list as unknown as {
+      tilemap?: { tilesets: { image: { key: string } }[] };
+    }[];
+    return [...new Set(list.flatMap((c) => c.tilemap?.tilesets.map((t) => t.image.key) ?? []))];
+  });
+
+test('World 2 memakai lantai paru-paru; World 1 tetap pembuluh darah', async ({ page }) => {
+  const errors = collectErrors(page);
+  await bootGame(page);
+  for (const [stage, tiles] of [
+    ['2-1', 'tiles_world2_lung'],
+    ['1-1', 'tiles_world1_vessel'],
+    ['2-3', 'tiles_world2_lung'],
+  ] as const) {
+    await start(page, stage);
+    await expect.poll(() => arenaTiles(page)).toEqual([tiles]);
+  }
+  expect(errors).toEqual([]);
+});
+
+test('Spora Jamur dan Virus Pembelah memakai sprite finalnya sendiri, tanpa warna pengganti', async ({
+  page,
+}) => {
+  await bootGame(page);
+  await start(page, '2-1');
+  await page.evaluate(() => {
+    const g = window.__BD__!.play()!;
+    g.debugSpawnAt('spore', 500, 100);
+    g.debugSpawnAt('splitter', 500, 260);
+  });
+  for (const key of ['enemy_spore', 'enemy_splitter']) {
+    await expect
+      .poll(() => looks(page, 'Game', key))
+      .toContainEqual({ texture: key, tinted: false, anim: `${key}_move` });
+  }
+});
+
+test('Influenza Prime memakai sheet bossnya sendiri, tanpa warna pengganti', async ({ page }) => {
+  await bootGame(page);
+  await page.evaluate(() => window.__BD__!.goto('Game', { stageId: '2-3', startAtBoss: true }));
+  await waitForScene(page, 'Game');
+  await page.evaluate(() => window.__BD__!.play()!.debugSetInvincible(true));
+  await expect.poll(async () => (await state(page)).boss?.mode, { timeout: 8000 }).toBe('fight');
+  const seen = await looks(page, 'Game', 'boss_');
+  expect(seen).toHaveLength(1);
+  expect(seen[0]!.texture).toBe('boss_influenza_prime');
+  expect(seen[0]!.tinted).toBe(false);
+  expect(seen[0]!.anim).toMatch(/^boss_influenza_prime_/);
+});
+
+test('Sel T memakai badan finalnya sendiri, di game dan di pratinjau pilihan sel', async ({
+  page,
+}) => {
+  await bootGame(page);
+  await start(page, '2-1', 'tcell');
+  expect(await looks(page, 'Game', 'char_neutrophil')).not.toContainEqual(
+    expect.objectContaining({ texture: 'char_neutrophil' }),
+  );
+  const inGame = await looks(page, 'Game', 'char_tcell');
+  expect(inGame).toHaveLength(1);
+  expect(inGame[0]!.tinted).toBe(false);
+
+  await page.evaluate(async () => {
+    const save = window.__BD__!.game.registry.get('saveManager') as {
+      update(fn: (d: { unlockedCharacters: string[] }) => void): Promise<void>;
+    };
+    await save.update((d) => {
+      d.unlockedCharacters = ['neutrophil', 'macrophage', 'tcell'];
+    });
+  });
+  await page.evaluate(() => window.__BD__!.goto('CharacterSelect'));
+  await waitForScene(page, 'CharacterSelect');
+  await page.waitForTimeout(300);
+  await page.keyboard.press('ArrowDown');
+  await page.waitForTimeout(150);
+  await page.keyboard.press('ArrowDown');
+  await expect
+    .poll(() => looks(page, 'CharacterSelect', 'char_tcell'))
+    .toEqual([{ texture: 'char_tcell', tinted: false, anim: 'char_tcell_idle' }]);
+});
